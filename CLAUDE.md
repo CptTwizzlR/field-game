@@ -17,6 +17,12 @@
 - `assets/models/` – modeller exporterade från Blender som **.glb (glTF binary)**
 - `export_presets.cfg` – exportinställning "Web"
 
+## Roadmap
+- **Läs `ROADMAP.md` först.** Uppdateringarna heter *Pace 1, Pace 2 …*.
+- Jobba på den Pace som är markerad 🔨 *Pågår*. Bocka av uppgifter (`- [x]`) när de fungerar
+  och är pushade, och skriv en rad i *Logg*.
+- Lägg inte till egna uppgifter i en Pace – skriv förslag under *Idéer (parkerade)*.
+
 ## Arbetssätt
 - Bygg i små steg och låt mig testa ofta.
 - Om Godot MCP finns tillgänglig: kör spelet och läs felutskriften efter ändringar.
