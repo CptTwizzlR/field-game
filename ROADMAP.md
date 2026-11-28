@@ -34,7 +34,8 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - Fiendenivåer: Fiender har level 1–10 (1 = lätt, 10 = väldigt svår). Högre level ger mer liv,
   tätare skott och ett större/längre skepp – och bättre drops.
 - Fraktioner: Fyra fraktioner ("lag") som skiljs åt med seglets färg: blå, grön, gul och röd.
-  Spelaren har ett vitt segel.
+  Spelaren har ett vitt segel. Alla fraktioner är fientliga mot spelaren, men de kan också
+  strida mot varandra. Varje fraktion har sina egna speciella drops.
 - Det som gör spelet unikt: _…_
 
 ---
@@ -130,6 +131,8 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - [ ] Drops: besegrade fiender släpper saker, och högre level ger bättre/fler drops
 - [ ] Fyra fraktioner med segelfärg: blå, grön, gul, röd – spelarens skepp har vitt segel
 - [ ] Fiender placeras ut med blandade levlar och fraktioner (lättare nära hamnen, svårare längre bort)
+- [ ] Varje fraktion har egna speciella drops (utöver de vanliga), så att det lönar sig att jaga olika fraktioner
+- [ ] Alla fraktioner är fientliga mot spelaren, men fraktioner kan också strida mot varandra när de möts
 
 ---
 
@@ -166,6 +169,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Fiender skjuter (Pace 7)
 - 🔴 Drops som blir bättre ju högre level (Pace 7)
 - 🔴 Fyra fraktioner med segelfärg: blå, grön, gul, röd (Pace 7)
+- 🔴 Speciella drops per fraktion (Pace 7)
+- 🔴 Fraktioner strider mot varandra – alla är fientliga mot spelaren (Pace 7)
 - 🔴 Fiendefarkoster som patrullerar och jagar (Pace 4)
 - 🔴 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
@@ -207,3 +212,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Farkost beslutad: piratskepp med hjul (amfibieskepp).
 - 2026-11-29 – Planering – Hamnuppgraderingar och NPC-handlare tillagda (Pace 6).
 - 2026-11-29 – Planering – Fiendenivåer 1–10, drops och fyra fraktioner tillagda (Pace 7).
+- 2026-11-29 – Planering – Fraktioner: alla fientliga mot spelaren, strider även mot varandra, egna drops per fraktion.
