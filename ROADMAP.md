@@ -136,6 +136,19 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 ---
 
+## Pace 8 – Karta och HUD 📝 Planerad
+**Mål:** Spelaren ska alltid veta var den är och hur det går – utan att skärmen känns plottrig.
+**Klart när:** Otto hittar hem till hamnen med kartan och tycker att HUD:en känns skön och tydlig.
+
+- [ ] Minikarta i ett hörn som visar spelaren, hamnen och närmaste omgivning (land och vatten)
+- [ ] Stor karta som öppnas med en tangent (t.ex. M) och visar hela världen
+- [ ] Markörer på kartan: hamnen, och fiender i sin fraktionsfärg när de är nära
+- [ ] Sammanhållen HUD-stil: liv, last ombord, förråd och fart samlat på ett ställe, med samma typsnitt och färger
+- [ ] HUD:en är diskret: den visar bara det viktiga och tonar fram när något ändras (t.ex. när man tar skada eller plockar upp något)
+- [ ] Kompass eller pil som pekar mot hamnen
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -180,6 +193,11 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Ruiner, vrak och rost (Pace 5)
 - 🔴 Övergivet ljus och dimma (Pace 5)
 
+### Karta / HUD
+- 🔴 Minikarta och stor karta med markörer (Pace 8)
+- 🔴 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
+- 🔴 Kompass/pil mot hamnen (Pace 8)
+
 ### Story
 - 🔴 Inte bestämd än – vad hände med världen? (ingen Pace än)
 
@@ -213,3 +231,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Hamnuppgraderingar och NPC-handlare tillagda (Pace 6).
 - 2026-11-29 – Planering – Fiendenivåer 1–10, drops och fyra fraktioner tillagda (Pace 7).
 - 2026-11-29 – Planering – Fraktioner: alla fientliga mot spelaren, strider även mot varandra, egna drops per fraktion.
+- 2026-11-29 – Planering – Karta och HUD tillagda (Pace 8).
