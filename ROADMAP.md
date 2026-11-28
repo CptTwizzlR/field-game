@@ -6,7 +6,8 @@ version som publiceras på GitHub Pages när den är klar.
 > **Till Claude Code:** Läs den här filen innan du börjar jobba. Implementera uppgifterna i
 > den Pace som har status 🔨 *Pågår*, uppifrån och ned. Bocka av (`- [x]`) varje uppgift när
 > den fungerar och är pushad, och skriv en kort rad i *Logg* längst ned. Lägg inte till egna
-> uppgifter i en Pace – föreslå dem under *Idéer (parkerade)* i stället.
+> uppgifter i en Pace – föreslå dem under *Idéer (parkerade)* i stället. Uppdatera även
+> statusen (🟢/🟡/🔴) under *Funktioner per kategori* när en uppgift blir klar.
 
 ## Status-nycklar
 - 📝 Planerad – beskriven men inte påbörjad
@@ -40,30 +41,106 @@ bil – som seglar eller åker runt på gräs och vatten.
 
 ---
 
-## Pace 1 – Känslan i rörelsen 🔨 Pågår
-**Mål:** Att bara springa runt på fältet ska kännas bra innan vi bygger mer.
-**Klart när:** Otto har testat webbversionen och godkänt styrningen.
+## Pace 1 – Känslan i farkosten 🔨 Pågår
+**Mål:** Att köra runt ska kännas bra innan vi bygger mer.
+**Klart när:** Otto har testat webbversionen och godkänt körkänslan.
 
-*Förslag – Otto justerar fritt.*
-- [ ] Flytta tangenter till Godots Input Map (`move_forward`, `jump`, `sprint` …) i stället för hårdkodade tangenter
-- [ ] Mjukare acceleration/inbromsning i stället för direkt stopp
-- [ ] "Coyote time" och hopp-buffert så att hopp känns förlåtande
-- [ ] Kameran ska inte klippa igenom hinder (kontrollera SpringArm-kollisionen)
+- [ ] Startfarkost: båt eller bil – **Otto bestämmer, fråga innan du börjar**
+- [ ] Byt springfiguren mot en enkel farkost (placeholder-form tills Blender-modellen finns)
+- [ ] Styrning via Godots Input Map: gas, broms/back, sväng vänster/höger
+- [ ] Fart, acceleration och tröghet – farkosten ska glida lite i svängar
+- [ ] Lägg till vatten i världen, och låt farkosten bete sig olika på gräs och vatten
+- [ ] Kamera som följer farkosten bakifrån och inte klipper igenom hinder
 - [ ] Enkel HUD: visa styrningen i ett hörn vid start, tona bort efter några sekunder
 
 ---
 
-## Pace 2 – Världen 📝 Planerad
-**Mål:** _…_
-- [ ] Byt grå lådor mot riktiga modeller från Blender (.glb i `assets/models/`)
-- [ ] Byt kapseln mot en spelarkaraktär (Blender-modell, ev. animationer)
-- [ ] _…_
+## Pace 2 – Ut och hem 📝 Planerad
+**Mål:** Grundloopen: åk ut, samla skatter, åk hem och lämna in.
+**Klart när:** Man kan samla skatter och lämna in dem vid dockan.
+
+- [ ] En enkel docka/hamn (placeholder) där spelaren startar
+- [ ] Skatter utplacerade i världen som plockas upp när man kör på dem
+- [ ] HUD-räknare: skatter ombord
+- [ ] Inlämning: kör in i dockan → skatterna flyttas till förrådet (egen räknare)
+- [ ] Nya skatter dyker upp när de gamla är upplockade
 
 ---
 
-## Pace 3 – Spelmålet 📝 Planerad
-**Mål:** Ge spelaren något att göra (samla, nå ett mål, undvika något …).
-- [ ] _…_
+## Pace 3 – Uppgraderingar 📝 Planerad
+**Mål:** Skatterna ska vara värda något.
+**Klart när:** Man kan köpa en uppgradering vid dockan och märka skillnaden.
+
+- [ ] Uppgraderingsmeny som öppnas vid dockan
+- [ ] Välj mellan 2–3 uppgraderingar som kostar skatter
+- [ ] Första uppgraderingarna: toppfart, acceleration, svängförmåga, lastutrymme
+- [ ] Uppgraderingen påverkar farkosten direkt
+
+---
+
+## Pace 4 – Fiender 📝 Planerad
+**Mål:** Världen ska vara farlig, i Mad Max-anda.
+**Klart när:** Fiender jagar spelaren och det kostar något att bli tagen.
+
+- [ ] Fiendefarkost (lik spelarens) som patrullerar och jagar spelaren när den kommer nära
+- [ ] Liv/skada för spelarens farkost, visas i HUD
+- [ ] Förlust: man tappar lasten och börjar om vid dockan
+- [ ] Dockan är en säker zon där fiender inte följer efter
+
+---
+
+## Pace 5 – Övergiven värld 📝 Planerad
+**Mål:** Stämningen: Fallout + Anno med en touch av Mad Max.
+**Klart när:** Världen känns övergiven när Otto kör runt i den.
+
+- [ ] Spelarens farkost som Blender-modell (.glb i `assets/models/`)
+- [ ] Byt grå lådor mot ruiner, vrak och rost från Blender
+- [ ] Dockan som Blender-modell
+- [ ] Ljus, färger och dimma som ger en övergiven känsla
+
+---
+
+## Funktioner per kategori
+*Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
+Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
+
+### Spelare / Farkost
+- 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
+- 🟡 Farkost (båt eller bil) med körkänsla (Pace 1)
+- 🟡 Olika beteende på gräs och vatten (Pace 1)
+- 🔴 Liv och skada (Pace 4)
+- 🔴 Farkostmodell från Blender (Pace 5)
+
+### Mål / Samla
+- 🔴 Skatter att plocka upp (Pace 2)
+- 🔴 Räknare för last och förråd (Pace 2)
+- 🔴 Inlämning vid dockan (Pace 2)
+
+### Uppgraderingar
+- 🔴 Uppgraderingsmeny vid dockan (Pace 3)
+- 🔴 Fart, acceleration, svängar, lastutrymme (Pace 3)
+
+### Port / Bas
+- 🔴 Enkel docka/hamn som startpunkt (Pace 2)
+- 🔴 Säker zon (Pace 4)
+- 🔴 Dockan som Blender-modell (Pace 5)
+
+### Fiender
+- 🔴 Fiendefarkoster som patrullerar och jagar (Pace 4)
+- 🔴 Förlust: tappa lasten, börja om vid dockan (Pace 4)
+
+### Värld
+- 🟢 Fält, himmel, sol och hinder (Pace 0)
+- 🟡 Vatten i världen (Pace 1)
+- 🔴 Ruiner, vrak och rost (Pace 5)
+- 🔴 Övergivet ljus och dimma (Pace 5)
+
+### Story
+- 🔴 Inte bestämd än – vad hände med världen? (ingen Pace än)
+
+### Teknik
+- 🟢 Godot-projekt och automatisk webbpublicering (Pace 0)
+- 🟡 Styrning via Input Map (Pace 1)
 
 ---
 
@@ -86,3 +163,4 @@ bättre än *"Lägg till fiender"*.
 ## Logg
 *Claude Code skriver en rad per avklarad uppgift: datum – Pace – vad som gjordes.*
 - 2026-11-29 – Pace 0 – Roadmap skapad.
+- 2026-11-29 – Planering – Vision ifylld, Pace 1–5 planerade, kategorier tillagda.
