@@ -22,7 +22,9 @@ version som publiceras på GitHub Pages när den är klar.
 bil – som seglar eller åker runt på gräs och vatten.
 
 - Genre/känsla: _…_
-- Målet för spelaren: _…_
+- Målet för spelaren: Åka runt och samla upp olika saker som gör att man kan välja mellan
+  olika uppgraderingar.
+- Fiender: Andra farkoster, likt ens egen.
 - Det som gör spelet unikt: _…_
 
 ---
