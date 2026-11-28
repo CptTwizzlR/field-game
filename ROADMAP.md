@@ -21,7 +21,10 @@ version som publiceras på GitHub Pages när den är klar.
 **Övergripande beskrivning:** Spelaren är en farkost – till att börja med en båt eller en
 bil – som seglar eller åker runt på gräs och vatten.
 
-- Genre/känsla: _…_
+- Genre/känsla: Fallout och Anno kombinerat, med en touch av Mad Max. Världen ska kännas
+  något övergiven.
+- Bas: En settlement/stad/hamn/docka som man kan återvända till för att lämna in skatterna
+  man har samlat.
 - Målet för spelaren: Åka runt och samla upp olika saker som gör att man kan välja mellan
   olika uppgraderingar.
 - Fiender: Andra farkoster, likt ens egen.
