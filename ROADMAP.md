@@ -31,6 +31,10 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - Målet för spelaren: Åka runt och samla upp olika saker som gör att man kan välja mellan
   olika uppgraderingar.
 - Fiender: Andra farkoster, likt ens egen.
+- Fiendenivåer: Fiender har level 1–10 (1 = lätt, 10 = väldigt svår). Högre level ger mer liv,
+  tätare skott och ett större/längre skepp – och bättre drops.
+- Fraktioner: Fyra fraktioner ("lag") som skiljs åt med seglets färg: blå, grön, gul och röd.
+  Spelaren har ett vitt segel.
 - Det som gör spelet unikt: _…_
 
 ---
@@ -116,11 +120,25 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 ---
 
+## Pace 7 – Fiendenivåer och fraktioner 📝 Planerad
+**Mål:** Fiender ska variera i svårighet och tillhöra olika fraktioner, och svårare fiender ska löna sig.
+**Klart när:** Otto kan se skillnad på en level 1- och en level 10-fiende, och den svårare ger bättre byte.
+
+- [ ] Fiender har en level 1–10 som syns ovanför skeppet
+- [ ] Level styr liv, skotthastighet och skeppets storlek/längd (en tydlig skala, lätt att justera i en tabell)
+- [ ] Fiender skjuter mot spelaren, och högre level skjuter oftare
+- [ ] Drops: besegrade fiender släpper saker, och högre level ger bättre/fler drops
+- [ ] Fyra fraktioner med segelfärg: blå, grön, gul, röd – spelarens skepp har vitt segel
+- [ ] Fiender placeras ut med blandade levlar och fraktioner (lättare nära hamnen, svårare längre bort)
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Spelare / Farkost
+- 🔴 Vitt segel på spelarens skepp (Pace 7)
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
 - 🟡 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
 - 🟡 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
@@ -144,6 +162,10 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
 
 ### Fiender
+- 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
+- 🔴 Fiender skjuter (Pace 7)
+- 🔴 Drops som blir bättre ju högre level (Pace 7)
+- 🔴 Fyra fraktioner med segelfärg: blå, grön, gul, röd (Pace 7)
 - 🔴 Fiendefarkoster som patrullerar och jagar (Pace 4)
 - 🔴 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
@@ -184,3 +206,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Vision ifylld, Pace 1–5 planerade, kategorier tillagda.
 - 2026-11-29 – Planering – Farkost beslutad: piratskepp med hjul (amfibieskepp).
 - 2026-11-29 – Planering – Hamnuppgraderingar och NPC-handlare tillagda (Pace 6).
+- 2026-11-29 – Planering – Fiendenivåer 1–10, drops och fyra fraktioner tillagda (Pace 7).
