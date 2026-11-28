@@ -19,8 +19,8 @@ version som publiceras på GitHub Pages när den är klar.
 ## Vision (fylls i av Otto)
 *Vad är spelet? Vem spelar det och vad är det roliga?*
 
-**Övergripande beskrivning:** Spelaren är en farkost – till att börja med en båt eller en
-bil – som seglar eller åker runt på gräs och vatten.
+**Övergripande beskrivning:** Spelaren är en farkost – ett piratskepp med hjul, alltså ett
+amfibieskepp – som seglar på vatten och rullar fram på land.
 
 - Genre/känsla: Fallout och Anno kombinerat, med en touch av Mad Max. Världen ska kännas
   något övergiven.
@@ -45,11 +45,13 @@ bil – som seglar eller åker runt på gräs och vatten.
 **Mål:** Att köra runt ska kännas bra innan vi bygger mer.
 **Klart när:** Otto har testat webbversionen och godkänt körkänslan.
 
-- [ ] Startfarkost: båt eller bil – **Otto bestämmer, fråga innan du börjar**
-- [ ] Byt springfiguren mot en enkel farkost (placeholder-form tills Blender-modellen finns)
+**Farkost (beslutat):** ett piratskepp med hjul – ett amfibieskepp som kan åka både på vatten och land.
+
+- [ ] Byt springfiguren mot ett enkelt amfibieskepp (placeholder: skrov + mast + hjul, tills Blender-modellen finns)
 - [ ] Styrning via Godots Input Map: gas, broms/back, sväng vänster/höger
 - [ ] Fart, acceleration och tröghet – farkosten ska glida lite i svängar
-- [ ] Lägg till vatten i världen, och låt farkosten bete sig olika på gräs och vatten
+- [ ] Lägg till vatten i världen, och låt skeppet köra på land och flyta/segla på vatten med olika känsla
+- [ ] Mjuk övergång mellan land och vatten (skeppet kan köra ner i och upp ur vattnet)
 - [ ] Kamera som följer farkosten bakifrån och inte klipper igenom hinder
 - [ ] Enkel HUD: visa styrningen i ett hörn vid start, tona bort efter några sekunder
 
@@ -93,7 +95,7 @@ bil – som seglar eller åker runt på gräs och vatten.
 **Mål:** Stämningen: Fallout + Anno med en touch av Mad Max.
 **Klart när:** Världen känns övergiven när Otto kör runt i den.
 
-- [ ] Spelarens farkost som Blender-modell (.glb i `assets/models/`)
+- [ ] Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`)
 - [ ] Byt grå lådor mot ruiner, vrak och rost från Blender
 - [ ] Dockan som Blender-modell
 - [ ] Ljus, färger och dimma som ger en övergiven känsla
@@ -106,10 +108,10 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Spelare / Farkost
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
-- 🟡 Farkost (båt eller bil) med körkänsla (Pace 1)
-- 🟡 Olika beteende på gräs och vatten (Pace 1)
+- 🟡 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
+- 🟡 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
 - 🔴 Liv och skada (Pace 4)
-- 🔴 Farkostmodell från Blender (Pace 5)
+- 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
 - 🔴 Skatter att plocka upp (Pace 2)
@@ -164,3 +166,4 @@ bättre än *"Lägg till fiender"*.
 *Claude Code skriver en rad per avklarad uppgift: datum – Pace – vad som gjordes.*
 - 2026-11-29 – Pace 0 – Roadmap skapad.
 - 2026-11-29 – Planering – Vision ifylld, Pace 1–5 planerade, kategorier tillagda.
+- 2026-11-29 – Planering – Farkost beslutad: piratskepp med hjul (amfibieskepp).
