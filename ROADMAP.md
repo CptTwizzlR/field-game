@@ -26,6 +26,8 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
   något övergiven.
 - Bas: En settlement/stad/hamn/docka som man kan återvända till för att lämna in skatterna
   man har samlat.
+- Hamnen växer: Hamnen har egna uppgraderingar. När den byggs ut lockar den till sig nya
+  NPC:er (handlare) som köper och säljer andra saker.
 - Målet för spelaren: Åka runt och samla upp olika saker som gör att man kan välja mellan
   olika uppgraderingar.
 - Fiender: Andra farkoster, likt ens egen.
@@ -102,6 +104,18 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 ---
 
+## Pace 6 – Hamnen växer 📝 Planerad
+**Mål:** Hamnen ska kännas levande och värd att investera i.
+**Klart när:** Man kan uppgradera hamnen och då dyker en ny handlare upp som köper/säljer något annat.
+
+- [ ] Hamnuppgraderingar: en egen meny vid dockan där man lägger skatter på hamnen (inte på skeppet)
+- [ ] Hamnnivå som sparas och syns (t.ex. nivå 1–3)
+- [ ] Första NPC-handlaren låses upp vid hamnnivå 2 och står synligt i hamnen
+- [ ] Handel med NPC: köp och sälj varor (t.ex. sälj skrot, köp reservdelar)
+- [ ] Varje handlare har ett eget sortiment, så nya handlare ger nya möjligheter
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -126,6 +140,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Enkel docka/hamn som startpunkt (Pace 2)
 - 🔴 Säker zon (Pace 4)
 - 🔴 Dockan som Blender-modell (Pace 5)
+- 🔴 Hamnuppgraderingar och hamnnivå (Pace 6)
+- 🔴 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
 
 ### Fiender
 - 🔴 Fiendefarkoster som patrullerar och jagar (Pace 4)
@@ -167,3 +183,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 0 – Roadmap skapad.
 - 2026-11-29 – Planering – Vision ifylld, Pace 1–5 planerade, kategorier tillagda.
 - 2026-11-29 – Planering – Farkost beslutad: piratskepp med hjul (amfibieskepp).
+- 2026-11-29 – Planering – Hamnuppgraderingar och NPC-handlare tillagda (Pace 6).
