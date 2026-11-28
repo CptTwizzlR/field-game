@@ -17,6 +17,10 @@ version som publiceras på GitHub Pages när den är klar.
 
 ## Vision (fylls i av Otto)
 *Vad är spelet? Vem spelar det och vad är det roliga?*
+
+**Övergripande beskrivning:** Spelaren är en farkost – till att börja med en båt eller en
+bil – som seglar eller åker runt på gräs och vatten.
+
 - Genre/känsla: _…_
 - Målet för spelaren: _…_
 - Det som gör spelet unikt: _…_
