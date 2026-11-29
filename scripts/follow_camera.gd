@@ -4,18 +4,26 @@ extends Node3D
 ## En SpringArm3D drar in kameran om något fast hamnar mellan skeppet och kameran.
 ##
 ## Vrida kameran: höger spak åt sidan, J/L, eller håll in höger musknapp och dra.
+## Zooma: mushjulet, höger spak upp/ned, eller I/K.
 ## När man släpper glider den tillbaka bakom skeppet efter en kort stund.
 
 ## Kamerans vinklar och avstånd – ändra här för att justera.
 ## tilt_deg   = vinkel från lodrätt (0 = rakt ned, 90 = vågrätt bakifrån)
 ## height     = höjd ovanför skeppet (m)
 ## fov        = synfält (grader)
+## zoom_min/zoom_max = närmast/längst ut (höjd i m) – längst ut syns ungefär ett kvarter av minikartan
+## zoom_step  = hur mycket ett hack på mushjulet zoomar (andel)
+## zoom_speed = hur snabbt spaken/tangenterna zoomar (andel per sekund)
 ## follow     = hur snabbt kameran följer skeppets position
 ## turn       = hur snabbt kameran vrider sig efter skeppets riktning
 const CAMERA := {
 	"tilt_deg": 10.0,   # standard – byts av provläget nedan tills Otto har valt
 	"height": 8.0,
 	"fov": 60.0,
+	"zoom_min": 3.0,
+	"zoom_max": 60.0,
+	"zoom_step": 0.12,
+	"zoom_speed": 1.2,
 	"follow": 8.0,
 	"turn": 2.5,
 }
@@ -43,6 +51,7 @@ var _look_yaw := 0.0       # extra vridning från spelaren
 var _idle_time := 0.0      # tid sedan spelaren senast vred kameran
 var _mouse_dragging := false
 var _tilt_deg: float = CAMERA.tilt_deg
+var _height: float = CAMERA.height   # nuvarande zoom (höjd ovanför skeppet)
 var _trial_index := 0
 
 
@@ -76,7 +85,7 @@ func _ready() -> void:
 func _apply_angle() -> void:
 	var tilt := deg_to_rad(_tilt_deg)
 	_arm.rotation.x = -(PI / 2.0 - tilt)       # armen pekar uppåt och lite bakåt
-	_arm.spring_length = CAMERA.height / cos(tilt)
+	_arm.spring_length = _height / cos(tilt)
 	_camera.fov = CAMERA.fov
 
 
@@ -90,7 +99,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		Game.message.emit("Kameran: norr alltid uppåt" if north_up else "Kameran: vrider sig med skeppet")
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var step: float = CAMERA.zoom_step if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -CAMERA.zoom_step
+		_zoom(1.0 + step)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		_mouse_dragging = event.pressed
 	elif event is InputEventMouseMotion and _mouse_dragging:
 		_look_yaw -= event.relative.x * mouse_sensitivity
@@ -115,6 +127,17 @@ func _physics_process(delta: float) -> void:
 		if _idle_time > return_delay:
 			_look_yaw = lerp_angle(_look_yaw, 0.0, 1.0 - exp(-return_speed * delta))
 	rotation.y = _base_yaw + _look_yaw
+
+	# Zooma med höger spak upp/ned eller I/K (upp = in, ned = ut)
+	var zoom := Input.get_axis("camera_up", "camera_down")
+	if zoom != 0.0:
+		_zoom(pow(1.0 + CAMERA.zoom_speed, zoom * delta))
+
+
+## Zoomar med en faktor (>1 = ut, <1 = in) inom zoom_min–zoom_max.
+func _zoom(factor: float) -> void:
+	_height = clampf(_height * factor, CAMERA.zoom_min, CAMERA.zoom_max)
+	_apply_angle()
 
 
 ## Provläget: nästa vinkel, med en mjuk övergång och ett kort meddelande.
