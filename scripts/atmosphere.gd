@@ -2,8 +2,8 @@ extends Node
 ## Stämningen i världen (Pace 9): ljus, färger och dimma som ger en övergiven känsla.
 ##
 ## Dimman och ljuset ändras mjukt efter var spelaren är: varje biom (och öppet hav)
-## har en egen dimfärg och täthet i tabellen MOODS. Nära en ö blandas öns stämning
-## in, ju närmare desto mer.
+## har en egen dimfärg och täthet i tabellen MOODS, och de blandas efter hur mycket
+## av varje biom som finns där spelaren är.
 
 ## fog = dimfärg, density = dimmans täthet, light = solens färg, energy = solens styrka.
 const MOODS := {
@@ -16,7 +16,6 @@ const MOODS := {
 	"volcano": {"fog": Color(0.5, 0.36, 0.3), "density": 0.01, "light": Color(1.0, 0.7, 0.5), "energy": 0.7},
 }
 const BLEND_SPEED := 0.6     ## Hur snabbt stämningen glider över (per sekund)
-const INFLUENCE := 1.6       ## Hur långt ut från en ö dess stämning märks (gånger radien)
 
 var environment: Environment
 var sun: DirectionalLight3D
@@ -40,23 +39,21 @@ func _process(delta: float) -> void:
 	_apply(_target, 1.0 - exp(-BLEND_SPEED * delta))
 
 
-## Stämningen i en punkt: öppet hav, blandat med närmaste ös biom.
+## Stämningen i en punkt: biomernas stämningar blandade efter hur mycket av varje
+## som finns där. Ute på vattnet blandas havets stämning in.
 func _mood_at(pos: Vector3) -> Dictionary:
-	var mood: Dictionary = MOODS.sea.duplicate()
 	if world == null:
-		return mood
-	var best_w := 0.0
-	var best_biome := ""
-	for island in world.islands:
-		var d := Vector2(pos.x, pos.z).distance_to(island.center)
-		var reach: float = island.radius * INFLUENCE + 30.0
-		var w := clampf(1.0 - (d - island.radius) / (reach - island.radius), 0.0, 1.0)
-		if w > best_w:
-			best_w = w
-			best_biome = island.biome
-	if best_biome != "":
-		mood = _mix(mood, MOODS[best_biome], best_w)
-	return mood
+		return MOODS.sea.duplicate()
+	var w: PackedFloat32Array = world.biome_weights(pos.x, pos.z)
+	var mood: Dictionary = MOODS[world.BIOME_KEYS[0]].duplicate()
+	var acc := w[0]
+	for i in range(1, w.size()):
+		if w[i] > 0.001:
+			acc += w[i]
+			mood = _mix(mood, MOODS[world.BIOME_KEYS[i]], w[i] / acc)
+	# Ute på öppet vatten tar havets stämning över
+	var sea := 1.0 - smoothstep(-3.0, 0.0, world.height_at(pos.x, pos.z))
+	return _mix(mood, MOODS.sea, sea * 0.7)
 
 
 func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:

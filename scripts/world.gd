@@ -49,6 +49,27 @@ const SURFACES := {
 	"volcano": {"name": "Aska", "grip": 0.85, "speed": 0.85, "turn": 0.9, "drag": 1.4},
 }
 
+## Biomer: färger (strand, land, högt upp). Ordningen i BIOME_KEYS används för vikterna.
+const BIOME_KEYS := ["grass", "desert", "swamp", "snow", "mountain", "volcano"]
+const BIOMES := {
+	"grass": {"name": "Gräs", "beach": Color(0.78, 0.7, 0.5), "land": Color(0.35, 0.55, 0.25),
+			"high": Color(0.3, 0.46, 0.22)},
+	"desert": {"name": "Öken", "beach": Color(0.8, 0.7, 0.5), "land": Color(0.78, 0.62, 0.38),
+			"high": Color(0.7, 0.5, 0.3)},
+	"swamp": {"name": "Träsk", "beach": Color(0.38, 0.34, 0.22), "land": Color(0.3, 0.34, 0.18),
+			"high": Color(0.24, 0.3, 0.15)},
+	"snow": {"name": "Snö", "beach": Color(0.55, 0.56, 0.58), "land": Color(0.74, 0.77, 0.82),
+			"high": Color(0.86, 0.88, 0.92)},
+	"mountain": {"name": "Berg", "beach": Color(0.62, 0.6, 0.54), "land": Color(0.45, 0.47, 0.38),
+			"high": Color(0.52, 0.5, 0.48)},
+	"volcano": {"name": "Vulkan", "beach": Color(0.3, 0.28, 0.27), "land": Color(0.22, 0.2, 0.2),
+			"high": Color(0.36, 0.31, 0.29)},
+}
+const LAVA_COLOR := Color(1.0, 0.38, 0.06)
+const VOLCANO_COUNT := 3
+const VOLCANO_RADIUS := 170.0     ## Hur stort område runt en vulkan som är vulkanbiom
+const HOME_GRASS_RADIUS := 260.0  ## Runt hamnen är det gräs
+
 ## Vattentyper: hur vattnet påverkar skeppet. 1.0 = som vanligt.
 const WATER_TYPES := {
 	"light": {"name": "Vatten", "speed": 1.0, "drag": 1.0, "turn": 1.0, "grip": 1.0},
@@ -66,6 +87,11 @@ var _continent := FastNoiseLite.new()  # land eller hav
 var _river := FastNoiseLite.new()      # floder/kanaler
 var _lake := FastNoiseLite.new()       # insjöar
 var _detail := FastNoiseLite.new()     # små gupp
+var _temp := FastNoiseLite.new()       # temperatur: kallt = snö, varmt = öken
+var _moist := FastNoiseLite.new()      # fuktighet: blött = träsk, torrt = öken
+var _mount := FastNoiseLite.new()      # var bergsområdena ligger
+## Vulkanernas mittpunkter (på land, långt från hamnen).
+var volcanoes: Array[Vector2] = []
 var _chunk_count := 0
 var _queue: Array[Vector2] = []        # bitar som väntar på att byggas
 var _terrain_mat: StandardMaterial3D
@@ -83,6 +109,13 @@ func _init() -> void:
 	_lake.frequency = 0.006
 	_detail.seed = 7
 	_detail.frequency = 0.08
+	_temp.seed = 101
+	_temp.frequency = 0.0013
+	_moist.seed = 202
+	_moist.frequency = 0.0016
+	_mount.seed = 303
+	_mount.frequency = 0.0019
+	_place_volcanoes()
 	_place_heavy_water()
 
 
@@ -152,18 +185,55 @@ func _carve_water(x: float, z: float, h: float, land: float) -> float:
 	return lerpf(h, LAKE_DEPTH, lake_t)
 
 
-## Vilken biom som gäller i en punkt, eller "sea" i vattnet.
-## (Steg 11: allt land är gräs – biomerna kommer tillbaka som regioner i steg 12.)
+## Hur mycket av varje biom som finns i en punkt (samma ordning som BIOME_KEYS),
+## summan är 1. Biomerna är stora regioner med mjuka övergångar emellan.
+func biome_weights(x: float, z: float) -> PackedFloat32Array:
+	var t := _temp.get_noise_2d(x, z) * 1.6       # temperatur
+	var m := _moist.get_noise_2d(x, z) * 1.6      # fuktighet
+	var mo := _mount.get_noise_2d(x, z) * 1.6     # bergighet
+	var snow := smoothstep(-0.25, -0.45, t)
+	var desert := smoothstep(0.2, 0.4, t) * smoothstep(0.1, -0.1, m)
+	var swamp := smoothstep(0.2, 0.4, m) * (1.0 - snow) * (1.0 - desert)
+	var mountain := smoothstep(0.18, 0.38, mo) * (1.0 - swamp) * (1.0 - desert)
+	var volcano := 0.0
+	for v in volcanoes:
+		volcano = maxf(volcano, 1.0 - smoothstep(VOLCANO_RADIUS * 0.55, VOLCANO_RADIUS, Vector2(x, z).distance_to(v)))
+	# Runt hamnen är det gräs
+	var home := smoothstep(HOME_GRASS_RADIUS * 0.6, HOME_GRASS_RADIUS, Vector2(x, z).distance_to(HOME))
+	var w := PackedFloat32Array([0.0, desert * home, swamp * home, snow * home, mountain * home, volcano])
+	# Vulkanen tar över sitt område helt
+	for i in range(1, 5):
+		w[i] *= 1.0 - volcano
+	var sum := w[1] + w[2] + w[3] + w[4] + w[5]
+	if sum > 1.0:
+		for i in range(1, 6):
+			w[i] /= sum
+		sum = 1.0
+	w[0] = 1.0 - sum  # resten är gräs
+	return w
+
+
+## Vilken biom som gäller i en punkt (den största), eller "sea" i vattnet.
 func biome_at(x: float, z: float) -> String:
-	return "grass" if height_at(x, z) > -0.6 else "sea"
+	if height_at(x, z) <= -0.6:
+		return "sea"
+	var w := biome_weights(x, z)
+	var best := 0
+	for i in range(1, w.size()):
+		if w[i] > w[best]:
+			best = i
+	return BIOME_KEYS[best]
 
 
 ## Vilket underlag (nyckel i SURFACES) som gäller i en punkt på land.
+## Stranden räknas som sand, utom i biomer med egen strand (träsk, snö, berg, vulkan).
 func surface_at(x: float, z: float) -> String:
-	var h := height_at(x, z)
-	if h < 0.6:
-		return "sand"  # strand och grund botten
-	return biome_at(x, z)
+	var biome := biome_at(x, z)
+	if biome == "sea":
+		return "sand"  # grund botten
+	if biome in ["grass", "desert"] and height_at(x, z) < 0.6:
+		return "sand"
+	return biome
 
 
 ## Vilket slags vatten (nyckel i WATER_TYPES) som gäller i en punkt.
@@ -177,6 +247,25 @@ func water_at(x: float, z: float) -> String:
 ## true om punkten ligger i lava.
 func is_lava(_x: float, _z: float) -> bool:
 	return false
+
+
+## Vulkanerna: på land, långt från hamnen och från varandra.
+func _place_volcanoes() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 666
+	var limit := WorldScale.world_limit() * EDGE_OCEAN - VOLCANO_RADIUS * 0.5
+	for attempt in 3000:
+		if volcanoes.size() >= VOLCANO_COUNT:
+			break
+		var p := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
+		if p.distance_to(HOME) < 600.0 or land_value(p.x, p.y) < 0.12:
+			continue
+		var ok := true
+		for v in volcanoes:
+			if p.distance_to(v) < VOLCANO_RADIUS * 3.0:
+				ok = false
+		if ok:
+			volcanoes.append(p)
 
 
 ## En slumpad punkt på land (höjd minst min_height), eller Vector2.INF om ingen hittas.
@@ -277,7 +366,7 @@ func _build_chunk(origin: Vector2) -> void:
 			normals[i] = Vector3(heights[bi - 1] - heights[bi + 1], 2.0 * spacing,
 					heights[bi - b] - heights[bi + b]).normalized()
 			# Punktfärger tolkas som linjära av renderaren – omvandla från vanliga (sRGB) färger
-			colors[i] = ground_color(h).srgb_to_linear()
+			colors[i] = biome_color(origin.x + xi * spacing, origin.y + zi * spacing, h).srgb_to_linear()
 			collision[i] = h / spacing  # kollisionen skalas med spacing (se nedan)
 	for zi in n - 1:
 		for xi in n - 1:
@@ -313,6 +402,22 @@ func _build_chunk(origin: Vector2) -> void:
 	body.add_child(col)
 	add_child(body)
 	_chunk_count += 1
+
+
+## Markfärg i en punkt: biomernas färger blandade efter hur mycket av varje som finns där.
+func biome_color(x: float, z: float, h: float) -> Color:
+	if h < -0.6:
+		return ground_color(h)  # havsbotten
+	var w := biome_weights(x, z)
+	var c := Color(0, 0, 0)
+	for i in w.size():
+		if w[i] <= 0.001:
+			continue
+		var b: Dictionary = BIOMES[BIOME_KEYS[i]]
+		var bc: Color = b.beach if h < 0.6 else (b.land as Color).lerp(b.high, clampf((h - 1.0) / 10.0, 0.0, 1.0))
+		c += bc * w[i]
+	c.a = 1.0
+	return c
 
 
 static func ground_color(h: float) -> Color:
