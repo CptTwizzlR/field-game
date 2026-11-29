@@ -56,6 +56,8 @@ const FLOAT_POINTS := [
 	Vector3(0.0, -0.3, 0.0),
 ]
 
+const BOTTOM_FEEL := 0.15  ## Hur långt under hjulet botten känns i grunt vatten (m)
+
 ## Skalade kopior av punkterna ovan (se WorldScale.SHIP_SCALE).
 var _wheel_mounts: Array[Vector3] = []
 var _float_points: Array[Vector3] = []
@@ -379,8 +381,8 @@ func fire_broadside(side: int) -> bool:
 		ball.set_script(CannonballScript)
 		ball.shooter = self
 		ball.damage = cannonball_damage
-		# Flack bana så att kulorna träffar skrov i bredsidans räckvidd (ca 10–25 m)
-		ball.velocity = linear_velocity + right * side * cannonball_speed + Vector3.UP * 1.6 \
+		# Flack bana så att kulorna träffar ett lågt skrov i bredsidans räckvidd (ca 8–22 m)
+		ball.velocity = linear_velocity + right * side * cannonball_speed + Vector3.UP * 2.0 \
 				+ Vector3(randf_range(-0.6, 0.6), randf_range(-0.3, 0.3), randf_range(-0.6, 0.6))
 		get_parent().add_child(ball)
 		ball.global_position = global_transform * local
@@ -455,11 +457,15 @@ func _apply_suspension(up: Vector3, _delta: float) -> float:
 		var mount: Vector3 = _wheel_mounts[i]
 		var origin := global_transform * mount
 		var reach := suspension_rest + wheel_radius
-		var query := PhysicsRayQueryParameters3D.create(origin, origin - up * reach)
+		# Strålen når lite längre än hjulet: i grunt vatten "känner" hjulen botten och
+		# ger fäste uppför stranden, även om skeppet ännu flyter (viktigt för små skepp).
+		var query := PhysicsRayQueryParameters3D.create(origin, origin - up * (reach + BOTTOM_FEEL))
 		query.exclude = [get_rid()]
 		var hit := space.intersect_ray(query)
 		var length := suspension_rest
-		if hit:
+		if hit and origin.distance_to(hit.position) > reach:
+			grounded += 1  # fäste men ingen fjäderkraft
+		elif hit:
 			grounded += 1
 			length = origin.distance_to(hit.position) - wheel_radius
 			var compression := suspension_rest - length

@@ -296,7 +296,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 ---
 
 
-## Pace 13 – Kattbesättningen 📝 Planerad
+## Pace 13 – Kattbesättningen 🔨 Pågår
 **Mål:** Spelaren är en katt och kapten för en besättning på 3–4 katter. Skeppet krymps till kattstorlek medan världen behåller sin storlek.
 **Klart när:** Det känns som att köra en liten kattbåt genom en stor värld – träd, stenar och ruiner känns stora, och besättningen syns på däck.
 
@@ -304,7 +304,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 > **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg.
 
-- [ ] Steg 1 – Krymp skeppet till kattstorlek: SHIP_SCALE ca 0,2 (ca 1,3 m långt och 0,5 m brett – plats för 3–4 katter). Världen ändras inte. Spelkänsla före realism: farten ska kännas ungefär som nu, inte krympa i samma takt som skeppet.
+- [x] Steg 1 – Krymp skeppet till kattstorlek: SHIP_SCALE ca 0,2 (ca 1,3 m långt och 0,5 m brett – plats för 3–4 katter). Världen ändras inte. Spelkänsla före realism: farten ska kännas ungefär som nu, inte krympa i samma takt som skeppet.
 - [ ] Steg 2 – Kattperspektiv på kameran: lägre och närmare så att man ser världen ur en katts höjd. Kameran får inte klippa igenom gräs, buskar och stenar.
 - [ ] Steg 3 – Besättningen: 3–4 enkla kattplatshållare på däck – kaptenen (spelaren) vid rodret, en vid seglet, en vid kanonerna och en utkik. Enkla rörelser: de sitter/står still, lutar sig i svängar och vickar till vid smällar.
 - [ ] Steg 4 – Världen i kattskala: gå igenom vegetation, stenar, ruiner och hyddor. Saker som man tidigare körde igenom (små stenar, buskar) kan nu vara hinder – justera kollisionen så att det känns rimligt för en kattbåt.
@@ -507,3 +507,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 25 – Ny gemensam konstant WorldScale.FOG_END (350 m): dimman blir helt tät där, och terräng, växtlighet, ruiner, bosättningar och fläckarna med tjockt vatten slutar ritas där (stora bitar räknas till sin mitt, så de får en halv diagonal extra – annars poppar de bort medan kanten syns). Kameran ritar inget bortom 450 m. Mätt från en utsiktsplats: 23 % färre trianglar (340 000 → 262 000) och 19 % färre ritanrop (288 → 233); vid hamnen ca 8 % färre.
 - 2026-11-29 – Pace 9 steg 26 – Dimmans avstånd per biom i MOODS (atmosphere.gd), blandat mjukt efter biomvikterna där spelaren är (övergång på några sekunder): träsk 40–170 m och snö 60–220 m (tätast), vulkan 70–240 m, berg 110–300 m, gräs 120–330 m, öken 140–340 m och hav 150–350 m (lättast). Aldrig längre än FOG_END, så ritavståndet från steg 25 gäller. Alla steg i Pace 9 är klara – väntar på att Otto testar.
 - 2026-11-29 – Planering – Spelaren är en katt med en besättning på 3–4 katter; skeppet krymps till kattstorlek, världen behåller sin storlek (Pace 13).
+- 2026-11-29 – Pace 13 steg 1 – SHIP_SCALE 0,2: skeppet är ca 0,5 × 1,3 m. Farten är densamma som förut (land ca 13 m/s, vatten 9 m/s, samma glid) – spelkänsla före realism. Hjulen "känner" nu botten 15 cm under sig i grunt vatten, så att den lilla båten får fäste uppför stränder och flodbankar. Bredsidans båge är justerad för det lägre skrovet (alla kulor träffar på 8–15 m, drygt hälften på 22 m). Fiendeskeppen använder samma kod och är därför också i kattstorlek redan nu (steg 6 tar hand om hamnen). Testat: regression, grävning, fiske, körning i alla biomer och upp ur floder.
