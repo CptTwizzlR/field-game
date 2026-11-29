@@ -44,6 +44,8 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - Skatter på land är nedgrävda och grävs upp genom att hålla in Interagera. Skatter i vattnet ligger i
   sjunkna vrak på botten och fiskas upp genom att hålla in Interagera ovanför vraket.
 - Världen ska kännas "lived in": träd, stenar och spår av människor som har bott här.
+- Dimma och sikt som i Valheim: klart nära, dis och oskärpa längre bort – det gör spelet lättare att rendera
+  och gör det till ett mysterium vad som väntar längre bort.
 - Biomer: Världen har olika biomer med olika underlag på land – t.ex. gräs, öken, träsk, snö,
   berg och vulkan/lava – och olika "tjockt"/tungt vatten. Underlaget påverkar hur skeppet beter sig.
 - Delar: Olika däck, segel och skrov presterar olika – i fart, svängradie och liknande – och
@@ -237,6 +239,13 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 21 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
 - [x] Steg 22 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
+**Dimma och sikt (som i Valheim)** *(Ottos önskemål: dimma + oskärpa på avstånd – både för prestanda och för mystiken)*
+*Utgångsläge: exponentiell dimma med låg täthet (0,002–0,009 per biom i atmosphere.gd). Ritavstånd: terräng 650 m, vegetation 450 m, ruiner/bosättningar 350 m.*
+- [ ] Steg 23 – Avståndsdimma: klar sikt närmast skeppet, sedan tätnar dimman tydligt så att det långt bort försvinner i ett ljust dis (t.ex. Godots djupdimma med start ca 120 m och helt tät vid ca 350 m – värdena i en tabell så att de är lätta att justera). Himlen tonas också in mot horisonten.
+- [ ] Steg 24 – Oskärpa på avstånd: det som är långt bort blir mjukt suddigt (depth of field på kameran). Om GL Compatibility inte stöder det – skriv det i loggen och föreslå en billig ersättning i stället för att bygga något tungt.
+- [ ] Steg 25 – Koppla ritavståndet till dimman: allt (terräng, vegetation, ruiner, bosättningar) slutar ritas precis där dimman blir helt tät, styrt av en gemensam konstant. Kontrollera att webbversionen går mjukare än innan.
+- [ ] Steg 26 – Levande dimma per biom: tätare i träsket och snön, lättare på havet och i öknen, med mjuka övergångar när man kör mellan biomer (bygg vidare på atmosphere.gd).
+
 *Allt i steg 19–21 är enkla platshållare som byts mot Blender-modeller i Pace 5.*
 
 ---
@@ -329,6 +338,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
 ### Värld
+- 🔴 Avståndsdimma och oskärpa på avstånd, kopplat till ritavståndet (Pace 9)
 - 🟢 Större värld (ca 2 × 2 km) (Pace 9)
 - 🟢 Sammanhängande landmassor med biomer som regioner och böljande landskap, t.ex. sanddyner (Pace 9)
 - 🟢 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
@@ -465,3 +475,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 8 – Stor karta (scripts/big_map.gd) med M eller Create på DualSense; stängs med samma knapp eller ◯/Esc och pausar spelet medan den är öppen. Visar hela världen, platsnamnen, vägarna, hamnen, spelaren och fiender inom 250 m, med en förklaring till höger. Kompass överst i mitten (scripts/compass.gd) med N/NÖ/Ö … och en gul markör mot hamnen med avståndet (pilar vid kanten när hamnen är bakom). Fiender ritas i sin Faction-färg när den finns (Pace 7) – tills dess röda.
 - 2026-11-29 – Pace 9 steg 22 – Biomerna syns på kartan i sina färger, med en förklaring på den stora kartan. Alla steg i Pace 9 är klara – väntar på att Otto testar.
 - 2026-11-29 – Pace 8 – Samlad statuspanel nere till vänster med samma typsnitt och färger: skrov (mätare), fart i km/h + underlag, last (guld), förråd, material och kanoner. Panelen tonas ned till 45 % efter 4 s utan ändringar och fram igen när något händer (skada, reparation, upplockning, inlämning, skott); vid lågt skrov (under 30 %) syns den hela tiden. Rutan uppe till höger är borta. Hamnskylten har fast storlek på skärmen så att den inte täcker kompassen. Alla uppgifter i Pace 8 klara – väntar på att Otto testar.
+- 2026-11-29 – Planering – Pace 9: dimma och oskärpa på avstånd som i Valheim, kopplat till ritavståndet (steg 23–26).
