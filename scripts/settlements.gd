@@ -211,7 +211,7 @@ func _build_fences(road: PackedVector2Array) -> void:
 		var dir := (b - a).normalized()
 		var side := Vector2(-dir.y, dir.x) * (3.2 if _rng.randf() < 0.5 else -3.2)
 		var length := a.distance_to(b)
-		var node := Node3D.new()
+		var node := StaticBody3D.new()  # stolparna är hinder för en kattbåt
 		node.name = "Fence"
 		add_child(node)
 		var k := 6.0
@@ -220,7 +220,7 @@ func _build_fences(road: PackedVector2Array) -> void:
 			var h: float = world.height_at(p.x, p.y)
 			if h > 0.5 and _rng.randf() > 0.15:  # några stolpar saknas
 				var lean := Vector3(_rng.randf_range(-0.15, 0.15), 0, _rng.randf_range(-0.15, 0.15))
-				_box(node, Vector3(0.14, 1.2, 0.14), Vector3(p.x, h + 0.5, p.y), lean, post_color)
+				_box(node, Vector3(0.14, 1.2, 0.14), Vector3(p.x, h + 0.5, p.y), lean, post_color, true)
 				if _rng.randf() > 0.3:  # och några slanor
 					var q := p + dir * 1.5
 					_box(node, Vector3(0.08, 0.1, 3.0), Vector3(q.x, h + 0.8, q.y),
@@ -268,11 +268,11 @@ func _sign(p: Vector2, text: String) -> void:
 	var h: float = world.height_at(p.x, p.y)
 	if h < 0.3:
 		return
-	var node := Node3D.new()
+	var node := StaticBody3D.new()
 	node.name = "Sign"
 	node.position = Vector3(p.x, h, p.y)
 	add_child(node)
-	_box(node, Vector3(0.15, 2.0, 0.15), Vector3(0, 1.0, 0), Vector3.ZERO, Color(0.35, 0.27, 0.2))
+	_box(node, Vector3(0.15, 2.0, 0.15), Vector3(0, 1.0, 0), Vector3.ZERO, Color(0.35, 0.27, 0.2), true)
 	_box(node, Vector3(1.8, 0.6, 0.08), Vector3(0, 1.8, 0), Vector3(0, 0, 0.06), Color(0.5, 0.4, 0.28))
 	var label := Label3D.new()
 	label.text = text

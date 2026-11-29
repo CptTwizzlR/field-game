@@ -17,19 +17,21 @@ const MAX_SLOPE := 28.0
 
 ## Vad som växer var: biom -> [[sort, sannolikhet per ruta i rutnätet], ...]
 const SPAWN := {
-	"grass": [["tree", 0.22], ["bush", 0.22]],
-	"desert": [["cactus", 0.08], ["desert_rock", 0.05]],
+	"grass": [["tree", 0.22], ["bush", 0.22], ["pebble", 0.06]],
+	"desert": [["cactus", 0.08], ["desert_rock", 0.05], ["pebble", 0.06]],
 	"swamp": [["dead_tree", 0.12], ["reeds", 0.35]],
-	"snow": [["pine", 0.3]],
-	"mountain": [["boulder", 0.12], ["pine", 0.05]],
+	"snow": [["pine", 0.3], ["pebble", 0.03]],
+	"mountain": [["boulder", 0.12], ["pine", 0.05], ["pebble", 0.1]],
 	"volcano": [["lava_rock", 0.12]],
 }
 ## Kollision per sort: [radie, höjd] för en cylinder. Sorter som bara finns i
 ## CAMERA_ONLY kan skeppet köra igenom, men kameran klipper inte igenom dem.
-const CAMERA_ONLY := {"bush": [0.8, 1.0], "reeds": [0.4, 1.6]}
+## Kattskala (Pace 13): buskar och småstenar är hinder för en kattbåt, vass kör man igenom.
+const CAMERA_ONLY := {"reeds": [0.4, 1.6]}
 const COLLIDERS := {
 	"tree": [0.35, 3.0], "cactus": [0.35, 2.6], "dead_tree": [0.3, 3.0], "pine": [0.4, 3.5],
 	"desert_rock": [1.0, 1.4], "boulder": [1.6, 2.4], "lava_rock": [0.9, 1.2],
+	"bush": [0.75, 0.9], "pebble": [0.28, 0.35],
 }
 
 var world: Node
@@ -160,6 +162,9 @@ func _mesh(kind: String) -> Mesh:
 			_add(st, _cyl(0.18, 0.18, 0.5), Vector3(0.3, 1.2, 0), green, Vector3(0, 0, PI / 2))
 			_add(st, _cyl(0.16, 0.16, 0.8), Vector3(-0.45, 1.9, 0), green)
 			_add(st, _cyl(0.16, 0.16, 0.45), Vector3(-0.25, 1.55, 0), green, Vector3(0, 0, PI / 2))
+		"pebble":
+			# Liten sten – stor nog att stoppa en kattbåt
+			_add(st, _sphere(0.32, 0.4, 6, 3), Vector3(0, 0.1, 0), Color(0.5, 0.48, 0.45))
 		"desert_rock":
 			_add(st, _sphere(1.2, 1.4, 6, 3), Vector3(0, 0.4, 0), Color(0.6, 0.47, 0.32))
 		"dead_tree":
