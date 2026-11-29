@@ -9,7 +9,7 @@ extends Node
 ## HUD:en får veta läget via signalen Game.hunt_changed.
 
 const DURATION := {"dig": 2.5, "fish": 3.0}  ## Sekunder man måste hålla in
-const REACH := {"dig": 3.5, "fish": 4.5}     ## Hur nära man måste vara (m, i sidled)
+const REACH := {"dig": 1.8, "fish": 2.2}     ## Hur nära man måste vara (m, i sidled) – kattskala
 const MAX_SPEED := 1.5                       ## Så stilla måste skeppet stå (m/s)
 
 var player: RigidBody3D

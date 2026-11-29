@@ -35,18 +35,19 @@ func _ready() -> void:
 
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = 1.8  # generös, så den är lätt att träffa
+	sphere.radius = 0.9  # generös, så den är lätt att träffa
 	shape.shape = sphere
 	add_child(shape)
 
 	_model = Node3D.new()
+	_model.scale = Vector3.ONE * WorldScale.ITEM_SCALE  # kattskala
 	add_child(_model)
 	_build_model()
 
 	if show_beam:
 		var beam := CylinderMesh.new()
-		beam.top_radius = 0.25
-		beam.bottom_radius = 0.25
+		beam.top_radius = 0.12
+		beam.bottom_radius = 0.12
 		beam.height = 12.0 if kind == "treasure" else 7.0
 		var beam_mat := StandardMaterial3D.new()
 		beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

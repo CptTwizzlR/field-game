@@ -63,23 +63,24 @@ func _box(size: Vector3, pos: Vector3, rot_y: float, mat: Material) -> void:
 ## Nedgrävd skatt: ett kryss i marken, en liten hög och en glimt.
 func _build_dig_marker() -> void:
 	var red := _mat(Color(0.62, 0.14, 0.08))
-	_box(Vector3(2.2, 0.06, 0.34), Vector3(0, 0.08, 0), deg_to_rad(45), red)
-	_box(Vector3(2.2, 0.06, 0.34), Vector3(0, 0.08, 0), deg_to_rad(-45), red)
+	# Kattskala: krysset är ca 0,9 m, lagom för en kattbåt
+	_box(Vector3(0.9, 0.04, 0.14), Vector3(0, 0.06, 0), deg_to_rad(45), red)
+	_box(Vector3(0.9, 0.04, 0.14), Vector3(0, 0.06, 0), deg_to_rad(-45), red)
 	var mound := SphereMesh.new()
-	mound.radius = 0.9
-	mound.height = 0.35
+	mound.radius = 0.35
+	mound.height = 0.16
 	mound.material = _mat(Color(0.45, 0.36, 0.24))
 	var mound_node := MeshInstance3D.new()
 	mound_node.mesh = mound
-	mound_node.position = Vector3(0.9, 0.0, 0.6)
+	mound_node.position = Vector3(0.4, 0.0, 0.25)
 	_marker.add_child(mound_node)
 	_glint = MeshInstance3D.new()
 	var glint := SphereMesh.new()
-	glint.radius = 0.18
-	glint.height = 0.36
+	glint.radius = 0.08
+	glint.height = 0.16
 	glint.material = _mat(Color(1.0, 0.85, 0.3), true)
 	_glint.mesh = glint
-	_glint.position = Vector3(0, 0.45, 0)
+	_glint.position = Vector3(0, 0.22, 0)
 	_marker.add_child(_glint)
 
 
@@ -87,12 +88,13 @@ func _build_dig_marker() -> void:
 func _build_wreck_marker() -> void:
 	var dark := _mat(Color(0.04, 0.035, 0.03))
 	var bottom := position.y  # noden ligger på botten
-	_box(Vector3(2.2, 0.9, 6.0), Vector3(0, 0.3, 0), 0.4, dark)
-	_box(Vector3(0.15, 1.6, 0.15), Vector3(0.3, 1.0, 0.2), 0.4, dark)
+	# Kattskala: ett sjunket vrak lite större än spelarens kattbåt
+	_box(Vector3(0.8, 0.35, 2.2), Vector3(0, 0.15, 0), 0.4, dark)
+	_box(Vector3(0.06, 0.7, 0.06), Vector3(0.1, 0.5, 0.1), 0.4, dark)
 	# Skumfläck och bubblor på ytan (ovanför vraket)
 	var foam := CylinderMesh.new()
-	foam.top_radius = 1.6
-	foam.bottom_radius = 1.6
+	foam.top_radius = 0.8
+	foam.bottom_radius = 0.8
 	foam.height = 0.02
 	foam.material = _mat(Color(0.85, 0.9, 0.88), false, 0.35)
 	var foam_node := MeshInstance3D.new()
@@ -104,12 +106,12 @@ func _build_wreck_marker() -> void:
 	for i in 10:
 		var b := MeshInstance3D.new()
 		var s := SphereMesh.new()
-		s.radius = 0.18
-		s.height = 0.36
+		s.radius = 0.08
+		s.height = 0.16
 		s.material = bubble_mat
 		b.mesh = s
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		b.position = Vector3(randf_range(-1.2, 1.2), WATER_LEVEL - bottom, randf_range(-1.2, 1.2))
+		b.position = Vector3(randf_range(-0.6, 0.6), WATER_LEVEL - bottom, randf_range(-0.6, 0.6))
 		_marker.add_child(b)
 		_bubbles.append(b)
 
