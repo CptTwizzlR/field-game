@@ -148,6 +148,7 @@ func _add_atmosphere() -> void:
 	atmosphere.sun = _sun
 	atmosphere.world = world
 	atmosphere.player = _ship
+	atmosphere.camera_rig = get_node_or_null("FollowCamera")
 	add_child(atmosphere)
 
 

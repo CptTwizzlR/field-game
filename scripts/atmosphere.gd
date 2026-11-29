@@ -12,11 +12,12 @@ extends Node
 ## klar sikt fram till `begin` meter, helt tät vid `end` meter.
 ## `curve` > 1 håller sikten klar längre och tätnar sedan snabbare.
 ## `sky_affect` = hur mycket himlen tonas in mot dimman (1 = helt vid horisonten).
-const FOG := {"begin": 120.0, "end": WorldScale.FOG_END, "curve": 1.0, "sky_affect": 1.0,
-	## Kameran uppifrån (Pace 15): dimman räknas i stället från kamerans avstånd till skeppet,
-	## så att marken runt skeppet är klar och bildens kanter tonar i dis – även när man zoomar.
-	## begin/end = gånger kamerans avstånd (på öppet hav; tätare biomer drar in dem).
-	"cam_begin": 1.05, "cam_end": 2.6}
+const FOG := {"begin": 120.0, "end": WorldScale.FOG_END, "curve": 1.0, "sky_affect": 1.0}
+## Kameran uppifrån (Pace 15/18): dimman räknas från kamerans avstånd till skeppet, så att
+## marken runt skeppet är klar och bildens kanter tonar i dis. Hur långt ut den börjar och
+## blir tät står i CAMERA-tabellen i follow_camera.gd (fog_begin_close/far, fog_end) och
+## växer med zoomen, upp till WorldScale.VIEW_MAX.
+const CAMERA := preload("res://scripts/follow_camera.gd").CAMERA
 
 ## fog = dimfärg, begin/end = var dimman börjar och blir helt tät (m, högst WorldScale.FOG_END),
 ## light = solens färg, energy = solens styrka. Tät dimma i träsket och snön,
@@ -36,6 +37,7 @@ var environment: Environment
 var sun: DirectionalLight3D
 var world: Node
 var player: Node3D
+var camera_rig: Node3D  ## FollowCamera (för hur långt ut man har zoomat)
 
 var _target := {}
 var _thickness := 1.0  # 1 = öppet hav, lägre = tätare dimma (träsk, snö …)
@@ -97,9 +99,15 @@ func _apply_fog_distance() -> void:
 	if cam == null or player == null or environment == null:
 		return
 	var dist := cam.global_position.distance_to(player.global_position)
+	var zoom: float = camera_rig.zoom_amount() if camera_rig else 0.0
+	var begin: float = lerpf(CAMERA.fog_begin_close, CAMERA.fog_begin_far, zoom)
 	var soft := lerpf(0.55, 1.0, _thickness)  # tätare biomer drar in dimman, men inte över skeppet
-	environment.fog_depth_begin = dist * FOG.cam_begin * lerpf(0.85, 1.0, _thickness)
-	environment.fog_depth_end = minf(dist * (FOG.cam_begin + (FOG.cam_end - FOG.cam_begin) * soft), WorldScale.FOG_END)
+	environment.fog_depth_begin = dist * begin * lerpf(0.85, 1.0, _thickness)
+	var end := minf(dist * (begin + (CAMERA.fog_end - begin) * soft), WorldScale.VIEW_MAX)
+	environment.fog_depth_end = end
+	# Bortom tät dimma finns inget att se – ritavståndet följer dimman (sparar mycket utzoomat
+	# och närmare in, där bara det som syns ritas)
+	cam.far = end + 40.0
 
 
 func _apply(mood: Dictionary, t: float) -> void:

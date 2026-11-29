@@ -24,10 +24,14 @@ const LAYER_CAMERA_ONLY := 2
 ## den inte dras ned i trädkronor och tak (Pace 15).
 const LAYER_GROUND := 3
 
-## Siktavstånd: där avståndsdimman blir helt tät. Allt (terräng, växtlighet, ruiner,
-## bosättningar) slutar ritas här, så att webben inte ritar sådant som ändå inte syns.
-## Dimman (atmosphere.gd) och alla ritavstånd utgår från den här konstanten.
+## Siktavstånd i vanlig kamerahöjd: där avståndsdimman blir helt tät (används även för
+## biomernas dimma och växtligheten).
 const FOG_END := 350.0
+
+## Längsta sikt (m) när man har zoomat ut helt (Pace 18). Dimman och kamerans
+## ritavstånd växer med zoomen upp hit; terräng, ruiner och bosättningar ritas hit ut.
+## Närmare in styr kamerans "far"-plan (följer dimman), så inget ritas i onödan.
+const VIEW_MAX := 700.0
 
 ## Avstånd i meter mellan terrängens punkter (lägre = finare, men tyngre för webben).
 const TERRAIN_SPACING := 2.0

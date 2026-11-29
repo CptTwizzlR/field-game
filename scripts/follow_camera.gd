@@ -28,6 +28,9 @@ extends Node3D
 ##               (0,5 = mitten, 0,25 = en fjärdedel upp), helt inzoomat / helt utzoomat.
 ##               Inzoomat ligger det lågt så att man ser mer framför (närstrid).
 ## see_through = bredd (m) på området runt skeppet där det som skymmer blir genomskinligt
+## fog_begin_close / fog_begin_far = var dimman börjar, gånger kamerans avstånd till
+##               skeppet, helt inzoomat / helt utzoomat (högre = klarare sikt längre ut)
+## fog_end    = var dimman blir helt tät, gånger kamerans avstånd (högst WorldScale.VIEW_MAX)
 ## follow     = hur snabbt kameran följer skeppets position
 ## turn       = hur snabbt kameran vrider sig efter skeppets riktning
 const CAMERA := {
@@ -45,6 +48,9 @@ const CAMERA := {
 	"zoom_step": 0.12,
 	"zoom_speed": 1.2,
 	"see_through": 1.4,
+	"fog_begin_close": 1.05,
+	"fog_begin_far": 1.4,
+	"fog_end": 2.6,
 	"ship_y_close": 0.25,
 	"ship_y_far": 0.45,
 	"follow": 8.0,
@@ -84,7 +90,7 @@ func _ready() -> void:
 	add_child(_arm)
 
 	_camera = Camera3D.new()
-	_camera.far = WorldScale.FOG_END + 100.0  # bortom dimman finns inget att se
+	_camera.far = WorldScale.FOG_END + 100.0  # följer dimman sedan (atmosphere.gd)
 	_arm.add_child(_camera)
 	_apply_angle()
 

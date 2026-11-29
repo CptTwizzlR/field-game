@@ -14,7 +14,7 @@ const PLACE_NAMES := ["Övergivna byn", "Gamla gruvan", "Fyren", "Sågverket", "
 const PLACE_COUNT := 6
 const ROAD_WIDTH := 1.8          ## Halva vägens bredd (m)
 const PIER_COUNT := 8
-const VIEW_DISTANCE := WorldScale.FOG_END  ## Ritas till dimman är helt tät
+const VIEW_DISTANCE := WorldScale.VIEW_MAX  ## Ritas så långt man ser helt utzoomad
 
 var world: Node
 var start := Vector2.ZERO          ## Vägarna börjar här (vid hamnen)

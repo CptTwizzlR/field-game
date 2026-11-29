@@ -10,7 +10,7 @@ class_name Ruins
 ## - "wreck":     skeppsvrak, halvt nedsjunket (på stranden eller i grunt vatten)
 
 const KINDS_LAND := ["wall", "wall", "tank", "container", "container", "tower"]
-const VIEW_DISTANCE := WorldScale.FOG_END  ## Ritas till dimman är helt tät
+const VIEW_DISTANCE := WorldScale.VIEW_MAX  ## Ritas så långt man ser helt utzoomad
 
 static var _mats := {}
 

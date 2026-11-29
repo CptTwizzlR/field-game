@@ -19,9 +19,10 @@ const SEABED := -4.0         ## Havsbottnens djup
 const LAND_HEIGHT := 1.0     ## Grundhöjd på land
 const CHUNK_SIZE := 64.0     ## Bitarnas storlek i meter
 const BUILD_BUDGET_USEC := 6000  ## Högst så här mycket tid per bildruta går åt till att bygga terräng
-## Terrängbitar ritas till dimman är tät. Avståndet räknas till bitens mitt, så en halv
-## diagonal läggs till – annars försvinner bitar vars närmaste kant fortfarande syns.
-const VIEW_DISTANCE := WorldScale.FOG_END + CHUNK_SIZE * 0.71
+## Terrängbitar ritas så långt man kan se helt utzoomad (kamerans far-plan klipper närmare
+## in). Avståndet räknas till bitens mitt, så en halv diagonal läggs till – annars
+## försvinner bitar vars närmaste kant fortfarande syns.
+const VIEW_DISTANCE := WorldScale.VIEW_MAX + CHUNK_SIZE * 0.71
 
 ## Landmassorna
 const LAND_THRESHOLD := 0.02    ## Högre = mindre land
@@ -572,11 +573,17 @@ func _add_seabed() -> void:
 	var floor_mesh := MeshInstance3D.new()
 	var floor_plane := PlaneMesh.new()
 	floor_plane.size = Vector2(size, size)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = ground_color(SEABED)
+	# Samma material som terrängen (fast utan vertexfärger), så att havsbotten ser likadan ut
+	# under terrängbitarna som utanför dem när man ser den uppifrån genom vattnet.
+	var mat := _terrain_mat.duplicate() as StandardMaterial3D
+	mat.vertex_color_use_as_albedo = false
+	# Terrängens punktfärger omvandlas med srgb_to_linear (se _build_chunk) – samma här,
+	# annars blir botten utanför terrängbitarna ljusare (syns som rektanglar utzoomat)
+	mat.albedo_color = ground_color(SEABED).srgb_to_linear()
 	floor_plane.material = mat
 	floor_mesh.mesh = floor_plane
-	floor_mesh.position = Vector3(0, 0.98, 0)  # strax under terrängens lägsta punkt
+	# En bit under terrängens lägsta punkt – annars flimrar de om varandra långt bort
+	floor_mesh.position = Vector3(0, 0.75, 0)
 	floor_body.add_child(floor_mesh)
 	add_child(floor_body)
 
@@ -614,7 +621,7 @@ func _add_water() -> void:
 		disc.material = heavy_mat
 		var node := MeshInstance3D.new()
 		node.mesh = disc
-		node.visibility_range_end = WorldScale.FOG_END + zone.radius
+		node.visibility_range_end = WorldScale.VIEW_MAX + zone.radius
 		node.position = Vector3(zone.center.x, WATER_LEVEL + 0.04, zone.center.y)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
