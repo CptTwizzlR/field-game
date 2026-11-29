@@ -11,7 +11,7 @@ extends Node
 ## Avståndsdimman: klar sikt fram till `begin` meter, helt tät vid `end` meter.
 ## `curve` > 1 håller sikten klar längre och tätnar sedan snabbare.
 ## `sky_affect` = hur mycket himlen tonas in mot dimman (1 = helt vid horisonten).
-const FOG := {"begin": 120.0, "end": 350.0, "curve": 1.0, "sky_affect": 1.0}
+const FOG := {"begin": 120.0, "end": WorldScale.FOG_END, "curve": 1.0, "sky_affect": 1.0}
 
 ## fog = dimfärg, light = solens färg, energy = solens styrka.
 const MOODS := {

@@ -19,7 +19,9 @@ const SEABED := -4.0         ## Havsbottnens djup
 const LAND_HEIGHT := 1.0     ## Grundhöjd på land
 const CHUNK_SIZE := 64.0     ## Bitarnas storlek i meter
 const BUILD_BUDGET_USEC := 6000  ## Högst så här mycket tid per bildruta går åt till att bygga terräng
-const VIEW_DISTANCE := 650.0 ## Terrängbitar längre bort än så ritas inte (dimman döljer dem ändå)
+## Terrängbitar ritas till dimman är tät. Avståndet räknas till bitens mitt, så en halv
+## diagonal läggs till – annars försvinner bitar vars närmaste kant fortfarande syns.
+const VIEW_DISTANCE := WorldScale.FOG_END + CHUNK_SIZE * 0.71
 
 ## Landmassorna
 const LAND_THRESHOLD := 0.02    ## Högre = mindre land
@@ -610,6 +612,7 @@ func _add_water() -> void:
 		disc.material = heavy_mat
 		var node := MeshInstance3D.new()
 		node.mesh = disc
+		node.visibility_range_end = WorldScale.FOG_END + zone.radius
 		node.position = Vector3(zone.center.x, WATER_LEVEL + 0.04, zone.center.y)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)

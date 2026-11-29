@@ -47,6 +47,7 @@ func _ready() -> void:
 
 	_camera = Camera3D.new()
 	_camera.fov = 70.0
+	_camera.far = WorldScale.FOG_END + 100.0  # bortom dimman finns inget att se
 	_arm.add_child(_camera)
 
 	if target:

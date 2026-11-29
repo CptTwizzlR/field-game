@@ -10,7 +10,8 @@ extends Node3D
 
 const TILE_SIZE := 128.0
 const CELL := 9.0                  ## Rutnätet som saker läggs ut på (m)
-const VIEW_DISTANCE := 450.0       ## Längre bort än så ritas inget (dimman döljer det ändå)
+## Ritas till dimman är tät (avståndet räknas till rutans mitt, därför + halva diagonalen).
+const VIEW_DISTANCE := WorldScale.FOG_END + TILE_SIZE * 0.71
 const BUILD_BUDGET_USEC := 4000    ## Högst så här mycket tid per bildruta går åt till bygget
 const MAX_SLOPE := 28.0
 

@@ -12,6 +12,11 @@ const WORLD_SIZE := 2000.0
 ## Hur många öar som finns i världen.
 const ISLAND_COUNT := 24
 
+## Siktavstånd: där avståndsdimman blir helt tät. Allt (terräng, växtlighet, ruiner,
+## bosättningar) slutar ritas här, så att webben inte ritar sådant som ändå inte syns.
+## Dimman (atmosphere.gd) och alla ritavstånd utgår från den här konstanten.
+const FOG_END := 350.0
+
 ## Avstånd i meter mellan terrängens punkter (lägre = finare, men tyngre för webben).
 const TERRAIN_SPACING := 2.0
 
