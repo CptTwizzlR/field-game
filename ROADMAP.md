@@ -36,6 +36,10 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - Fraktioner: Fyra fraktioner ("lag") som skiljs åt med seglets färg: blå, grön, gul och röd.
   Spelaren har ett vitt segel. Alla fraktioner är fientliga mot spelaren, men de kan också
   strida mot varandra. Varje fraktion har sina egna speciella drops.
+- Biomer: Världen har olika biomer med olika underlag på land – t.ex. gräs, öken, träsk, snö,
+  berg och vulkan/lava – och olika "tjockt"/tungt vatten. Underlaget påverkar hur skeppet beter sig.
+- Delar: Olika däck, segel och skrov presterar olika – i fart, svängradie och liknande – och
+  passar olika underlag och vatten.
 - Det som gör spelet unikt: _…_
 
 ---
@@ -149,6 +153,32 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 ---
 
+## Pace 9 – Biomer och underlag 📝 Planerad
+**Mål:** Världen ska kännas varierad, och underlaget ska märkas i körkänslan.
+**Klart när:** Otto märker skillnad när han kör från gräs till öken, träsk eller snö, och mellan olika slags vatten.
+
+- [ ] Världen delas in i biomer: gräs, öken, träsk, snö, berg och vulkan/lava
+- [ ] Varje underlag har egna värden för grepp, fart och svängradie, samlade i en tabell som är lätt att justera
+- [ ] Olika slags vatten: lätt vatten och "tjockt"/tungt vatten som bromsar och gör skeppet trögare
+- [ ] Lava gör skada om man kör i den
+- [ ] Biomerna syns tydligt: egen färg på marken och enkel stämning per biom (ljus/dimma)
+- [ ] Biomerna syns på kartan
+
+---
+
+## Pace 10 – Däck, segel och skrov 📝 Planerad
+**Mål:** Skeppet ska kunna byggas om med delar som passar olika biomer.
+**Klart när:** Otto kan byta däck, segel eller skrov och märka skillnad i fart och svängradie – och olika delar passar olika underlag.
+
+- [ ] Skeppet har tre platser för delar: däck, segel och skrov
+- [ ] Varje del har egna värden (t.ex. fart, acceleration, svängradie, grepp) samlade i en tabell
+- [ ] Däck presterar olika på olika underlag (t.ex. bra i öken, dåligt i snö)
+- [ ] Segel och skrov presterar olika på olika slags vatten
+- [ ] Byt delar vid hamnen och se värdena jämföras innan man väljer
+- [ ] Delarna syns på skeppet (åtminstone olika färg/form som placeholder)
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -167,6 +197,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Inlämning vid dockan (Pace 2)
 
 ### Uppgraderingar
+- 🔴 Däck, segel och skrov med egna värden (Pace 10)
+- 🔴 Delar som passar olika underlag och vatten (Pace 10)
+- 🔴 Byt delar vid hamnen med jämförelse (Pace 10)
 - 🔴 Uppgraderingsmeny vid dockan (Pace 3)
 - 🔴 Fart, acceleration, svängar, lastutrymme (Pace 3)
 
@@ -188,6 +221,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
 ### Värld
+- 🔴 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
+- 🔴 Underlag som påverkar grepp, fart och svängradie (Pace 9)
+- 🔴 Olika slags vatten, bl.a. tjockt/tungt vatten (Pace 9)
 - 🟢 Fält, himmel, sol och hinder (Pace 0)
 - 🟡 Vatten i världen (Pace 1)
 - 🔴 Ruiner, vrak och rost (Pace 5)
@@ -232,3 +268,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Fiendenivåer 1–10, drops och fyra fraktioner tillagda (Pace 7).
 - 2026-11-29 – Planering – Fraktioner: alla fientliga mot spelaren, strider även mot varandra, egna drops per fraktion.
 - 2026-11-29 – Planering – Karta och HUD tillagda (Pace 8).
+- 2026-11-29 – Planering – Biomer och underlag (Pace 9) samt däck, segel och skrov (Pace 10) tillagda.
