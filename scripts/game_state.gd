@@ -46,6 +46,9 @@ func _ready() -> void:
 	_load_upgrades()
 	using_gamepad = not Input.get_connected_joypads().is_empty()
 	reset()
+	# Fortsätt där man slutade (testerna startar med "-- --no-save" för en ren omgång)
+	if not OS.get_cmdline_user_args().has("--no-save"):
+		load_save()
 
 
 func _process(delta: float) -> void:
@@ -71,6 +74,23 @@ func reset() -> void:
 	inventory_changed.emit()
 	health_changed.emit(hp, MAX_HP)
 	upgrades_changed.emit()
+
+
+## Laddar sparfilen (uppgraderad till nuvarande version) och lägger in den i spelet.
+## Returnerar false om det inte fanns någon användbar sparfil.
+func load_save() -> bool:
+	var data := SaveGame.load_migrated()
+	if data.is_empty():
+		return false
+	SeededRandom.reset(int(data.get("world_seed", SeededRandom.DEFAULT_SEED)))
+	reset()
+	SaveGame.apply(self, data)
+	# Erbjudandena väljs om, eftersom några uppgraderingar kan vara fullt köpta
+	offers.clear()
+	_refill_offers()
+	inventory_changed.emit()
+	upgrades_changed.emit()
+	return true
 
 
 ## Svensk benämning, t.ex. "3 tunnor" eller "1 planka".

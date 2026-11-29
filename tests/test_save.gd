@@ -44,6 +44,27 @@ func _run() -> void:
 			int(data.get("storage", {}).get("crate", 0)) == 1)
 	SaveGame.delete()
 	SaveGame.path = SaveGame.DEFAULT_PATH
+	# Steg 7: alla exempelfiler i tests/saves/ laddas och uppgraderas till nuvarande version
+	var files := Array(DirAccess.get_files_at("res://tests/saves/")).filter(func(f): return f.ends_with(".json"))
+	check("Exempelfil för varje version 1–%d" % SaveGame.VERSION, files.size() >= SaveGame.VERSION)
+	for f in files:
+		var migrated := SaveGame.load_migrated("res://tests/saves/" + f)
+		check("%s laddas och blir version %d" % [f, SaveGame.VERSION],
+				not migrated.is_empty() and int(migrated.save_version) == SaveGame.VERSION)
+	# Hela laddningen in i spelet, med exempelfilen för version 1
+	SaveGame.path = "res://tests/saves/save_v1.json"
+	check("load_save() hittar sparfilen", game.load_save())
+	check("Förrådet laddat (12 skatter, 2 tunnor)", game.storage.treasure == 12 and game.storage.barrel == 2)
+	check("Materialen laddade (3 plankor, 1 vrakdel)", game.materials.plank == 3 and game.materials.wreck == 1)
+	check("Uppgraderingarna laddade (toppfart 3, lastrum 2)", game.upgrade_levels.top_speed == 3 and game.upgrade_levels.cargo == 2)
+	check("Lastrummet följer uppgraderingen (%d platser)" % game.capacity(), game.capacity() == Balance.BASE_CAPACITY + 2 * int(Balance.UPGRADE_BONUS.cargo))
+	check("Världsfröet laddat", SeededRandom.world_seed == 2026)
+	check("Hamnen erbjuder uppgraderingar", game.offers.size() == Balance.UPGRADE_OFFER_COUNT)
+	SaveGame.path = SaveGame.DEFAULT_PATH
+	# Trasiga och för nya filer kastas inte in i spelet
+	check("Fil från en nyare version laddas inte", SaveGame.migrate({"save_version": SaveGame.VERSION + 1}).is_empty())
+	check("Fil utan versionsnummer laddas inte", SaveGame.migrate({"storage": {}}).is_empty())
+	check("Saknad sparfil = ny omgång", SaveGame.load_migrated("user://finns_inte.json").is_empty())
 	SeededRandom.reset(SeededRandom.DEFAULT_SEED)
 	game.reset()
 	print("RESULTAT: %d fel" % _errors)

@@ -1,0 +1,20 @@
+{
+	"materials": {
+		"plank": 3,
+		"wreck": 1
+	},
+	"save_version": 1,
+	"storage": {
+		"barrel": 2,
+		"crate": 0,
+		"sack": 1,
+		"treasure": 12
+	},
+	"upgrades": {
+		"acceleration": 1,
+		"cargo": 2,
+		"top_speed": 3,
+		"turning": 0
+	},
+	"world_seed": 2026
+}
