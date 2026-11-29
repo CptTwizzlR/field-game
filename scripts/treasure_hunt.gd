@@ -61,7 +61,7 @@ func _find_site() -> Node3D:
 	var best_d := INF
 	var p := Vector2(player.global_position.x, player.global_position.z)
 	for site in get_tree().get_nodes_in_group("treasure_site"):
-		if site._taken:
+		if site._taken or site.kind == "fish":  # fiske kommer i steg 18
 			continue
 		var d := p.distance_to(Vector2(site.global_position.x, site.global_position.z))
 		if d < REACH[site.kind] and d < best_d:

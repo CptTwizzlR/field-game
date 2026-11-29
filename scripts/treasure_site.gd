@@ -85,17 +85,27 @@ func _build_dig_marker() -> void:
 
 ## Sjunket vrak: mörk siluett på botten och bubblor som stiger till ytan.
 func _build_wreck_marker() -> void:
-	var dark := _mat(Color(0.08, 0.07, 0.06), false, 0.9)
+	var dark := _mat(Color(0.04, 0.035, 0.03))
 	var bottom := position.y  # noden ligger på botten
-	_box(Vector3(1.8, 0.8, 5.0), Vector3(0, 0.3, 0), 0.4, dark)
-	_box(Vector3(0.15, 2.2, 0.15), Vector3(0.3, 1.2, 0.2), 0.4, dark)
-	# Bubblor på ytan (ovanför vraket)
-	var bubble_mat := _mat(Color(0.9, 0.95, 1.0), false, 0.75)
-	for i in 6:
+	_box(Vector3(2.2, 0.9, 6.0), Vector3(0, 0.3, 0), 0.4, dark)
+	_box(Vector3(0.15, 1.6, 0.15), Vector3(0.3, 1.0, 0.2), 0.4, dark)
+	# Skumfläck och bubblor på ytan (ovanför vraket)
+	var foam := CylinderMesh.new()
+	foam.top_radius = 1.6
+	foam.bottom_radius = 1.6
+	foam.height = 0.02
+	foam.material = _mat(Color(0.85, 0.9, 0.88), false, 0.35)
+	var foam_node := MeshInstance3D.new()
+	foam_node.mesh = foam
+	foam_node.position = Vector3(0, WATER_LEVEL - bottom + 0.05, 0)
+	foam_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_marker.add_child(foam_node)
+	var bubble_mat := _mat(Color(0.95, 0.98, 1.0), false, 0.85)
+	for i in 10:
 		var b := MeshInstance3D.new()
 		var s := SphereMesh.new()
-		s.radius = 0.12
-		s.height = 0.24
+		s.radius = 0.18
+		s.height = 0.36
 		s.material = bubble_mat
 		b.mesh = s
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

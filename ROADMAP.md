@@ -228,7 +228,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 
 **Skatter i sjunkna vrak**
-- [ ] Steg 17 – Skatterna ute på havet flyter inte längre – de ligger i sjunkna vrak på botten. Vraken syns svagt genom vattnet (t.ex. en mörk siluett och bubblor på ytan) när man kommer nära.
+- [x] Steg 17 – Skatterna ute på havet flyter inte längre – de ligger i sjunkna vrak på botten. Vraken syns svagt genom vattnet (t.ex. en mörk siluett och bubblor på ytan) när man kommer nära.
 - [ ] Steg 18 – Fiska upp: lägg skeppet ovanför vraket och håll in Interagera (F/✕) – samma förloppsring som när man gräver. Släpper man avbryts det, och när den är klar hamnar skatten i lasten.
 
 **En levande värld ("lived in")**
@@ -456,3 +456,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 14 – Hamnen ligger automatiskt vid havsstranden söder om startpunkten (marken under huset/start stämmer med kullarna). Fiender, skatter och ruiner placeras bara på bra platser: inte i lava och inte i branta sluttningar. Floder och insjöar i träskområden är tjockt vatten med grumlig, mörk botten; 8 fläckar till havs finns kvar. Prestanda: 2,4 ms skript+fysik per bildruta (16 fiender, 60 skatter, 130 ruiner); terräng ritas bara inom 650 m och byggs i bakgrunden med högst 6 ms per bildruta. Testresa 490 m över hav och kullar: 60 s.
 - 2026-11-29 – Pace 9 steg 15 – Skatterna på land ligger nedgrävda (ny scripts/treasure_site.gd): ett rött kryss i marken, en liten jordhög och en pulserande gyllene glimt som dyker upp när man är inom 35 m. Grävandet kommer i steg 16 – tills dess går de inte att ta upp.
 - 2026-11-29 – Pace 9 steg 16 – Gräva (ny scripts/treasure_hunt.gd): kör fram till krysset och stanna, så visas "Håll F / ✕ – gräv upp skatten". Håll in i 2,5 s medan en guldring fylls (lätt vibration) – släpper man avbryts det. Skatten hamnar i lasten; är lastrummet fullt ligger den kvar. Kör man visas "Stanna för att gräva". En ny nedgrävd skatt dyker upp någon annanstans efter en stund.
+- 2026-11-29 – Pace 9 steg 17 – Skatterna i vattnet flyter inte längre: hälften av de 60 skatterna ligger i små sjunkna vrak på botten (minst 2,6 m djupt). Inom 35 m syns en mörk siluett genom vattnet och en skumfläck med bubblor på ytan. Vattnet är lite mer genomskinligt så att botten syns svagt. Fiskandet kommer i steg 18.

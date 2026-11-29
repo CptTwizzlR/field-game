@@ -24,6 +24,7 @@ var SHIP_START := Vector2(0, -32)
 const TREASURE_COUNT := 60           ## Så många skatter finns ute i världen samtidigt
 const TREASURE_RESPAWN_SECONDS := 4.0
 const TREASURE_MIN_DIST_HARBOR := 22.0
+const WRECK_MIN_DEPTH := 2.6         ## Sjunkna vrak med skatter ligger minst så här djupt
 const ENEMY_COUNT := 16
 const ENEMY_RESPAWN_SECONDS := 20.0
 const ENEMY_MIN_DIST_HARBOR := 110.0  ## Fiender dyker upp en bit från hamnen
@@ -196,15 +197,17 @@ func _add_harbor() -> void:
 func _spawn_treasure() -> void:
 	var pos := Vector3.ZERO
 	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
+	var on_land := _rng.randf() < 0.5  # hälften nedgrävda på land, hälften i vrak i vattnet
 	for attempt in 200:
-		# Hälften av skatterna på land, resten ute på vattnet
 		var x := _rng.randf_range(-limit, limit)
 		var z := _rng.randf_range(-limit, limit)
-		if attempt < 150 and _rng.randf() < 0.5:
+		if on_land:
 			var lp: Vector2 = world.random_land_point(_rng)
 			if lp != Vector2.INF:
 				x = lp.x
 				z = lp.y
+		elif height_at(x, z) > -WRECK_MIN_DEPTH:
+			continue  # vraken ligger på botten, så djupt att de är under ytan
 		if Vector2(x, z).distance_to(HARBOR_POS) < TREASURE_MIN_DIST_HARBOR:
 			continue
 		if _near_obstacle(x, z) or not world.is_good_spot(x, z, 25.0):
@@ -212,24 +215,15 @@ func _spawn_treasure() -> void:
 		var h := height_at(x, z)
 		if h > -0.3 and h < 0.4:
 			continue  # inte precis i strandkanten, där ser det konstigt ut
-		# På land ligger kistan nedgrävd, i vattnet flyter den på ytan
-		pos = Vector3(x, h if h > 0.0 else WATER_LEVEL - 0.15, z)
+		# På land ligger skatten nedgrävd, i vattnet i ett sjunket vrak på botten
+		pos = Vector3(x, h, z)
 		break
-	if pos.y > WATER_LEVEL:
-		# Nedgrävd skatt: syns som ett kryss i marken när man kommer nära
-		var site := Node3D.new()
-		site.set_script(TreasureSiteScript)
-		site.kind = "dig"
-		site.position = pos
-		site.collected.connect(_on_treasure_collected)
-		add_child(site)
-		return
-	var treasure := Area3D.new()
-	treasure.set_script(PickupScript)
-	treasure.kind = "treasure"
-	treasure.position = pos
-	treasure.collected.connect(_on_treasure_collected)
-	add_child(treasure)
+	var site := Node3D.new()
+	site.set_script(TreasureSiteScript)
+	site.kind = "dig" if pos.y > WATER_LEVEL else "fish"
+	site.position = pos
+	site.collected.connect(_on_treasure_collected)
+	add_child(site)
 
 
 func _near_obstacle(x: float, z: float, extra: float = 0.0) -> bool:

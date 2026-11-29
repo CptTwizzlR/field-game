@@ -572,7 +572,7 @@ func _add_water() -> void:
 	var size := WorldScale.WORLD_SIZE + 800.0
 	plane.size = Vector2(size, size)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.13, 0.26, 0.3, 0.86)  # mörkt, grumligt vatten
+	mat.albedo_color = Color(0.13, 0.26, 0.3, 0.78)  # mörkt, grumligt vatten – botten syns svagt
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.roughness = 0.4   # matt nog för att den låga solen inte ska blända
 	mat.metallic = 0.1
