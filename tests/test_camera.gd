@@ -31,6 +31,13 @@ func _initialize() -> void:
 		smooth = smooth and t <= last and last - t < 6.0  # jämnt avtagande, inga hopp
 		last = t
 	check("Mjuk övergång däremellan", smooth)
+	# Steg 3: inzoomat ligger skeppet lågt i bilden (ser mer framåt), utzoomat nära mitten
+	cam._height = c.zoom_min
+	var y_close: float = cam.ship_screen_y()
+	cam._height = c.zoom_max
+	var y_far: float = cam.ship_screen_y()
+	check("Skeppet lägre i bilden inzoomat (%.0f %%) än utzoomat (%.0f %%)" % [y_close * 100, y_far * 100],
+			y_close < y_far and y_far <= 0.5 and y_close >= 0.15)
 	cam.free()
 	print("RESULTAT: %d fel" % _errors)
 	quit(1 if _errors > 0 else 0)

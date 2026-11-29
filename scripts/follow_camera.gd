@@ -24,8 +24,9 @@ extends Node3D
 ## fov        = synfält (grader)
 ## zoom_step  = hur mycket ett hack på mushjulet zoomar (andel)
 ## zoom_speed = hur snabbt spaken/tangenterna zoomar (andel per sekund)
-## ship_screen_y = var skeppet ligger i bilden räknat från nederkanten (0,5 = mitten,
-##               0,33 = en tredjedel upp) – mer syns framför skeppet
+## ship_y_close / ship_y_far = var skeppet ligger i bilden räknat från nederkanten
+##               (0,5 = mitten, 0,25 = en fjärdedel upp), helt inzoomat / helt utzoomat.
+##               Inzoomat ligger det lågt så att man ser mer framför (närstrid).
 ## see_through = bredd (m) på området runt skeppet där det som skymmer blir genomskinligt
 ## follow     = hur snabbt kameran följer skeppets position
 ## turn       = hur snabbt kameran vrider sig efter skeppets riktning
@@ -44,7 +45,8 @@ const CAMERA := {
 	"zoom_step": 0.12,
 	"zoom_speed": 1.2,
 	"see_through": 1.4,
-	"ship_screen_y": 0.33,
+	"ship_y_close": 0.25,
+	"ship_y_far": 0.45,
 	"follow": 8.0,
 	"turn": 2.5,
 }
@@ -139,11 +141,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not target:
 		return
-	# Titta en bit framför skeppet så att det hamnar lägre ned i bilden
+	# Titta en bit framför skeppet så att det hamnar lägre ned i bilden (mer ju närmare)
 	var fwd := -target.global_basis.z
 	fwd.y = 0.0
-	var lead := (0.5 - CAMERA.ship_screen_y) * 2.0 * _height * tan(deg_to_rad(CAMERA.fov) / 2.0)
-	var goal := target.global_position + fwd.normalized() * lead
+	var goal := target.global_position + fwd.normalized() * _lead()
 	global_position = global_position.lerp(goal, 1.0 - exp(-CAMERA.follow * delta))
 	# Vrider sig efter skeppets riktning
 	_base_yaw = lerp_angle(_base_yaw, _yaw_of(target), 1.0 - exp(-CAMERA.turn * delta))
@@ -171,6 +172,20 @@ func _physics_process(delta: float) -> void:
 	var zoom := Input.get_axis("camera_zoom_in", "camera_zoom_out")
 	if zoom != 0.0:
 		_zoom(pow(1.0 + CAMERA.zoom_speed, zoom * delta))
+
+
+## Var skeppet ska ligga i bilden (0 = nederkanten, 0,5 = mitten) vid nuvarande zoom.
+func ship_screen_y() -> float:
+	return lerpf(CAMERA.ship_y_close, CAMERA.ship_y_far, zoom_amount())
+
+
+## Hur långt framför skeppet kameran ska titta (m) för att skeppet ska hamna på
+## ship_screen_y() i bilden, med hänsyn till kamerans vinkel och avstånd.
+func _lead() -> float:
+	var k := (0.5 - ship_screen_y()) * 2.0 * tan(deg_to_rad(CAMERA.fov) / 2.0)
+	var tilt := deg_to_rad(_tilt_deg)
+	var dist := _height / cos(tilt)
+	return k * dist / (cos(tilt) + k * sin(tilt))
 
 
 ## Tiltar kameran (grader, positivt = mer snett bakifrån), högst tilt_extra åt
