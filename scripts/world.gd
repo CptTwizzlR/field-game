@@ -18,7 +18,8 @@ const WATER_LEVEL := 0.0
 const SEABED := -4.0         ## Havsbottnens djup
 const LAND_HEIGHT := 1.0     ## Grundhöjd på land
 const CHUNK_SIZE := 64.0     ## Bitarnas storlek i meter
-const VIEW_DISTANCE := 900.0 ## Terrängbitar längre bort än så ritas inte
+const BUILD_BUDGET_USEC := 6000  ## Högst så här mycket tid per bildruta går åt till att bygga terräng
+const VIEW_DISTANCE := 650.0 ## Terrängbitar längre bort än så ritas inte (dimman döljer dem ändå)
 
 ## Landmassorna
 const LAND_THRESHOLD := 0.02    ## Högre = mindre land
@@ -86,6 +87,7 @@ const WATER_TYPES := {
 	"heavy": {"name": "Tjockt vatten", "speed": 0.55, "drag": 2.5, "turn": 0.6, "grip": 1.6},
 }
 const HEAVY_WATER_COLOR := Color(0.33, 0.32, 0.16, 0.8)
+const SWAMP_WATER_BOTTOM := Color(0.2, 0.22, 0.1)  ## Grumlig botten i träskvatten
 const HEAVY_PATCHES := 8  ## Fläckar med tjockt vatten
 
 ## Kvar för andra skript som letar efter öar (tom – landet är sammanhängande nu).
@@ -160,7 +162,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _queue.is_empty():
 		return
-	_build_queued(4, INF)  # resten några åt gången
+	# Resten några åt gången: bygg så länge det ryms inom tidsbudgeten, så att spelet inte hackar
+	var start := Time.get_ticks_usec()
+	while not _queue.is_empty() and Time.get_ticks_usec() - start < BUILD_BUDGET_USEC:
+		_build_queued(1, INF)
 	if _queue.is_empty():
 		terrain_ready.emit()
 
@@ -299,11 +304,26 @@ func surface_at(x: float, z: float) -> String:
 
 
 ## Vilket slags vatten (nyckel i WATER_TYPES) som gäller i en punkt.
+## Floder och insjöar i träskområden är tjocka, liksom fläckarna ute till havs.
 func water_at(x: float, z: float) -> String:
 	for zone in heavy_water:
 		if Vector2(x, z).distance_to(zone.center) < zone.radius:
 			return "heavy"
+	if land_value(x, z) > 0.0 and biome_weights(x, z)[2] > 0.5:
+		return "heavy"  # träskvatten
 	return "light"
+
+
+## Lutningen (i grader) i en punkt.
+func slope_at(x: float, z: float) -> float:
+	var gx := (height_at(x + 1.0, z) - height_at(x - 1.0, z)) / 2.0
+	var gz := (height_at(x, z + 1.0) - height_at(x, z - 1.0)) / 2.0
+	return rad_to_deg(atan(sqrt(gx * gx + gz * gz)))
+
+
+## true om skeppet kan stå här: inte i lava och inte i en brant sluttning.
+func is_good_spot(x: float, z: float, max_slope: float = 20.0) -> bool:
+	return not is_lava(x, z) and slope_at(x, z) < max_slope
 
 
 ## true om punkten ligger i en vulkans lavakrater.
@@ -338,7 +358,7 @@ func random_land_point(rng: RandomNumberGenerator, min_height: float = 0.7) -> V
 	var limit := WorldScale.world_limit() * EDGE_OCEAN
 	for attempt in 200:
 		var p := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
-		if height_at(p.x, p.y) >= min_height:
+		if height_at(p.x, p.y) >= min_height and is_good_spot(p.x, p.y):
 			return p
 	return Vector2.INF
 
@@ -472,7 +492,9 @@ func _build_chunk(origin: Vector2) -> void:
 ## Markfärg i en punkt: biomernas färger blandade efter hur mycket av varje som finns där.
 func biome_color(x: float, z: float, h: float) -> Color:
 	if h < -0.6:
-		return ground_color(h)  # havsbotten
+		# Botten: grumlig och mörk i träskvatten (syns genom vattnet), annars vanlig havsbotten
+		var swamp := biome_weights(x, z)[2] if land_value(x, z) > 0.0 else 0.0
+		return ground_color(h).lerp(SWAMP_WATER_BOTTOM, smoothstep(0.3, 0.6, swamp))
 	if is_lava(x, z):
 		return LAVA_COLOR
 	var w := biome_weights(x, z)

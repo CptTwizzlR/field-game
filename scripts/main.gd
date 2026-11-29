@@ -202,7 +202,7 @@ func _spawn_treasure() -> void:
 				z = lp.y
 		if Vector2(x, z).distance_to(HARBOR_POS) < TREASURE_MIN_DIST_HARBOR:
 			continue
-		if _near_obstacle(x, z):
+		if _near_obstacle(x, z) or not world.is_good_spot(x, z, 25.0):
 			continue
 		var h := height_at(x, z)
 		if h > -0.3 and h < 0.4:
@@ -241,7 +241,8 @@ func _spawn_enemy(max_dist: float = INF) -> void:
 		var p := Vector2(_rng.randf_range(-limit, limit), _rng.randf_range(-limit, limit))
 		if max_dist < INF:
 			p = HARBOR_POS + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(ENEMY_MIN_DIST_HARBOR, max_dist)
-		if p.distance_to(HARBOR_POS) < ENEMY_MIN_DIST_HARBOR or _near_obstacle(p.x, p.y):
+		if p.distance_to(HARBOR_POS) < ENEMY_MIN_DIST_HARBOR or _near_obstacle(p.x, p.y) \
+				or not world.is_good_spot(p.x, p.y):
 			continue
 		if _ship and p.distance_to(Vector2(_ship.global_position.x, _ship.global_position.z)) < ENEMY_MIN_DIST_PLAYER:
 			continue
