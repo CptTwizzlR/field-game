@@ -1,50 +1,53 @@
 extends Node3D
-## Kamera nästan rakt uppifrån (Pace 15): tittar ned på skeppet lite snett bakifrån,
-## så att man ser skeppet och mer av världen runt omkring.
+## Kamera uppifrån (Pace 15) som följer zoomen (Pace 18): inzoomat lågt och snett
+## bakifrån för närstrid, utzoomat högt och nästan rakt uppifrån för att resa.
 ## En SpringArm3D drar in kameran om något fast hamnar mellan skeppet och kameran.
 ##
 ## Vrida kameran: höger spak åt sidan, J/L, eller håll in höger musknapp och dra i sidled.
-## Tilta (rakt uppifrån ↔ snett bakifrån): höger spak upp/ned, U/O, eller dra musen upp/ned.
+## Tilta (lägger till/drar ifrån zoomens vinkel): höger spak upp/ned, U/O, eller dra musen upp/ned.
 ## Zooma: styrkorset upp/ned, mushjulet, eller I/K.
 ## När man släpper glider den tillbaka bakom skeppet efter en kort stund.
 
 ## Kamerans vinklar och avstånd – ändra här för att justera.
-## tilt_deg   = vinkel från lodrätt (0 = rakt ned, 90 = vågrätt bakifrån)
-## height     = höjd ovanför skeppet (m)
-## fov        = synfält (grader)
-## zoom_min/zoom_max = närmast/längst ut (höjd i m) – längst ut syns ungefär ett kvarter av minikartan
-## tilt_min/tilt_max = hur rakt uppifrån / snett bakifrån man kan tilta (grader från lodrätt)
+##
+## Zoomen styr vinkeln (Pace 18): helt inzoomat ligger kameran lågt och snett bakifrån
+## (bra i närstrid), helt utzoomat nästan rakt uppifrån (bra när man reser).
+## height     = höjd ovanför skeppet vid start (m)
+## zoom_min/zoom_max = närmast/längst ut (höjd i m)
+## tilt_close = vinkel från lodrätt helt inzoomat (0 = rakt ned, 90 = vågrätt bakifrån)
+## tilt_far   = vinkel från lodrätt helt utzoomat
+## tilt_curve = formen på övergången: 1 = jämn, > 1 = vinkeln ligger kvar lågt längre
+##              när man börjar zooma ut, < 1 = rätar upp sig snabbare
+## tilt_extra = hur mycket man själv kan tilta åt varje håll utöver zoomens vinkel (grader)
+## tilt_min/tilt_max = gränser för den slutliga vinkeln (grader från lodrätt)
 ## tilt_speed = hur snabbt spaken/tangenterna tiltar (grader per sekund)
+## fov        = synfält (grader)
 ## zoom_step  = hur mycket ett hack på mushjulet zoomar (andel)
 ## zoom_speed = hur snabbt spaken/tangenterna zoomar (andel per sekund)
 ## ship_screen_y = var skeppet ligger i bilden räknat från nederkanten (0,5 = mitten,
 ##               0,33 = en tredjedel upp) – mer syns framför skeppet
+## see_through = bredd (m) på området runt skeppet där det som skymmer blir genomskinligt
 ## follow     = hur snabbt kameran följer skeppets position
 ## turn       = hur snabbt kameran vrider sig efter skeppets riktning
 const CAMERA := {
-	"tilt_deg": 10.0,   # standard – byts av provläget nedan tills Otto har valt
 	"height": 8.0,
-	"fov": 60.0,
-	"tilt_min": 0.0,
-	"tilt_max": 60.0,
-	"tilt_speed": 45.0,
 	"zoom_min": 3.0,
 	"zoom_max": 60.0,
+	"tilt_close": 50.0,
+	"tilt_far": 5.0,
+	"tilt_curve": 1.0,
+	"tilt_extra": 25.0,
+	"tilt_min": 0.0,
+	"tilt_max": 70.0,
+	"tilt_speed": 45.0,
+	"fov": 60.0,
 	"zoom_step": 0.12,
 	"zoom_speed": 1.2,
 	"see_through": 1.4,
-	"ship_screen_y": 0.33,   # bredd (m) på området runt skeppet där det som skymmer blir genomskinligt
+	"ship_screen_y": 0.33,
 	"follow": 8.0,
 	"turn": 2.5,
 }
-
-## PROVLÄGE (Pace 15 steg 2): C / L3 växlar mellan de här vinklarna så att Otto kan
-## jämföra. När en är vald blir den CAMERA.tilt_deg och provläget tas bort.
-const TRIAL_ANGLES := [10.0, 25.0, 40.0]
-const TRIAL_BLEND := 0.6  ## Sekunder för att glida över till en ny vinkel
-## PROVLÄGE (Pace 15 steg 3): V / R3 växlar mellan att kameran vrider sig med skeppet
-## och att norr alltid är uppåt. När Otto har valt tas växlingen bort.
-var north_up := false
 
 @export var target: Node3D
 
@@ -60,9 +63,9 @@ var _base_yaw := 0.0       # skeppets riktning, utjämnad
 var _look_yaw := 0.0       # extra vridning från spelaren
 var _idle_time := 0.0      # tid sedan spelaren senast vred kameran
 var _mouse_dragging := false
-var _tilt_deg: float = CAMERA.tilt_deg
+var _tilt_extra := 0.0     # spelarens egen tilt utöver zoomens vinkel (grader)
+var _tilt_deg := 0.0       # den slutliga vinkeln från lodrätt (räknas i _apply_angle)
 var _height: float = CAMERA.height   # nuvarande zoom (höjd ovanför skeppet)
-var _trial_index := 0
 
 
 func _ready() -> void:
@@ -100,9 +103,21 @@ func _setup_see_through() -> void:
 			RenderingServer.global_shader_parameter_add(p[0], p[1], p[2])
 
 
-## Ställer armen så att kameran hamnar `height` meter ovanför skeppet, `tilt_deg`
-## från lodrätt bakåt, och tittar mot skeppet.
+## Hur långt ut man har zoomat: 0 = helt in, 1 = helt ut (räknat i förhållanden, så
+## att varje hack på hjulet känns lika stort).
+func zoom_amount() -> float:
+	return clampf(log(_height / CAMERA.zoom_min) / log(CAMERA.zoom_max / CAMERA.zoom_min), 0.0, 1.0)
+
+
+## Vinkeln som zoomen ger (grader från lodrätt): lågt bakifrån inzoomat, rakt uppifrån utzoomat.
+func zoom_tilt() -> float:
+	return lerpf(CAMERA.tilt_close, CAMERA.tilt_far, pow(zoom_amount(), CAMERA.tilt_curve))
+
+
+## Ställer armen så att kameran hamnar `height` meter ovanför skeppet, i zoomens vinkel
+## plus spelarens egen tilt, och tittar mot skeppet.
 func _apply_angle() -> void:
+	_tilt_deg = clampf(zoom_tilt() + _tilt_extra, CAMERA.tilt_min, CAMERA.tilt_max)
 	var tilt := deg_to_rad(_tilt_deg)
 	_arm.rotation.x = -(PI / 2.0 - tilt)       # armen pekar uppåt och lite bakåt
 	_arm.spring_length = _height / cos(tilt)
@@ -110,15 +125,6 @@ func _apply_angle() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("camera_mode") and not get_tree().paused:
-		_next_trial_angle()
-		get_viewport().set_input_as_handled()
-		return
-	if event.is_action_pressed("camera_rotation") and not get_tree().paused:
-		north_up = not north_up
-		Game.message.emit("Kameran: norr alltid uppåt" if north_up else "Kameran: vrider sig med skeppet")
-		get_viewport().set_input_as_handled()
-		return
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var step: float = CAMERA.zoom_step if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -CAMERA.zoom_step
 		_zoom(1.0 + step)
@@ -139,9 +145,8 @@ func _physics_process(delta: float) -> void:
 	var lead := (0.5 - CAMERA.ship_screen_y) * 2.0 * _height * tan(deg_to_rad(CAMERA.fov) / 2.0)
 	var goal := target.global_position + fwd.normalized() * lead
 	global_position = global_position.lerp(goal, 1.0 - exp(-CAMERA.follow * delta))
-	# Vrider med skeppet, eller står still med norr (-Z) uppåt i bilden
-	var goal_yaw := 0.0 if north_up else _yaw_of(target)
-	_base_yaw = lerp_angle(_base_yaw, goal_yaw, 1.0 - exp(-CAMERA.turn * delta))
+	# Vrider sig efter skeppets riktning
+	_base_yaw = lerp_angle(_base_yaw, _yaw_of(target), 1.0 - exp(-CAMERA.turn * delta))
 
 	# Vrida kameran med spak eller tangenter (dödzonen ligger i Input Map)
 	var look := Input.get_axis("camera_left", "camera_right")
@@ -168,9 +173,10 @@ func _physics_process(delta: float) -> void:
 		_zoom(pow(1.0 + CAMERA.zoom_speed, zoom * delta))
 
 
-## Tiltar kameran (grader, positivt = mer snett bakifrån) inom tilt_min–tilt_max.
+## Tiltar kameran (grader, positivt = mer snett bakifrån), högst tilt_extra åt
+## varje håll från zoomens vinkel.
 func _tilt(degrees: float) -> void:
-	_tilt_deg = clampf(_tilt_deg + degrees, CAMERA.tilt_min, CAMERA.tilt_max)
+	_tilt_extra = clampf(_tilt_extra + degrees, -CAMERA.tilt_extra, CAMERA.tilt_extra)
 	_apply_angle()
 
 
@@ -178,18 +184,6 @@ func _tilt(degrees: float) -> void:
 func _zoom(factor: float) -> void:
 	_height = clampf(_height * factor, CAMERA.zoom_min, CAMERA.zoom_max)
 	_apply_angle()
-
-
-## Provläget: nästa vinkel, med en mjuk övergång och ett kort meddelande.
-func _next_trial_angle() -> void:
-	_trial_index = (_trial_index + 1) % TRIAL_ANGLES.size()
-	var from := _tilt_deg
-	var to: float = TRIAL_ANGLES[_trial_index]
-	var tween := create_tween()
-	tween.tween_method(func(v: float) -> void:
-		_tilt_deg = v
-		_apply_angle(), from, to, TRIAL_BLEND).set_trans(Tween.TRANS_SINE)
-	Game.message.emit("Kameravinkel %d° från lodrätt  (%d av %d)" % [roundi(to), _trial_index + 1, TRIAL_ANGLES.size()])
 
 
 ## Skeppets riktning i sidled (struntar i lutning framåt/bakåt).

@@ -9,6 +9,7 @@ godot --headless -s res://tests/test_balance.gd  -- --no-save   # balansfilen oc
 godot --headless -s res://tests/test_seed.gd     -- --no-save   # samma frö ger samma drops
 godot --headless -s res://tests/test_save.gd     -- --no-save   # sparfil, laddning och migrering
 godot --headless -s res://tests/test_new_game.gd -- --no-save   # ny omgång med samma frö blir likadan
+godot --headless -s res://tests/test_camera.gd    -- --no-save   # zoomen styr kamerans vinkel
 ```
 
 `tests/saves/` har en exempelsparfil per version. Mappen `tests/` tas inte med i webbversionen.
