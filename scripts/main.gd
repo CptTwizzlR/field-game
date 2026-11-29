@@ -11,6 +11,7 @@ const HudScript := preload("res://scripts/hud.gd")
 const HarborScript := preload("res://scripts/harbor.gd")
 const PickupScript := preload("res://scripts/pickup.gd")
 const TreasureSiteScript := preload("res://scripts/treasure_site.gd")
+const TreasureHuntScript := preload("res://scripts/treasure_hunt.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
@@ -69,6 +70,9 @@ func _ready() -> void:
 		_spawn_enemy(NEAR_ENEMY_RADIUS if i < NEAR_ENEMY_COUNT else INF)
 	_add_camera(ship)
 	_add_atmosphere()
+	var hunt := TreasureHuntScript.new()
+	hunt.name = "TreasureHunt"
+	add_child(hunt)
 	add_child(HudScript.new())
 	Game.ship_sunk.connect(_on_player_sunk)
 

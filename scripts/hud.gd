@@ -6,6 +6,7 @@ extends CanvasLayer
 ## - Uppe till höger: lastrummet (skatter + cargo), förrådet och material.
 ## - Nere till vänster: skrovets liv och om kanonerna är laddade.
 ## - I hamnen: uppmaning att öppna hamnmenyn (✕ / F).
+## - Vid en skatt: "Håll ✕ / F – gräv upp skatten" och en förloppsring.
 ## - Korta meddelanden mitt på skärmen (inlämning, köp, fullt lastrum …).
 ## - Pausmeny (Options / Esc / P) som går att styra med styrkors/spak och ✕/◯.
 
@@ -55,6 +56,10 @@ var _pause_root: Control
 var _pause_hints: HBoxContainer
 var _resume_button: Button
 var _harbor_menu: Control
+var _hunt_box: VBoxContainer
+var _hunt_row: HBoxContainer
+var _hunt_ring: Control
+var _hunt_key := ""   # senaste text, så raden bara byggs om när den ändras
 
 
 func _ready() -> void:
@@ -63,6 +68,7 @@ func _ready() -> void:
 	_build_counters()
 	_build_health()
 	_build_prompt()
+	_build_hunt()
 	_build_message()
 	_harbor_menu = Control.new()
 	_harbor_menu.set_script(HarborMenuScript)
@@ -75,6 +81,7 @@ func _ready() -> void:
 	Game.message.connect(_show_message)
 	Game.harbor_changed.connect(func(_inside: bool) -> void: _update_prompt())
 	Game.input_device_changed.connect(_on_input_device_changed)
+	Game.hunt_changed.connect(_on_hunt_changed)
 	_on_inventory_changed()
 	_on_health_changed(Game.hp, Game.MAX_HP)
 	_update_prompt()
@@ -330,6 +337,77 @@ func _fill_prompt() -> void:
 
 func _update_prompt() -> void:
 	_prompt.visible = Game.player_in_harbor and not get_tree().paused
+
+
+# --- Gräva / fiska -------------------------------------------------------------
+
+func _build_hunt() -> void:
+	_hunt_box = VBoxContainer.new()
+	_hunt_box.anchor_left = 0.5
+	_hunt_box.anchor_right = 0.5
+	_hunt_box.anchor_top = 1.0
+	_hunt_box.anchor_bottom = 1.0
+	_hunt_box.offset_bottom = -110
+	_hunt_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hunt_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hunt_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_hunt_box.visible = false
+	add_child(_hunt_box)
+	_hunt_ring = Control.new()
+	_hunt_ring.custom_minimum_size = Vector2(64, 64)
+	_hunt_ring.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_hunt_ring.set_meta("progress", 0.0)
+	_hunt_ring.draw.connect(_draw_ring)
+	_hunt_box.add_child(_hunt_ring)
+	_hunt_row = HBoxContainer.new()
+	_hunt_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_hunt_box.add_child(_hunt_row)
+
+
+## Förloppsringen: grå ring med en guldbåge som växer medan man håller in.
+func _draw_ring() -> void:
+	var p: float = _hunt_ring.get_meta("progress")
+	var c := _hunt_ring.size / 2.0
+	_hunt_ring.draw_circle(c, 28.0, Color(0, 0, 0, 0.45))
+	_hunt_ring.draw_arc(c, 24.0, 0.0, TAU, 48, Color(1, 1, 1, 0.25), 6.0, true)
+	if p > 0.0:
+		_hunt_ring.draw_arc(c, 24.0, -PI / 2.0, -PI / 2.0 + TAU * p, 48, Color(1.0, 0.82, 0.3), 6.0, true)
+
+
+func _on_hunt_changed(kind: String, state: String, progress: float) -> void:
+	_hunt_box.visible = kind != "" and not get_tree().paused
+	if kind == "":
+		_hunt_key = ""
+		return
+	_hunt_ring.visible = state == "ready"
+	_hunt_ring.set_meta("progress", progress)
+	_hunt_ring.queue_redraw()
+	var key := "%s/%s/%s" % [kind, state, Game.using_gamepad]
+	if key == _hunt_key:
+		return
+	_hunt_key = key
+	for child in _hunt_row.get_children():
+		child.queue_free()
+	var text := ""
+	match state:
+		"ready":
+			_hunt_row.add_child(_big_label("Håll  "))
+			_hunt_row.add_child(ButtonGlyph.make("cross") if Game.using_gamepad else ButtonGlyph.make("key", "F"))
+			text = "  – gräv upp skatten" if kind == "dig" else "  – fiska upp skatten"
+		"stop":
+			text = "Stanna för att gräva" if kind == "dig" else "Stanna för att fiska"
+		"wrong":
+			text = "Kör upp på land för att gräva" if kind == "dig" else "Lägg skeppet på vattnet ovanför vraket"
+	_hunt_row.add_child(_big_label(text))
+
+
+func _big_label(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	return label
 
 
 # --- Meddelanden ----------------------------------------------------------------

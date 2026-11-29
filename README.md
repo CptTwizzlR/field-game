@@ -13,6 +13,7 @@
 | Bredsida vänster / höger | Q / E | L1 / R1 |
 | Laga skeppet | T | ▢ |
 | Öppna hamnen (i hamnen) | F | ✕ |
+| Gräv upp / fiska upp skatt (håll in) | F | ✕ |
 | Återställ skeppet | R | △ |
 | Paus | Esc / P | Options |
 | Välj / tillbaka i menyer | Enter / Esc | ✕ / ◯ |

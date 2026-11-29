@@ -224,7 +224,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 **Nedgrävda skatter**
 - [x] Steg 15 – Skatter på land ligger nedgrävda: de syns som en diskret markering i marken (t.ex. ett kryss eller en glimt) som man ser när man kommer nära.
-- [ ] Steg 16 – Gräv upp: stå still vid markeringen och håll in Interagera (F/✕) en stund – en förloppsring visas, och släpper man avbryts grävningen. Skatten hamnar i lasten när den är uppgrävd.
+- [x] Steg 16 – Gräv upp: stå still vid markeringen och håll in Interagera (F/✕) en stund – en förloppsring visas, och släpper man avbryts grävningen. Skatten hamnar i lasten när den är uppgrävd.
 
 
 **Skatter i sjunkna vrak**
@@ -296,7 +296,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
-- 🔴 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
+- 🟢 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
 - 🔴 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
 - 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
 - 🟢 Material (plankor/vrakdelar) för uppgradering och reparation (Pace 4)
@@ -455,3 +455,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 13 – Varje biom har egen form, blandad efter biomvikterna: kullar på gräset (ca 3,5 m), böljande sanddyner med rundade toppar i öknen (ca 5 m), platt och lågt träsk med pölar, toppar i snön (ca 20 m) och bergen (ca 28 m, snö överst), och tre vulkankoner (ca 28 m) med lavakrater. Formerna växer fram en bit in från kusten och floderna tar slut uppe i bergen. Uppmätt lutning (90 % av marken): gräs 14°, öken 18°, snö 23°, berg 29° – skeppet tog sig fram i alla biomer. Dimman är också lite lättare.
 - 2026-11-29 – Pace 9 steg 14 – Hamnen ligger automatiskt vid havsstranden söder om startpunkten (marken under huset/start stämmer med kullarna). Fiender, skatter och ruiner placeras bara på bra platser: inte i lava och inte i branta sluttningar. Floder och insjöar i träskområden är tjockt vatten med grumlig, mörk botten; 8 fläckar till havs finns kvar. Prestanda: 2,4 ms skript+fysik per bildruta (16 fiender, 60 skatter, 130 ruiner); terräng ritas bara inom 650 m och byggs i bakgrunden med högst 6 ms per bildruta. Testresa 490 m över hav och kullar: 60 s.
 - 2026-11-29 – Pace 9 steg 15 – Skatterna på land ligger nedgrävda (ny scripts/treasure_site.gd): ett rött kryss i marken, en liten jordhög och en pulserande gyllene glimt som dyker upp när man är inom 35 m. Grävandet kommer i steg 16 – tills dess går de inte att ta upp.
+- 2026-11-29 – Pace 9 steg 16 – Gräva (ny scripts/treasure_hunt.gd): kör fram till krysset och stanna, så visas "Håll F / ✕ – gräv upp skatten". Håll in i 2,5 s medan en guldring fylls (lätt vibration) – släpper man avbryts det. Skatten hamnar i lasten; är lastrummet fullt ligger den kvar. Kör man visas "Stanna för att gräva". En ny nedgrävd skatt dyker upp någon annanstans efter en stund.

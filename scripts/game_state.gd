@@ -17,6 +17,8 @@ signal upgrades_changed
 signal harbor_changed(inside: bool)    ## Spelaren körde in i / ut ur hamnens säkra zon
 signal input_device_changed(gamepad: bool)
 signal message(text: String)           ## Kort meddelande mitt på skärmen
+## Gräva/fiska: kind = "dig"/"fish"/"" (ingen plats nära), state = "ready"/"stop"/"wrong", progress 0–1
+signal hunt_changed(kind: String, state: String, progress: float)
 
 ## Saker som kan ligga i lastrummet. "treasure" är skatter, resten är cargo.
 const CARGO_NAMES := {
