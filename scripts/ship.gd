@@ -79,7 +79,7 @@ var is_player := true
 const CannonballScript := preload("res://scripts/cannonball.gd")
 @export_group("Bredsida")
 @export var broadside_cooldown := 1.4   ## Sekunder mellan två salvor per sida
-@export var cannonball_speed := 38.0
+@export var cannonball_speed := 48.0
 @export var cannonball_damage := 20.0
 var _broadside_timer := {-1: 0.0, 1: 0.0}  # -1 = vänster, 1 = höger
 
@@ -356,8 +356,9 @@ func fire_broadside(side: int) -> bool:
 		ball.set_script(CannonballScript)
 		ball.shooter = self
 		ball.damage = cannonball_damage
-		ball.velocity = linear_velocity + right * side * cannonball_speed + Vector3.UP * 3.0 \
-				+ Vector3(randf_range(-1, 1), randf_range(0, 1), randf_range(-1, 1))
+		# Flack bana så att kulorna träffar skrov i bredsidans räckvidd (ca 10–25 m)
+		ball.velocity = linear_velocity + right * side * cannonball_speed + Vector3.UP * 1.6 \
+				+ Vector3(randf_range(-0.6, 0.6), randf_range(-0.3, 0.3), randf_range(-0.6, 0.6))
 		get_parent().add_child(ball)
 		ball.global_position = global_transform * local
 	if is_player:

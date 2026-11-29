@@ -1,6 +1,7 @@
 extends Node3D
-## En kanonkula från bredsidan. Flyger i en båge (gravitation) och kollar med en
-## stråle varje fysiksteg om den träffat något på vägen. Träffar den ett skepp som
+## En kanonkula från bredsidan. Flyger i en båge (gravitation) och kollar varje
+## fysiksteg om den träffat något på vägen (med en liten sfär, så att den inte
+## måste pricka exakt). Träffar den ett skepp som
 ## kan ta skada (take_damage) så skadas det. I vattnet blir det ett plask.
 
 @export var damage := 20.0
@@ -10,7 +11,9 @@ extends Node3D
 
 var velocity := Vector3.ZERO
 var shooter: Node3D   ## Skeppet som sköt – kulan träffar inte sitt eget skepp
+@export var hit_radius := 0.3
 var _age := 0.0
+var _query := PhysicsShapeQueryParameters3D.new()
 
 
 func _ready() -> void:
@@ -35,13 +38,8 @@ func _physics_process(delta: float) -> void:
 	velocity.y -= gravity * delta
 	var from := global_position
 	var to := from + velocity * delta
-	var query := PhysicsRayQueryParameters3D.create(from, to)
-	if shooter is CollisionObject3D:
-		query.exclude = [shooter.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit:
-		global_position = hit.position
-		var target: Object = hit.collider
+	var target := _sweep(from, to)
+	if target:
 		if target.has_method("take_damage"):
 			target.take_damage(damage, shooter)
 			_puff(Color(1.0, 0.6, 0.2, 0.9), 1.4)  # träff!
@@ -55,6 +53,30 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = to
+
+
+## Sveper en liten sfär från `from` till `to`. Returnerar det den träffade, eller null.
+## Vid träff flyttas kulan till träffpunkten.
+func _sweep(from: Vector3, to: Vector3) -> Object:
+	if _query.shape == null:
+		var sphere := SphereShape3D.new()
+		sphere.radius = hit_radius
+		_query.shape = sphere
+		if shooter is CollisionObject3D:
+			_query.exclude = [shooter.get_rid()]
+	var space := get_world_3d().direct_space_state
+	_query.transform = Transform3D(Basis.IDENTITY, from)
+	_query.motion = to - from
+	var fractions := space.cast_motion(_query)
+	if fractions.is_empty() or fractions[1] >= 1.0:
+		return null
+	_query.transform.origin = from + (to - from) * fractions[1]
+	_query.motion = Vector3.ZERO
+	var info := space.get_rest_info(_query)
+	if info.is_empty():
+		return null
+	global_position = _query.transform.origin
+	return instance_from_id(info.collider_id)
 
 
 ## Ett litet moln som växer och tonar bort (rök, plask eller träff).
