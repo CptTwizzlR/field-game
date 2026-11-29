@@ -175,11 +175,11 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 8 – Karta och HUD 📝 Planerad
+## Pace 8 – Karta och HUD 🔨 Pågår
 **Mål:** Spelaren ska alltid veta var den är och hur det går – utan att skärmen känns plottrig.
 **Klart när:** Otto hittar hem till hamnen med kartan och tycker att HUD:en känns skön och tydlig.
 
-- [ ] Minikarta i ett hörn som visar spelaren, hamnen och närmaste omgivning (land och vatten)
+- [x] Minikarta i ett hörn som visar spelaren, hamnen och närmaste omgivning (land och vatten)
 - [ ] Stor karta som öppnas med en tangent (t.ex. M) och visar hela världen
 - [ ] Markörer på kartan: hamnen, och fiender i sin faction-färg när de är nära
 - [ ] Sammanhållen HUD-stil: liv, last ombord, förråd och fart samlat på ett ställe, med samma typsnitt och färger
@@ -462,3 +462,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 20 – Ny scripts/settlements.gd: 6 övergivna platser 250–750 m från hamnen (t.ex. Gamla gruvan, Övergivna byn, Fiskeläget) med 2–4 hyddor var (några med rasat tak) och en skylt med namnet. 7 gamla vägar (ca 3,5 km) slingrar sig dit från hamnen och mellan platserna – de syns som jordvägar i marken och är underlaget "Gammal väg" (lite snabbare). Trasiga staket längs delar av vägarna, 8 gamla bryggor längs kusten och en skylt vid hamnen. Träd och ruiner hålls borta från vägarna. Start ca 1 s här (planering av vägarna), bildrutetid oförändrad.
 - 2026-11-29 – Pace 9 – Alla steg utom steg 22 (biomer på kartan) är klara. Steg 22 väntar på kartan i Pace 8, så Pace 9 står kvar som 🔨.
 - 2026-11-29 – Planering – Namnbyte: "fraktioner" heter nu Factions (engelska) överallt.
+- 2026-11-29 – Pace 8 – Påbörjad. Ny scripts/world_map.gd ritar en kartbild över hela världen (384 × 384, ca 5 m per pixel) i bakgrunden: biomfärger, skuggning för berg och dyner, vatten efter djup, tjockt vatten, lava och vägar. Minikarta nere till höger (scripts/minimap.gd) med norr uppåt, ca 160 m åt varje håll: spelaren som pil, fiender som röda prickar när de är nära, hamnen som ett hus – eller som en gul pil vid kanten när den är utanför.

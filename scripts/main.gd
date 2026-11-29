@@ -14,6 +14,7 @@ const TreasureSiteScript := preload("res://scripts/treasure_site.gd")
 const TreasureHuntScript := preload("res://scripts/treasure_hunt.gd")
 const VegetationScript := preload("res://scripts/vegetation.gd")
 const SettlementsScript := preload("res://scripts/settlements.gd")
+const WorldMapScript := preload("res://scripts/world_map.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
@@ -50,6 +51,7 @@ var _rng := RandomNumberGenerator.new()
 var world: Node3D  ## Land, terräng och vatten (world.gd)
 var vegetation: Node3D  ## Träd, buskar och stenar (vegetation.gd)
 var settlements: Node3D  ## Vägar, hyddor, staket, bryggor och skyltar (settlements.gd)
+var world_map: Node  ## Kartbilden över hela världen (world_map.gd)
 var _environment: Environment
 var _sun: DirectionalLight3D
 
@@ -90,7 +92,17 @@ func _ready() -> void:
 	var hunt := TreasureHuntScript.new()
 	hunt.name = "TreasureHunt"
 	add_child(hunt)
-	add_child(HudScript.new())
+	# Kartbilden (ritas i bakgrunden) och HUD:en med minikarta
+	world_map = WorldMapScript.new()
+	world_map.name = "WorldMap"
+	world_map.world = world
+	world_map.roads = settlements
+	add_child(world_map)
+	var hud := HudScript.new()
+	hud.world_map = world_map
+	hud.harbor_pos = HARBOR_POS
+	hud.places = settlements.places
+	add_child(hud)
 	Game.ship_sunk.connect(_on_player_sunk)
 
 

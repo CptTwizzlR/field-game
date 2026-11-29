@@ -11,6 +11,12 @@ extends CanvasLayer
 ## - Pausmeny (Options / Esc / P) som går att styra med styrkors/spak och ✕/◯.
 
 const HarborMenuScript := preload("res://scripts/harbor_menu.gd")
+const MinimapScript := preload("res://scripts/minimap.gd")
+
+## Sätts av main.gd innan HUD:en läggs till.
+var world_map: Node
+var harbor_pos := Vector2.ZERO
+var places: Array = []
 
 @export var show_seconds := 8.0
 @export var fade_seconds := 1.5
@@ -45,6 +51,7 @@ var _hold_label: Label
 var _hold_detail: Label
 var _storage_label: Label
 var _material_label: Label
+var _minimap: Control
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _cannon_label: Label
@@ -67,6 +74,7 @@ func _ready() -> void:
 	_build_controls_panel()
 	_build_counters()
 	_build_health()
+	_build_minimap()
 	_build_prompt()
 	_build_hunt()
 	_build_message()
@@ -104,6 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	_process_minimap()
 	# Kanonernas laddstatus
 	var ship := get_tree().get_first_node_in_group("player")
 	if ship and ship.has_method("broadside_reload"):
@@ -257,6 +266,27 @@ func _pop(label: Label) -> void:
 
 
 # --- Liv och kanoner ------------------------------------------------------------
+
+## Minikartan nere till höger.
+func _build_minimap() -> void:
+	_minimap = MinimapScript.new()
+	_minimap.map = world_map
+	_minimap.harbor = harbor_pos
+	_minimap.anchor_left = 1.0
+	_minimap.anchor_right = 1.0
+	_minimap.anchor_top = 1.0
+	_minimap.anchor_bottom = 1.0
+	_minimap.offset_left = -206
+	_minimap.offset_top = -206
+	_minimap.offset_right = -16
+	_minimap.offset_bottom = -16
+	add_child(_minimap)
+
+
+func _process_minimap() -> void:
+	if _minimap.player == null:
+		_minimap.player = get_tree().get_first_node_in_group("player")
+
 
 func _build_health() -> void:
 	var panel := PanelContainer.new()
