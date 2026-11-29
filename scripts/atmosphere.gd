@@ -8,20 +8,23 @@ extends Node
 ## har en egen dimfärg i tabellen MOODS, och de blandas efter hur mycket av varje
 ## biom som finns där spelaren är.
 
-## Avståndsdimman: klar sikt fram till `begin` meter, helt tät vid `end` meter.
+## Grundvärden för avståndsdimman (varje biom har sina egna begin/end i MOODS):
+## klar sikt fram till `begin` meter, helt tät vid `end` meter.
 ## `curve` > 1 håller sikten klar längre och tätnar sedan snabbare.
 ## `sky_affect` = hur mycket himlen tonas in mot dimman (1 = helt vid horisonten).
 const FOG := {"begin": 120.0, "end": WorldScale.FOG_END, "curve": 1.0, "sky_affect": 1.0}
 
-## fog = dimfärg, light = solens färg, energy = solens styrka.
+## fog = dimfärg, begin/end = var dimman börjar och blir helt tät (m, högst WorldScale.FOG_END),
+## light = solens färg, energy = solens styrka. Tät dimma i träsket och snön,
+## lätt på havet och i öknen.
 const MOODS := {
-	"sea": {"fog": Color(0.58, 0.62, 0.64), "light": Color(1.0, 0.93, 0.82), "energy": 0.8},
-	"grass": {"fog": Color(0.62, 0.66, 0.6), "light": Color(1.0, 0.94, 0.82), "energy": 0.85},
-	"desert": {"fog": Color(0.78, 0.69, 0.52), "light": Color(1.0, 0.88, 0.7), "energy": 0.8},
-	"swamp": {"fog": Color(0.42, 0.48, 0.36), "light": Color(0.85, 0.9, 0.7), "energy": 0.6},
-	"snow": {"fog": Color(0.8, 0.83, 0.87), "light": Color(0.92, 0.95, 1.0), "energy": 0.72},
-	"mountain": {"fog": Color(0.64, 0.67, 0.72), "light": Color(0.95, 0.95, 0.95), "energy": 0.8},
-	"volcano": {"fog": Color(0.5, 0.36, 0.3), "light": Color(1.0, 0.7, 0.5), "energy": 0.7},
+	"sea": {"fog": Color(0.58, 0.62, 0.64), "begin": 150.0, "end": WorldScale.FOG_END, "light": Color(1.0, 0.93, 0.82), "energy": 0.8},
+	"grass": {"fog": Color(0.62, 0.66, 0.6), "begin": 120.0, "end": 330.0, "light": Color(1.0, 0.94, 0.82), "energy": 0.85},
+	"desert": {"fog": Color(0.78, 0.69, 0.52), "begin": 140.0, "end": 340.0, "light": Color(1.0, 0.88, 0.7), "energy": 0.8},
+	"swamp": {"fog": Color(0.42, 0.48, 0.36), "begin": 40.0, "end": 170.0, "light": Color(0.85, 0.9, 0.7), "energy": 0.6},
+	"snow": {"fog": Color(0.8, 0.83, 0.87), "begin": 60.0, "end": 220.0, "light": Color(0.92, 0.95, 1.0), "energy": 0.72},
+	"mountain": {"fog": Color(0.64, 0.67, 0.72), "begin": 110.0, "end": 300.0, "light": Color(0.95, 0.95, 0.95), "energy": 0.8},
+	"volcano": {"fog": Color(0.5, 0.36, 0.3), "begin": 70.0, "end": 240.0, "light": Color(1.0, 0.7, 0.5), "energy": 0.7},
 }
 const BLEND_SPEED := 0.6     ## Hur snabbt stämningen glider över (per sekund)
 
@@ -75,6 +78,8 @@ func _mood_at(pos: Vector3) -> Dictionary:
 func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	return {
 		"fog": (a.fog as Color).lerp(b.fog, t),
+		"begin": lerpf(a.begin, b.begin, t),
+		"end": lerpf(a.end, b.end, t),
 		"light": (a.light as Color).lerp(b.light, t),
 		"energy": lerpf(a.energy, b.energy, t),
 	}
@@ -84,6 +89,9 @@ func _apply(mood: Dictionary, t: float) -> void:
 	if environment == null:
 		return
 	environment.fog_light_color = environment.fog_light_color.lerp(mood.fog, t)
+	# Dimmans avstånd per biom (aldrig längre än ritavståndet)
+	environment.fog_depth_begin = lerpf(environment.fog_depth_begin, mood.begin, t)
+	environment.fog_depth_end = minf(lerpf(environment.fog_depth_end, mood.end, t), WorldScale.FOG_END)
 	var sky_mat := environment.sky.sky_material as ProceduralSkyMaterial
 	if sky_mat:
 		# Horisonten tar dimmans färg så att havet smälter ihop med himlen
