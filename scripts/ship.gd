@@ -12,6 +12,9 @@ extends RigidBody3D
 ##
 ## △ på handkontrollen (eller R) återställer skeppet om det har fastnat eller vält.
 ## Hårda smällar känns som vibration i handkontrollen.
+##
+## Samma skript används av fienderna (enemy_ship.gd), som bara byter ut
+## _read_controls() mot en egen "hjärna" i stället för spelarens knappar.
 
 @export_group("Land")
 @export var land_engine_force := 10000.0   ## Dragkraft på land (N)
@@ -60,6 +63,23 @@ var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
 @export var impact_threshold := 3.5   ## Hastighetsändring (m/s) under ett fysiksteg som räknas som smäll
 @export var impact_cooldown := 0.35   ## Minsta tid mellan två vibrationer
 
+@export_group("Utseende")
+@export var sail_color := Color(0.92, 0.9, 0.85)
+@export var hull_color := Color(0.45, 0.3, 0.18)
+
+## true för spelarens skepp: läser knappar, vibrerar och får uppgraderingar.
+var is_player := true
+
+const CannonballScript := preload("res://scripts/cannonball.gd")
+@export_group("Bredsida")
+@export var broadside_cooldown := 1.4   ## Sekunder mellan två salvor per sida
+@export var cannonball_speed := 38.0
+@export var cannonball_damage := 20.0
+var _broadside_timer := {-1: 0.0, 1: 0.0}  # -1 = vänster, 1 = höger
+
+var _base_stats := {}          # värdena innan uppgraderingar
+var _teleport_to: Variant = null  # Transform3D när skeppet ska flyttas (t.ex. tillbaka till hamnen)
+
 var _prev_velocity := Vector3.ZERO
 var _impact_timer := 0.0
 var _reset_requested := false
@@ -75,14 +95,35 @@ func _ready() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, -0.5, 0)  # lågt tyngdpunkt så skeppet inte välter
 	_build_model()
+	for key in ["land_engine_force", "land_max_speed", "land_turn_rate", "land_grip",
+			"water_engine_force", "water_max_speed", "water_turn_rate", "water_grip"]:
+		_base_stats[key] = get(key)
+	if is_player:
+		Game.upgrades_changed.connect(apply_upgrades)
+		apply_upgrades()
+
+
+## Räknar om skeppets värden utifrån köpta uppgraderingar (se Game.UPGRADES).
+func apply_upgrades() -> void:
+	var speed_mult := 1.0 + Game.upgrade_bonus("top_speed")
+	var accel_mult := 1.0 + Game.upgrade_bonus("acceleration")
+	var turn_mult := 1.0 + Game.upgrade_bonus("turning")
+	land_max_speed = _base_stats.land_max_speed * speed_mult
+	water_max_speed = _base_stats.water_max_speed * speed_mult
+	land_engine_force = _base_stats.land_engine_force * accel_mult
+	water_engine_force = _base_stats.water_engine_force * accel_mult
+	land_turn_rate = _base_stats.land_turn_rate * turn_mult
+	water_turn_rate = _base_stats.water_turn_rate * turn_mult
+	land_grip = _base_stats.land_grip * (1.0 + (turn_mult - 1.0) * 0.6)
+	water_grip = _base_stats.water_grip * (1.0 + (turn_mult - 1.0) * 0.6)
 
 
 # --- Modell (platshållare tills Blender-modellen finns) ---------------------
 
 func _build_model() -> void:
-	var wood := _material(Color(0.45, 0.3, 0.18))
+	var wood := _material(hull_color)
 	var dark_wood := _material(Color(0.3, 0.2, 0.12))
-	var sail_cloth := _material(Color(0.92, 0.9, 0.85))
+	var sail_cloth := _material(sail_color)
 	var rubber := _material(Color(0.12, 0.12, 0.12))
 
 	# Kollision för skrovet
@@ -165,7 +206,20 @@ func reset_upright() -> void:
 	_reset_requested = true
 
 
+## Flyttar skeppet till en ny plats (t.ex. tillbaka till hamnen) och stannar det.
+func teleport(where: Transform3D) -> void:
+	_teleport_to = where
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if _teleport_to != null:
+		state.transform = _teleport_to
+		state.linear_velocity = Vector3.ZERO
+		state.angular_velocity = Vector3.ZERO
+		_teleport_to = null
+		_prev_velocity = Vector3.ZERO
+		reset_physics_interpolation.call_deferred()
+		return
 	if not _reset_requested:
 		return
 	_reset_requested = false
@@ -180,16 +234,31 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	reset_physics_interpolation.call_deferred()
 
 
+## Spelarens styrning: (gas/broms, sväng). Fiender ersätter den här funktionen.
+func _read_controls() -> Vector2:
+	return Vector2(Input.get_axis("brake", "throttle"), Input.get_axis("steer_right", "steer_left"))
+
+
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed("reset_ship"):
-		reset_upright()
-	_check_impact(delta)
+	for side in _broadside_timer:
+		_broadside_timer[side] = maxf(_broadside_timer[side] - delta, 0.0)
+	if is_player:
+		if Input.is_action_just_pressed("reset_ship"):
+			reset_upright()
+		if Input.is_action_just_pressed("broadside_left"):
+			fire_broadside(-1)
+		if Input.is_action_just_pressed("broadside_right"):
+			fire_broadside(1)
+		if Input.is_action_just_pressed("repair"):
+			Game.repair_with_material()
+		_check_impact(delta)
 
 	var up := global_basis.y
 	var forward := -global_basis.z
 	var right := global_basis.x
-	var throttle := Input.get_axis("brake", "throttle")
-	var steer := Input.get_axis("steer_right", "steer_left")
+	var controls := _read_controls()
+	var throttle := controls.x
+	var steer := controls.y
 
 	ground_factor = _apply_suspension(up, delta)
 	water_factor = _apply_buoyancy()
@@ -236,6 +305,33 @@ func _physics_process(delta: float) -> void:
 	# Snurra hjulen efter farten
 	for spin in _wheel_spin:
 		spin.rotation.x -= speed / wheel_radius * delta
+
+
+## Skjuter en salva med tre kanonkulor åt en sida (-1 = vänster, 1 = höger).
+## Returnerar false om kanonerna på den sidan laddar om.
+func fire_broadside(side: int) -> bool:
+	if _broadside_timer[side] > 0.0:
+		return false
+	_broadside_timer[side] = broadside_cooldown
+	var right := global_basis.x
+	for i in 3:
+		var local := Vector3(side * 1.35, 0.55, -1.4 + i * 1.4)
+		var ball := Node3D.new()
+		ball.set_script(CannonballScript)
+		ball.shooter = self
+		ball.damage = cannonball_damage
+		ball.velocity = linear_velocity + right * side * cannonball_speed + Vector3.UP * 3.0 \
+				+ Vector3(randf_range(-1, 1), randf_range(0, 1), randf_range(-1, 1))
+		get_parent().add_child(ball)
+		ball.global_position = global_transform * local
+	if is_player:
+		Game.rumble(0.3, 0.8, 0.2)
+	return true
+
+
+## Hur länge (sekunder) kanonerna på en sida laddar om, 0 = redo.
+func broadside_reload(side: int) -> float:
+	return _broadside_timer[side]
 
 
 ## Känner av smällar (plötslig fartändring, t.ex. in i ett hinder eller en hård

@@ -10,12 +10,15 @@
 | Broms / back | S / ↓ | L2 |
 | Sväng | A D / ← → | Vänster spak |
 | Titta runt | I J K L / höger musknapp | Höger spak |
+| Bredsida vänster / höger | Q / E | L1 / R1 |
+| Laga skeppet | T | ▢ |
+| Öppna hamnen (i hamnen) | F | ✕ |
 | Återställ skeppet | R | △ |
 | Paus | Esc / P | Options |
 | Välj / tillbaka i menyer | Enter / Esc | ✕ / ◯ |
 Skeppet kör på land och seglar på vatten – kör bara ner för stranden.
 
-**Mål:** Samla skattkistorna (de lysande pelarna) och kör tillbaka in i hamnen för att lämna in dem i förrådet.
+**Mål:** Samla skattkistorna (de lysande pelarna), sänk fiendeskepp och ta hem bytet till hamnen. Där köper du uppgraderingar för skatter och plankor. Hamnen är en säker zon – sjunker du ute till havs förlorar du lasten.
 
 ## Kom igång lokalt
 1. Installera Godot 4.6 från https://godotengine.org/download

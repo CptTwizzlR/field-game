@@ -1,0 +1,191 @@
+extends "res://scripts/ship.gd"
+## Fiendefarkost: samma amfibieskepp som spelarens, men styrd av en enkel "hjärna".
+##
+## Lägen:
+## - PATRULL: åker mellan slumpade punkter runt sin hemplats.
+## - JAKT: spelaren är nära – fienden jagar och skadar spelaren när den kommer ikapp.
+## - Ger upp när spelaren kommer långt bort eller in i hamnens säkra zon.
+## Fienden kör aldrig in i hamnen. När livet tar slut sjunker den och släpper drops.
+
+signal sunk(enemy: RigidBody3D)
+
+@export var max_hp := 100.0
+@export var detect_range := 35.0     ## Börjar jaga inom det här avståndet
+@export var give_up_range := 60.0    ## Slutar jaga utanför det här avståndet
+@export var patrol_radius := 30.0
+@export var contact_range := 7.0     ## Så nära måste fienden vara för att skada spelaren
+@export var contact_dps := 18.0      ## Skada per sekund när fienden är ikapp
+@export var harbor_avoid_margin := 10.0
+
+enum State { PATROL, CHASE }
+
+var home := Vector3.ZERO            ## Patrullerar runt den här punkten
+var harbor_pos := Vector3.ZERO
+var harbor_radius := 9.0
+var player: Node3D
+var hp := 100.0
+var state := State.PATROL
+var _waypoint := Vector3.ZERO
+var _stuck_time := 0.0
+var _reverse_time := 0.0
+var _sinking := false
+var _hp_bar: Node3D
+var _hp_fill: MeshInstance3D
+
+
+func _init() -> void:
+	is_player = false
+	sail_color = Color(0.22, 0.2, 0.2)    # mörkt, slitet segel
+	hull_color = Color(0.3, 0.24, 0.2)
+	# Lite långsammare än spelaren, så att man kan komma undan
+	land_max_speed = 15.0
+	water_max_speed = 10.0
+	land_engine_force = 8500.0
+	water_engine_force = 5500.0
+
+
+func _ready() -> void:
+	super._ready()
+	add_to_group("enemy")
+	hp = max_hp
+	_pick_waypoint()
+	_build_hp_bar()
+
+
+func _build_hp_bar() -> void:
+	_hp_bar = Node3D.new()
+	_hp_bar.position = Vector3(0, 6.0, 0)
+	add_child(_hp_bar)
+	var back := MeshInstance3D.new()
+	back.mesh = _bar_mesh(Vector3(2.4, 0.25, 0.05), Color(0.1, 0.1, 0.1, 0.8))
+	_hp_bar.add_child(back)
+	_hp_fill = MeshInstance3D.new()
+	_hp_fill.mesh = _bar_mesh(Vector3(2.3, 0.17, 0.06), Color(0.9, 0.25, 0.2))
+	_hp_bar.add_child(_hp_fill)
+	_hp_bar.visible = false  # visas först när fienden tagit skada
+
+
+func _bar_mesh(size: Vector3, color: Color) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = color
+	mesh.material = mat
+	return mesh
+
+
+func _process(_delta: float) -> void:
+	# Livmätaren vänds alltid mot kameran
+	var cam := get_viewport().get_camera_3d()
+	if cam and _hp_bar.visible:
+		_hp_bar.global_basis = cam.global_basis
+		var f := clampf(hp / max_hp, 0.0, 1.0)
+		_hp_fill.scale.x = maxf(f, 0.001)
+		_hp_fill.position.x = -1.15 * (1.0 - f)
+
+
+## Anropas av kanonkulor.
+func take_damage(amount: float, _from: Node3D = null) -> void:
+	if _sinking:
+		return
+	hp -= amount
+	_hp_bar.visible = true
+	state = State.CHASE  # blir arg när den blir beskjuten
+	if hp <= 0.0:
+		_sink()
+
+
+func _sink() -> void:
+	_sinking = true
+	_hp_bar.visible = false
+	sunk.emit(self)
+	# Sjunk: stäng av fysiken och glid ner under ytan med slagsida
+	freeze = true
+	collision_layer = 0
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "position:y", position.y - 5.0, 3.0)
+	tween.tween_property(self, "rotation:z", rotation.z + 0.9, 3.0)
+	tween.chain().tween_callback(queue_free)
+
+
+func _physics_process(delta: float) -> void:
+	if _sinking:
+		return
+	_update_state()
+	super._physics_process(delta)
+	# Skada spelaren när fienden är ikapp (bordning/ramning)
+	if state == State.CHASE and player and global_position.distance_to(player.global_position) < contact_range:
+		Game.damage(contact_dps * delta)
+		if not Game.player_in_harbor and Game.invulnerable_time == 0.0:
+			Game.rumble(0.2, 0.5, 0.1)
+
+
+func _update_state() -> void:
+	if not player:
+		return
+	var dist := global_position.distance_to(player.global_position)
+	match state:
+		State.PATROL:
+			if dist < detect_range and not Game.player_in_harbor:
+				state = State.CHASE
+		State.CHASE:
+			if dist > give_up_range or Game.player_in_harbor or Game.invulnerable_time > 0.0:
+				state = State.PATROL
+				_pick_waypoint()
+
+
+## Fiendens "knappar": (gas/broms, sväng), samma som spelarens.
+func _read_controls() -> Vector2:
+	var target := _waypoint
+	if state == State.CHASE and player:
+		target = player.global_position
+	elif _flat_dist(global_position, _waypoint) < 6.0:
+		_pick_waypoint()
+		target = _waypoint
+
+	# Håll dig borta från hamnen: sikta bort från den om fienden kommer för nära
+	var from_harbor := global_position - harbor_pos
+	from_harbor.y = 0.0
+	if from_harbor.length() < harbor_radius + harbor_avoid_margin:
+		target = global_position + from_harbor.normalized() * 20.0
+
+	# Fastnat? Backa och sväng en stund
+	var speed := linear_velocity.length()
+	if speed < 1.0:
+		_stuck_time += get_physics_process_delta_time()
+	else:
+		_stuck_time = 0.0
+	if _stuck_time > 1.5:
+		_stuck_time = 0.0
+		_reverse_time = 1.6
+	if _reverse_time > 0.0:
+		_reverse_time -= get_physics_process_delta_time()
+		return Vector2(-1.0, 1.0)
+
+	var to := target - global_position
+	to.y = 0.0
+	var fwd := -global_basis.z
+	fwd.y = 0.0
+	var angle := fwd.signed_angle_to(to, Vector3.UP)
+	var steer := clampf(angle * 2.0, -1.0, 1.0)
+	var throttle := 1.0 if state == State.CHASE else 0.7
+	if absf(angle) > 2.0 and to.length() < 12.0:
+		throttle = -0.6  # målet är bakom – backa runt
+		steer = -steer
+	return Vector2(throttle, steer)
+
+
+func _pick_waypoint() -> void:
+	for attempt in 20:
+		var angle := randf() * TAU
+		var p := home + Vector3(cos(angle), 0, sin(angle)) * randf_range(8.0, patrol_radius)
+		if _flat_dist(p, harbor_pos) > harbor_radius + harbor_avoid_margin + 8.0:
+			_waypoint = p
+			return
+	_waypoint = home
+
+
+func _flat_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()

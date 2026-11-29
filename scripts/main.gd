@@ -1,13 +1,16 @@
 extends Node3D
 ## Bygger världen i kod: himmel, ljus, en ö med strand och insjö, hav runt om,
-## några hinder, hamnen, skatter, amfibieskeppet, kameran och HUD:en.
+## några hinder, hamnen, skatter, fiender, amfibieskeppet, kameran och HUD:en.
+## Här hanteras också vad som händer när fiender sjunker (drops) och när spelarens
+## skepp sjunker (lasten försvinner och man börjar om i hamnen).
 ## Byt gärna ut delar mot riktiga scener/modeller från Blender allteftersom.
 
 const ShipScript := preload("res://scripts/ship.gd")
 const FollowCameraScript := preload("res://scripts/follow_camera.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const HarborScript := preload("res://scripts/harbor.gd")
-const TreasureScript := preload("res://scripts/treasure.gd")
+const PickupScript := preload("res://scripts/pickup.gd")
+const EnemyScript := preload("res://scripts/enemy_ship.gd")
 
 const WATER_LEVEL := 0.0
 const TERRAIN_SIZE := 160    ## Terrängens storlek i meter (1 m mellan punkterna)
@@ -21,6 +24,14 @@ const TREASURE_COUNT := 12           ## Så många skatter finns ute i världen 
 const TREASURE_RESPAWN_SECONDS := 4.0
 const TREASURE_MIN_DIST_HARBOR := 22.0
 const TREASURE_MAX_RADIUS := 85.0
+const ENEMY_COUNT := 4
+const ENEMY_RESPAWN_SECONDS := 20.0
+const ENEMY_MIN_DIST_HARBOR := 45.0   ## Fiender dyker upp långt från hamnen
+const ENEMY_MIN_DIST_PLAYER := 40.0   ## … och inte precis bredvid spelaren
+const DROP_LIFETIME := 45.0           ## Sekunder som drops ligger kvar
+const CARGO_KINDS := ["barrel", "crate", "sack"]
+
+var _ship: RigidBody3D
 
 var _obstacles: Array[Vector3] = []  ## Hindrens positioner, så skatter inte hamnar i dem
 var _rng := RandomNumberGenerator.new()
@@ -42,8 +53,12 @@ func _ready() -> void:
 	for i in TREASURE_COUNT:
 		_spawn_treasure()
 	var ship := _add_ship()
+	_ship = ship
+	for i in ENEMY_COUNT:
+		_spawn_enemy()
 	_add_camera(ship)
 	add_child(HudScript.new())
+	Game.ship_sunk.connect(_on_player_sunk)
 
 
 ## Markens höjd i en punkt: en ö med mjuk strand ner till havsbotten och en liten insjö.
@@ -270,7 +285,8 @@ func _spawn_treasure() -> void:
 		pos = Vector3(x, h + 0.1 if h > 0.0 else WATER_LEVEL - 0.15, z)
 		break
 	var treasure := Area3D.new()
-	treasure.set_script(TreasureScript)
+	treasure.set_script(PickupScript)
+	treasure.kind = "treasure"
 	treasure.position = pos
 	treasure.collected.connect(_on_treasure_collected)
 	add_child(treasure)
@@ -288,12 +304,84 @@ func _on_treasure_collected(_treasure: Area3D) -> void:
 	get_tree().create_timer(TREASURE_RESPAWN_SECONDS, false).timeout.connect(_spawn_treasure)
 
 
+# --- Fiender ---------------------------------------------------------------
+
+## Placerar en fiende på en slumpad plats långt från hamnen och från spelaren.
+func _spawn_enemy() -> void:
+	var pos := Vector3(60, 0, 60)
+	for attempt in 200:
+		var angle := _rng.randf() * TAU
+		var dist := _rng.randf_range(30.0, 95.0)
+		var p := Vector2(cos(angle), sin(angle)) * dist
+		if p.distance_to(HARBOR_POS) < ENEMY_MIN_DIST_HARBOR or _near_obstacle(p.x, p.y):
+			continue
+		if _ship and p.distance_to(Vector2(_ship.global_position.x, _ship.global_position.z)) < ENEMY_MIN_DIST_PLAYER:
+			continue
+		pos = Vector3(p.x, maxf(height_at(p.x, p.y), WATER_LEVEL) + 1.5, p.y)
+		break
+	var enemy := RigidBody3D.new()
+	enemy.set_script(EnemyScript)
+	enemy.name = "Enemy"
+	enemy.position = pos
+	enemy.rotation.y = _rng.randf() * TAU
+	enemy.home = pos
+	enemy.harbor_pos = Vector3(HARBOR_POS.x, 0, HARBOR_POS.y)
+	enemy.player = _ship
+	enemy.sunk.connect(_on_enemy_sunk)
+	add_child(enemy, true)
+
+
+## En fiende sjönk: släpp drops där den låg och skicka ut en ny fiende senare.
+func _on_enemy_sunk(enemy: RigidBody3D) -> void:
+	var at := enemy.global_position
+	var drops: Array[String] = []
+	for i in _rng.randi_range(1, 3):
+		drops.append("treasure")
+	for i in _rng.randi_range(0, 2):
+		drops.append(CARGO_KINDS[_rng.randi() % CARGO_KINDS.size()])
+	for i in _rng.randi_range(1, 3):
+		drops.append("plank")
+	if _rng.randf() < 0.5:
+		drops.append("wreck")
+	for i in drops.size():
+		var angle := TAU * i / drops.size() + _rng.randf() * 0.5
+		var offset := Vector3(cos(angle), 0, sin(angle)) * _rng.randf_range(1.5, 4.0)
+		_spawn_drop(drops[i], at + offset)
+	Game.message.emit("Fienden sjönk!")
+	get_tree().create_timer(ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
+
+
+## En drop flyter på vattnet eller ligger på marken, och försvinner efter en stund.
+func _spawn_drop(kind: String, at: Vector3) -> void:
+	var h := height_at(at.x, at.z)
+	var drop := Area3D.new()
+	drop.set_script(PickupScript)
+	drop.kind = kind
+	drop.lifetime = DROP_LIFETIME
+	drop.position = Vector3(at.x, h + 0.1 if h > WATER_LEVEL else WATER_LEVEL - 0.15, at.z)
+	add_child.call_deferred(drop)
+
+
+## Spelarens skepp sjönk: lasten går förlorad och man börjar om i hamnen.
+func _on_player_sunk() -> void:
+	Game.lose_cargo()
+	Game.message.emit("Skeppet sjönk! Lasten gick förlorad.")
+	Game.rumble(1.0, 1.0, 0.8)
+	_ship.teleport(Transform3D(Basis.IDENTITY, _ship_start_position()))
+	Game.heal_full()
+	Game.invulnerable_time = 3.0  # en stunds skydd så man hinner komma undan
+
+
+func _ship_start_position() -> Vector3:
+	return Vector3(SHIP_START.x, height_at(SHIP_START.x, SHIP_START.y) + 1.5, SHIP_START.y)
+
+
 func _add_ship() -> RigidBody3D:
 	var ship := RigidBody3D.new()
 	ship.name = "Ship"
 	ship.add_to_group("player")
 	ship.set_script(ShipScript)
-	ship.position = Vector3(SHIP_START.x, height_at(SHIP_START.x, SHIP_START.y) + 1.5, SHIP_START.y)
+	ship.position = _ship_start_position()
 	add_child(ship)
 	return ship
 

@@ -103,31 +103,31 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 3 – Uppgraderingar 📝 Planerad
+## Pace 3 – Uppgraderingar 🔨 Pågår
 **Mål:** Skatterna ska vara värda något.
 **Klart när:** Man kan köpa en uppgradering vid dockan och märka skillnaden.
 
-- [ ] Uppgraderingsmeny som öppnas vid dockan
-- [ ] Välj mellan 2–3 uppgraderingar som kostar skatter
-- [ ] När material finns (Pace 4) kostar uppgraderingar även plankor/vrakdelar
-- [ ] Första uppgraderingarna: toppfart, acceleration, svängförmåga, lastutrymme
-- [ ] Uppgraderingen påverkar farkosten direkt
+- [x] Uppgraderingsmeny som öppnas vid dockan
+- [x] Välj mellan 2–3 uppgraderingar som kostar skatter
+- [x] När material finns (Pace 4) kostar uppgraderingar även plankor/vrakdelar
+- [x] Första uppgraderingarna: toppfart, acceleration, svängförmåga, lastutrymme
+- [x] Uppgraderingen påverkar farkosten direkt
 
 ---
 
-## Pace 4 – Fiender 📝 Planerad
+## Pace 4 – Fiender 🔨 Pågår
 **Mål:** Världen ska vara farlig, i Mad Max-anda.
 **Klart när:** Fiender jagar spelaren och det kostar något att bli tagen.
 
-- [ ] Fiendefarkost (lik spelarens) som patrullerar och jagar spelaren när den kommer nära
-- [ ] Liv/skada för spelarens farkost, visas i HUD
-- [ ] Förlust: man tappar lasten och börjar om vid dockan
-- [ ] Dockan är en säker zon där fiender inte följer efter
-- [ ] Enkel bredsida: spelaren kan skjuta åt vänster och höger sida och sänka fiender
-- [ ] Sänkta fiender släpper drops som flyter/ligger kvar en stund och plockas upp när man kör på dem: skatter, cargo och/eller plankor/vrakdelar
-- [ ] Cargo: några olika sorters last (t.ex. tunnor, lådor, säckar) som slumpas fram per fiende och tas hem till hamnen
-- [ ] Plankor och vrakdelar räknas som material och visas i HUD:en
-- [ ] Reparera skeppet med plankor/vrakdelar
+- [x] Fiendefarkost (lik spelarens) som patrullerar och jagar spelaren när den kommer nära
+- [x] Liv/skada för spelarens farkost, visas i HUD
+- [x] Förlust: man tappar lasten och börjar om vid dockan
+- [x] Dockan är en säker zon där fiender inte följer efter
+- [x] Enkel bredsida: spelaren kan skjuta åt vänster och höger sida och sänka fiender
+- [x] Sänkta fiender släpper drops som flyter/ligger kvar en stund och plockas upp när man kör på dem: skatter, cargo och/eller plankor/vrakdelar
+- [x] Cargo: några olika sorters last (t.ex. tunnor, lådor, säckar) som slumpas fram per fiende och tas hem till hamnen
+- [x] Plankor och vrakdelar räknas som material och visas i HUD:en
+- [x] Reparera skeppet med plankor/vrakdelar
 
 ---
 
@@ -244,12 +244,12 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
 - 🟢 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
 - 🟢 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
-- 🔴 Liv och skada (Pace 4)
+- 🟢 Liv och skada (Pace 4)
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
-- 🔴 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
-- 🔴 Material (plankor/vrakdelar) för uppgradering och reparation (Pace 4)
+- 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
+- 🟢 Material (plankor/vrakdelar) för uppgradering och reparation (Pace 4)
 - 🟢 Skatter att plocka upp (Pace 2)
 - 🟢 Räknare för last och förråd (Pace 2)
 - 🟢 Inlämning vid dockan (Pace 2)
@@ -258,12 +258,12 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
 - 🔴 Delar som passar olika underlag och vatten (Pace 10)
 - 🔴 Hamnmeny för skeppet med jämförelse före/efter (Pace 10)
-- 🔴 Uppgraderingsmeny vid dockan (Pace 3)
-- 🔴 Fart, acceleration, svängar, lastutrymme (Pace 3)
+- 🟢 Uppgraderingsmeny vid dockan (Pace 3)
+- 🟢 Fart, acceleration, svängar, lastutrymme (Pace 3)
 
 ### Port / Bas
 - 🟢 Enkel docka/hamn som startpunkt (Pace 2)
-- 🔴 Säker zon (Pace 4)
+- 🟢 Säker zon (Pace 4)
 - 🔴 Dockan som Blender-modell (Pace 5)
 - 🔴 Hamnuppgraderingar och hamnnivå (Pace 6)
 - 🔴 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
@@ -275,8 +275,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Fyra fraktioner med segelfärg: blå, grön, gul, röd (Pace 7)
 - 🔴 Speciella drops per fraktion (Pace 7)
 - 🔴 Fraktioner strider mot varandra – alla är fientliga mot spelaren (Pace 7)
-- 🔴 Fiendefarkoster som patrullerar och jagar (Pace 4)
-- 🔴 Förlust: tappa lasten, börja om vid dockan (Pace 4)
+- 🟢 Fiendefarkoster som patrullerar och jagar (Pace 4)
+- 🟢 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
 ### Värld
 - 🔴 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
@@ -288,7 +288,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Övergivet ljus och dimma (Pace 5)
 
 ### Vapen
-- 🔴 Enkel bredsida (Pace 4)
+- 🟢 Enkel bredsida (Pace 4)
 - 🔴 Fler vapen – görs om och bestäms senare (Pace 11)
 
 ### Handkontroll
@@ -319,6 +319,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - DualSense-specialare: adaptiva triggers och ljusrampen i fraktionsfärg (stöds inte direkt i Godot – kräver tillägg)
 - Olika sorters skatter med olika värde (t.ex. skrot, guld, sällsynta kistor)
 - Ljud när man plockar upp och lämnar in skatter
+- Gratis långsam reparation när man ligger i hamnen
+- Fiender som också skjuter bredsida (förberett: fienden använder samma fire_broadside som spelaren)
+- Pil/markering mot närmaste drop som håller på att försvinna
 
 ---
 
@@ -362,3 +365,12 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 12 – Vibration vid smällar, upplockning och inlämning (Godot + webbläsarens vibrations-API). Skada finns inte än – kopplas in med Game.rumble() i Pace 4.
 - 2026-11-29 – Pace 12 – Dödzoner per handling (spakar 0,25, avtryckare 0,1). Testat med simulerad handkontroll; första uppgiften (test med riktig DualSense) väntar på Otto.
 - 2026-11-29 – Planering – Drops från fiender: skatter, cargo och plankor/vrakdelar (material för uppgradering och reparation) – Pace 4.
+- 2026-11-29 – Pace 3+4 – Otto bad om båda samtidigt; Pace 12 står kvar som 🔨 tills DualSense-testet är gjort.
+- 2026-11-29 – Pace 3 – Hamnmeny (✕ / F i hamnen) som pausar spelet och erbjuder 3 uppgraderingar; den köpta byts mot en annan. Styrs med styrkors/spak + ✕/◯ eller tangentbord/mus.
+- 2026-11-29 – Pace 3 – Toppfart (+12 %/nivå), acceleration (+15 %), svängförmåga (+12 % sväng och grepp), lastutrymme (5 platser +3/nivå). Max nivå 5, kostar skatter från förrådet och från nivå 2 även plankor/vrakdelar.
+- 2026-11-29 – Pace 4 – 4 fiendeskepp (mörka segel) som patrullerar, jagar inom 35 m och ger upp vid 60 m eller när spelaren är i hamnen. De kör aldrig in i hamnen.
+- 2026-11-29 – Pace 4 – Skrov 100 liv i HUD:en; fiender som är ikapp gör 18 skada/s. Sjunker man försvinner lasten och man börjar om i hamnen med 3 s skydd. Hamnen är säker zon.
+- 2026-11-29 – Pace 4 – Bredsida: Q/E eller L1/R1, 3 kulor per sida, 1,4 s omladdning, laddstatus i HUD:en. Fiender har 100 liv och en livmätare.
+- 2026-11-29 – Pace 4 – Sänkta fiender släpper skatter, cargo (tunnor, lådor, säckar), plankor och ibland vrakdelar som flyter i 45 s (blinkar innan de försvinner). Ny fiende efter 20 s.
+- 2026-11-29 – Pace 4 – Material visas i HUD:en; T eller ▢ lagar skrovet (planka +20, vrakdel +35). Interagera flyttad från E till F (E = bredsida höger).
+- 2026-11-29 – Pace 3+4 – Alla uppgifter klara och publicerade, 34 automatiska kontroller gröna – väntar på att Otto testar.

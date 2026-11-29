@@ -3,65 +3,110 @@ extends CanvasLayer
 ## - Styrningen visas i övre vänstra hörnet vid start och tonar sedan bort. Knappsymbolerna
 ##   byter automatiskt mellan tangentbord och PS-handkontroll efter vad man senast använde,
 ##   och rutan visas igen en stund när man byter.
-## - Räknare uppe till höger: skatter ombord och skatter i förrådet.
-## - Ett kort meddelande mitt på skärmen när skatter lämnas in.
+## - Uppe till höger: lastrummet (skatter + cargo), förrådet och material.
+## - Nere till vänster: skrovets liv och om kanonerna är laddade.
+## - I hamnen: uppmaning att öppna hamnmenyn (✕ / F).
+## - Korta meddelanden mitt på skärmen (inlämning, köp, fullt lastrum …).
 ## - Pausmeny (Options / Esc / P) som går att styra med styrkors/spak och ✕/◯.
 
-@export var show_seconds := 7.0
+const HarborMenuScript := preload("res://scripts/harbor_menu.gd")
+
+@export var show_seconds := 8.0
 @export var fade_seconds := 1.5
 
 ## Rader i styrningsrutan: [symboler, text]. Symbol = [sort, text] (se ButtonGlyph).
 const KEYBOARD_ROWS := [
-	[[["key", "W"]], "Gas"],
-	[[["key", "S"]], "Broms / back"],
+	[[["key", "W"], ["key", "S"]], "Gas / broms, back"],
 	[[["key", "A"], ["key", "D"]], "Sväng"],
+	[[["key", "Q"], ["key", "E"]], "Bredsida vänster / höger"],
+	[[["key", "T"]], "Laga skeppet (planka/vrakdel)"],
+	[[["key", "F"]], "Öppna hamnen (när du står i den)"],
 	[[["key", "I"], ["key", "J"], ["key", "K"], ["key", "L"]], "Titta runt (eller höger musknapp)"],
 	[[["key", "R"]], "Återställ skeppet"],
 	[[["key", "Esc"]], "Paus"],
 ]
 const GAMEPAD_ROWS := [
-	[[["pill", "R2"]], "Gas"],
-	[[["pill", "L2"]], "Broms / back"],
+	[[["pill", "R2"], ["pill", "L2"]], "Gas / broms, back"],
 	[[["stick", "L"]], "Sväng"],
+	[[["pill", "L1"], ["pill", "R1"]], "Bredsida vänster / höger"],
+	[[["square", ""]], "Laga skeppet (planka/vrakdel)"],
+	[[["cross", ""]], "Öppna hamnen (när du står i den)"],
 	[[["stick", "R"]], "Titta runt"],
 	[[["triangle", ""]], "Återställ skeppet"],
 	[[["pill", "Options"]], "Paus"],
 ]
-const GOAL_TEXT := "Samla skattkistorna och lämna in dem i hamnen!"
+const GOAL_TEXT := "Samla skatter, sänk fiender och lämna in lasten i hamnen!"
 
 var _controls_panel: PanelContainer
 var _controls_box: VBoxContainer
 var _controls_tween: Tween
-var _cargo_label: Label
+var _hold_label: Label
+var _hold_detail: Label
 var _storage_label: Label
+var _material_label: Label
+var _hp_bar: ProgressBar
+var _hp_label: Label
+var _cannon_label: Label
+var _prompt: HBoxContainer
 var _message: Label
+var _message_tween: Tween
 var _pause_root: Control
 var _pause_hints: HBoxContainer
 var _resume_button: Button
+var _harbor_menu: Control
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS  # pausmenyn måste fungera när spelet är pausat
+	process_mode = Node.PROCESS_MODE_ALWAYS  # menyerna måste fungera när spelet är pausat
 	_build_controls_panel()
 	_build_counters()
+	_build_health()
+	_build_prompt()
 	_build_message()
+	_harbor_menu = Control.new()
+	_harbor_menu.set_script(HarborMenuScript)
+	add_child(_harbor_menu)
 	_build_pause_menu()
-	Game.cargo_changed.connect(_on_cargo_changed)
-	Game.storage_changed.connect(_on_storage_changed)
-	Game.deposited.connect(_on_deposited)
+	Game.inventory_changed.connect(_on_inventory_changed)
+	Game.health_changed.connect(_on_health_changed)
+	Game.deposited.connect(func(summary: String) -> void: _show_message("Inlämnat: " + summary))
+	Game.cargo_full.connect(func() -> void: _show_message("Lastrummet är fullt – åk hem och lämna in!"))
+	Game.message.connect(_show_message)
+	Game.harbor_changed.connect(func(_inside: bool) -> void: _update_prompt())
 	Game.input_device_changed.connect(_on_input_device_changed)
-	_on_cargo_changed(Game.cargo)
-	_on_storage_changed(Game.storage)
+	_on_inventory_changed()
+	_on_health_changed(Game.hp, Game.MAX_HP)
+	_update_prompt()
 	_show_controls(show_seconds)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _harbor_menu.is_open():
+		return  # hamnmenyn sköter sig själv
 	if event.is_action_pressed("pause"):
 		_set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()
 	elif get_tree().paused and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("back")):
 		_set_paused(false)
 		get_viewport().set_input_as_handled()
+	elif not get_tree().paused and event.is_action_pressed("interact") and Game.player_in_harbor:
+		_prompt.visible = false
+		_harbor_menu.open()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	# Kanonernas laddstatus
+	var ship := get_tree().get_first_node_in_group("player")
+	if ship and ship.has_method("broadside_reload"):
+		_cannon_label.text = "Kanoner:  vänster %s   ·   höger %s" % [
+			_reload_text(ship.broadside_reload(-1)), _reload_text(ship.broadside_reload(1))]
+	if not _harbor_menu.is_open() and not _pause_root.visible:
+		_update_prompt()
+
+
+func _reload_text(t: float) -> String:
+	return "redo" if t <= 0.0 else "laddar…"
 
 
 func _panel_style() -> StyleBoxFlat:
@@ -79,7 +124,7 @@ func _build_controls_panel() -> void:
 	_controls_panel.position = Vector2(16, 16)
 	_controls_panel.add_theme_stylebox_override("panel", _panel_style())
 	_controls_box = VBoxContainer.new()
-	_controls_box.add_theme_constant_override("separation", 6)
+	_controls_box.add_theme_constant_override("separation", 5)
 	_controls_panel.add_child(_controls_box)
 	add_child(_controls_panel)
 	_fill_controls()
@@ -132,11 +177,12 @@ func _show_controls(seconds: float) -> void:
 func _on_input_device_changed(_gamepad: bool) -> void:
 	_fill_controls()
 	_fill_pause_hints()
+	_fill_prompt()
 	if not get_tree().paused:
 		_show_controls(4.0)
 
 
-# --- Räknare och meddelanden ------------------------------------------------
+# --- Last, förråd och material -------------------------------------------------
 
 func _build_counters() -> void:
 	var panel := PanelContainer.new()
@@ -149,20 +195,136 @@ func _build_counters() -> void:
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	_cargo_label = _counter_label(Color(1.0, 0.85, 0.35))
-	_storage_label = _counter_label(Color(0.85, 0.9, 1.0))
-	box.add_child(_cargo_label)
-	box.add_child(_storage_label)
+	_hold_label = _counter_label(Color(1.0, 0.85, 0.35), 22)
+	_hold_detail = _counter_label(Color(1.0, 0.9, 0.7), 16)
+	_storage_label = _counter_label(Color(0.85, 0.9, 1.0), 18)
+	_material_label = _counter_label(Color(0.6, 0.85, 1.0), 18)
+	for l in [_hold_label, _hold_detail, _storage_label, _material_label]:
+		box.add_child(l)
 	add_child(panel)
 
 
-func _counter_label(color: Color) -> Label:
+func _counter_label(color: Color, font_size: int) -> Label:
 	var label := Label.new()
-	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
-	label.pivot_offset = Vector2(0, 14)
+	label.pivot_offset = Vector2(0, 12)
 	return label
 
+
+func _on_inventory_changed() -> void:
+	var hold := "Lastrum: %d / %d" % [Game.onboard_total(), Game.capacity()]
+	if hold != _hold_label.text:
+		_hold_label.text = hold
+		_pop(_hold_label)
+	_hold_detail.text = _list(Game.onboard, "tomt")
+	_hold_detail.visible = true
+	var storage := "Förråd: " + _list(Game.storage, "tomt")
+	if storage != _storage_label.text:
+		_storage_label.text = storage
+		_pop(_storage_label)
+	var mats := "Material: %s, %s" % [Game.describe("plank", Game.materials.plank),
+			Game.describe("wreck", Game.materials.wreck)]
+	if mats != _material_label.text:
+		_material_label.text = mats
+		_pop(_material_label)
+
+
+## "2 skatter, 1 tunna" – bara sorter som finns.
+func _list(items: Dictionary, empty_text: String) -> String:
+	var parts: Array[String] = []
+	for kind in items:
+		if items[kind] > 0:
+			parts.append(Game.describe(kind, items[kind]))
+	return ", ".join(parts) if not parts.is_empty() else empty_text
+
+
+## Liten studs på en räknare när den ändras.
+func _pop(label: Label) -> void:
+	label.scale = Vector2.ONE * 1.2
+	create_tween().tween_property(label, "scale", Vector2.ONE, 0.25)
+
+
+# --- Liv och kanoner ------------------------------------------------------------
+
+func _build_health() -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 16
+	panel.offset_bottom = -16
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var box := VBoxContainer.new()
+	panel.add_child(box)
+	_hp_label = Label.new()
+	_hp_label.add_theme_font_size_override("font_size", 18)
+	box.add_child(_hp_label)
+	_hp_bar = ProgressBar.new()
+	_hp_bar.custom_minimum_size = Vector2(260, 18)
+	_hp_bar.show_percentage = false
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.35, 0.8, 0.4)
+	fill.set_corner_radius_all(4)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.15, 0.15, 0.15, 0.9)
+	bg.set_corner_radius_all(4)
+	_hp_bar.add_theme_stylebox_override("fill", fill)
+	_hp_bar.add_theme_stylebox_override("background", bg)
+	box.add_child(_hp_bar)
+	_cannon_label = Label.new()
+	_cannon_label.add_theme_font_size_override("font_size", 15)
+	_cannon_label.modulate = Color(1, 1, 1, 0.8)
+	box.add_child(_cannon_label)
+	add_child(panel)
+
+
+func _on_health_changed(hp: float, max_hp: float) -> void:
+	var old := _hp_bar.value
+	_hp_bar.max_value = max_hp
+	_hp_bar.value = hp
+	_hp_label.text = "Skrov: %d / %d" % [ceili(hp), int(max_hp)]
+	var f := hp / max_hp
+	var fill: StyleBoxFlat = _hp_bar.get_theme_stylebox("fill")
+	fill.bg_color = Color(0.35, 0.8, 0.4) if f > 0.5 else (Color(0.95, 0.75, 0.2) if f > 0.25 else Color(0.95, 0.3, 0.25))
+	if hp < old:
+		_hp_label.modulate = Color(1, 0.4, 0.4)
+		create_tween().tween_property(_hp_label, "modulate", Color.WHITE, 0.4)
+
+
+# --- Uppmaning i hamnen ---------------------------------------------------------
+
+func _build_prompt() -> void:
+	_prompt = HBoxContainer.new()
+	_prompt.anchor_left = 0.5
+	_prompt.anchor_right = 0.5
+	_prompt.anchor_top = 1.0
+	_prompt.anchor_bottom = 1.0
+	_prompt.offset_bottom = -40
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_prompt.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_prompt)
+	_fill_prompt()
+
+
+func _fill_prompt() -> void:
+	for child in _prompt.get_children():
+		child.queue_free()
+	_prompt.add_child(ButtonGlyph.make("cross") if Game.using_gamepad else ButtonGlyph.make("key", "F"))
+	var label := Label.new()
+	label.text = "  Öppna hamnen – uppgraderingar"
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	_prompt.add_child(label)
+
+
+func _update_prompt() -> void:
+	_prompt.visible = Game.player_in_harbor and not get_tree().paused
+
+
+# --- Meddelanden ----------------------------------------------------------------
 
 func _build_message() -> void:
 	_message = Label.new()
@@ -170,38 +332,24 @@ func _build_message() -> void:
 	_message.offset_top = 120
 	_message.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message.add_theme_font_size_override("font_size", 34)
+	_message.add_theme_font_size_override("font_size", 32)
 	_message.add_theme_color_override("font_outline_color", Color.BLACK)
 	_message.add_theme_constant_override("outline_size", 8)
 	_message.modulate.a = 0.0
 	add_child(_message)
 
 
-func _on_cargo_changed(amount: int) -> void:
-	_cargo_label.text = "Skatter ombord: %d" % amount
-	_pop(_cargo_label)
+func _show_message(text: String) -> void:
+	_message.text = text
+	if _message_tween:
+		_message_tween.kill()
+	_message_tween = create_tween()
+	_message_tween.tween_property(_message, "modulate:a", 1.0, 0.15)
+	_message_tween.tween_interval(2.0)
+	_message_tween.tween_property(_message, "modulate:a", 0.0, 0.6)
 
 
-func _on_storage_changed(amount: int) -> void:
-	_storage_label.text = "Förråd: %d" % amount
-	_pop(_storage_label)
-
-
-func _on_deposited(amount: int) -> void:
-	_message.text = "+%d %s till förrådet!" % [amount, "skatt" if amount == 1 else "skatter"]
-	var tween := create_tween()
-	tween.tween_property(_message, "modulate:a", 1.0, 0.2)
-	tween.tween_interval(1.8)
-	tween.tween_property(_message, "modulate:a", 0.0, 0.6)
-
-
-## Liten studs på en räknare när den ändras.
-func _pop(label: Label) -> void:
-	label.scale = Vector2.ONE * 1.25
-	create_tween().tween_property(label, "scale", Vector2.ONE, 0.25)
-
-
-# --- Pausmeny ---------------------------------------------------------------
+# --- Pausmeny -------------------------------------------------------------------
 
 func _build_pause_menu() -> void:
 	_pause_root = Control.new()
@@ -236,6 +384,7 @@ func _build_pause_menu() -> void:
 	_resume_button = _menu_button("Fortsätt", func() -> void: _set_paused(false))
 	box.add_child(_resume_button)
 	box.add_child(_menu_button("Återställ skeppet", _on_reset_ship_pressed))
+	box.add_child(_menu_button("Visa styrningen", _on_show_controls_pressed))
 	box.add_child(_menu_button("Börja om från början", _on_restart_pressed))
 
 	_pause_hints = HBoxContainer.new()
@@ -268,6 +417,7 @@ func _fill_pause_hints() -> void:
 func _set_paused(paused: bool) -> void:
 	get_tree().paused = paused
 	_pause_root.visible = paused
+	_update_prompt()
 	if paused:
 		_resume_button.grab_focus()  # så att styrkors/spak och ✕ fungerar direkt
 
@@ -277,6 +427,11 @@ func _on_reset_ship_pressed() -> void:
 	if ship and ship.has_method("reset_upright"):
 		ship.reset_upright()
 	_set_paused(false)
+
+
+func _on_show_controls_pressed() -> void:
+	_set_paused(false)
+	_show_controls(show_seconds)
 
 
 func _on_restart_pressed() -> void:

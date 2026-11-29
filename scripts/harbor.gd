@@ -1,7 +1,9 @@
 extends Node3D
 ## Enkel hamn/docka (platshållare tills Blender-modellen finns): brygga ut i
 ## vattnet, ett förrådshus, en flagga och en markerad inlämningszon.
-## Kör in i zonen med skatter ombord så flyttas de till förrådet.
+## Kör in i zonen med last ombord så flyttas den till förrådet.
+## Zonen är också en säker zon: inga fiender följer efter och man tar ingen skada.
+## Med ✕ / F öppnas hamnmenyn med uppgraderingar (se harbor_menu.gd).
 ## Placera noden vid strandlinjen; -Z pekar ut mot havet.
 
 @export var zone_radius := 9.0
@@ -53,7 +55,7 @@ func _ready() -> void:
 	add_child(ring_node)
 
 	var label := Label3D.new()
-	label.text = "HAMN\nlämna in skatter här"
+	label.text = "HAMN\nsäker zon"
 	label.font_size = 96
 	label.outline_size = 24
 	label.pixel_size = 0.01
@@ -70,18 +72,25 @@ func _ready() -> void:
 	shape.shape = cyl
 	zone.add_child(shape)
 	zone.body_entered.connect(_on_body_entered)
+	zone.body_exited.connect(_on_body_exited)
 	add_child(zone)
 
 
 func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
+	Game.set_in_harbor(true)
 	if Game.deposit_cargo() > 0:
 		Game.rumble(0.4, 0.7, 0.4)  # längre, tyngre vibration som kvitto
 		# Ringen blinkar till som kvitto
 		var tween := create_tween()
 		tween.tween_property(_ring_mat, "albedo_color:a", 0.6, 0.15)
 		tween.tween_property(_ring_mat, "albedo_color:a", 0.22, 0.6)
+
+
+func _on_body_exited(body: Node3D) -> void:
+	if body.is_in_group("player"):
+		Game.set_in_harbor(false)
 
 
 func _mat(color: Color) -> StandardMaterial3D:
