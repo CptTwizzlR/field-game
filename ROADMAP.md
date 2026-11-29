@@ -505,7 +505,10 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ---
 
 ## Så jobbar vi med roadmapen
-1. **Otto + Claude (chatten)** planerar: skriver vision, mål och uppgifter för nästa Pace här.
+1. **Otto + Claude (chatten)** planerar. Nya idéer hamnar först som *Väntande uppdateringar* – de
+   finns **inte** i repot (bara i Claude-projektet och på roadmap-sidan), så Claude Code ser dem inte.
+   När Otto säger "släpp" flyttar chatten in dem här i en enda commit, och bara till Pacer som är
+   📝 Planerade – aldrig in i en Pace som är 🔨 Pågår.
 2. **Claude Code** implementerar Pacen som är 🔨, en uppgift i taget, pushar och bockar av.
 3. **Otto** testar webbversionen. När allt funkar sätts Pacen till ✅ och nästa till 🔨.
 
@@ -618,3 +621,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 15 steg 6 – Dimman räknas nu från kamerans avstånd till skeppet (FOG.cam_begin/cam_end i atmosphere.gd): klar mark runt skeppet och bildens kanter tonar mjukt i dis, och den följer med direkt när man zoomar eller byter vinkel (t.ex. 8–21 m vid 10° och 8 m höjd). Biomerna drar fortfarande in dimman (tätare i träsk och snö). Uppmätt vid hamnen: 184 ritanrop och ca 250 000 trianglar – ungefär som innan (skuggorna ritas fortfarande inom 80 m), och mjukvarurenderingen här gick ca 13 % snabbare (103 mot 118 ms per bildruta). Webben bör alltså gå minst lika mjukt som förut.
 - 2026-11-29 – Pace 15 steg 7 – Kamerans mittpunkt flyttas framåt i skeppets färdriktning så att skeppet hamnar en tredjedel upp från nederkanten (uppmätt 33 %) och man ser mer framför. Värdet är CAMERA.ship_screen_y (0,5 = mitten); förskjutningen räknas om när man zoomar.
 - 2026-11-29 – Pace 15 steg 8 – Tilt: höger spak upp/ned, U/O eller dra musen upp/ned (med höger musknapp) lutar kameran mellan rakt uppifrån (0°) och snett bakifrån (60° från lodrätt). Zoom ligger nu på styrkorset upp/ned (handkontroll) och mushjulet/I/K (tangentbord) som förut. Höger spak åt sidan och J/L vrider. U/O är ett eget tillägg så att tangentbordet också har tilt. Spann och hastighet i CAMERA-tabellen; styrningsrutan i HUD:en uppdaterad. Provläget (C/L3) sätter fortfarande startvinkeln.
+- 2026-11-29 – Planering – Nytt arbetssätt: idéer väntar utanför repot (Väntande uppdateringar) tills Otto säger "släpp".
