@@ -369,8 +369,8 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 ---
 
 ## Pace 17 – Skeppen går sönder i delar 📝 Planerad
-**Mål:** Fiendernas skepp går sönder på olika sätt beroende på var man träffar dem – man kan skjuta av masten, hjulen och annat.
-**Klart när:** Otto kan välja att skjuta av en fiendes mast eller hjul och se att fienden blir långsammare eller sämre på att svänga.
+**Mål:** Alla skepp – fiendernas och ditt eget – går sönder på olika sätt beroende på var de träffas: masten, hjulen och annat kan skjutas av.
+**Klart när:** Otto kan skjuta av en fiendes mast eller hjul och se att fienden blir långsammare eller sämre på att svänga – och känner samma sak när hans eget skepp blir träffat.
 
 > **Till Claude Code:** Ett steg per push. Delarnas liv och effekter i balansfilen/data (Pace 14).
 
@@ -380,6 +380,9 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [ ] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
 - [ ] Steg 5 – Kanoner och skrov: en avskjuten kanonsida kan inte skjuta åt det hållet. När skrovets liv tar slut sjunker/förstörs skeppet som i dag.
 - [ ] Steg 6 – Avskjutna delar flyger av med lite fysik och blir plankor/vrakdelar att plocka upp (kopplat till drops i Pace 4).
+- [ ] Steg 7 – Ditt eget skepp går sönder i samma delar och på samma sätt: tappar du masten blir du långsam på vatten, tappar du ett hjul drar skeppet åt sidan på land, och så vidare.
+- [ ] Steg 8 – Skadeöversikt i HUD:en: en liten bild av ditt skepp där varje del visar sitt skick (hel, skadad, borta).
+- [ ] Steg 9 – Reparera delar: plankor/vrakdelar lagar skadade delar och bygger nya delar som har skjutits av. I hamnen repareras allt.
 
 ---
 
@@ -388,6 +391,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Spelare / Farkost
+- 🔴 Ditt skepp går sönder i samma delar, med skadeöversikt i HUD:en och reparation per del (Pace 17)
 - 🔴 Kamera nästan uppifrån (ca 10° från lodrätt), mer utzoomad, med zoom (Pace 15)
 - 🔴 Spelaren är en katt – kapten för en besättning på 3–4 katter (Pace 13)
 - 🟢 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
@@ -488,7 +492,6 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
-- Spelarens eget skepp går också sönder i delar, och delarna repareras med plankor/vrakdelar
 - DualSense-specialare: adaptiva triggers och ljusrampen i faction-färg (stöds inte direkt i Godot – kräver tillägg)
 - Olika sorters skatter med olika värde (t.ex. skrot, guld, sällsynta kistor)
 - Ljud när man plockar upp och lämnar in skatter
@@ -610,4 +613,5 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 15 steg 4 – Zoom: mushjulet, höger spak upp/ned eller I/K zoomar mellan 3 m (skeppet och katterna syns tydligt) och 60 m ovanför skeppet (då syns ca 120 × 70 m, ungefär ett kvarter av minikartan). Start på 8 m. Höger spak åt sidan och J/L vrider som förut. Gränserna och zoomhastigheten ligger i CAMERA-tabellen; styrningsrutan i HUD:en är uppdaterad.
 - 2026-11-29 – Planering – Toppfart utan uppgraderingar ca 10 km/h (Pace 13 steg 8). Factions har var sin djurart som besättning, en är katter (Pace 7).
 - 2026-11-29 – Planering – Kameran: skeppet lägre i bilden + tilt (Pace 15 steg 7–8). Sikta med L2/R2, gas/broms på R1/L1 (Pace 16). Fiendeskepp i delar som kan skjutas av (Pace 17).
+- 2026-11-29 – Planering – Spelarens skepp går sönder i samma delar som fiendernas, med skadeöversikt och reparation per del (Pace 17 steg 7–9).
 - 2026-11-29 – Pace 15 steg 5 – Kameran krockar bara med marken (nytt lager WorldScale.LAYER_GROUND för terräng och havsbotten), så den dras inte ned i trädkronor och tak. Ny shader shaders/see_through_prop.gdshader (via scripts/prop_material.gd) för träd, stenar, buskar, ruiner, hyddor, staket och hamnens byggnader: allt inom en smal cylinder mellan kameran och skeppet ritas glest med ett rutmönster, och närmast helt bort – så skeppet syns även under en trädkrona. Bredden växer när man zoomar ut (CAMERA.see_through). Fungerar i GL Compatibility utan genomskinlighetssortering; bildrutetiden oförändrad.
