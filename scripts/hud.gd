@@ -34,6 +34,7 @@ const KEYBOARD_ROWS := [
 	[[["key", "I"], ["key", "J"], ["key", "K"], ["key", "L"]], "Titta runt (eller höger musknapp)"],
 	[[["key", "R"]], "Återställ skeppet"],
 	[[["key", "M"]], "Karta"],
+	[[["key", "C"]], "Byt kameravinkel (prov)"],
 	[[["key", "Esc"]], "Paus"],
 ]
 const GAMEPAD_ROWS := [
@@ -45,6 +46,7 @@ const GAMEPAD_ROWS := [
 	[[["stick", "R"]], "Titta runt"],
 	[[["triangle", ""]], "Återställ skeppet"],
 	[[["pill", "Create"]], "Karta"],
+	[[["stick", "L"]], "Tryck: byt kameravinkel (prov)"],
 	[[["pill", "Options"]], "Paus"],
 ]
 const GOAL_TEXT := "Samla skatter, sänk fiender och lämna in lasten i hamnen!"

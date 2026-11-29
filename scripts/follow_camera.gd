@@ -13,12 +13,17 @@ extends Node3D
 ## follow     = hur snabbt kameran följer skeppets position
 ## turn       = hur snabbt kameran vrider sig efter skeppets riktning
 const CAMERA := {
-	"tilt_deg": 10.0,
+	"tilt_deg": 10.0,   # standard – byts av provläget nedan tills Otto har valt
 	"height": 8.0,
 	"fov": 60.0,
 	"follow": 8.0,
 	"turn": 2.5,
 }
+
+## PROVLÄGE (Pace 15 steg 2): C / L3 växlar mellan de här vinklarna så att Otto kan
+## jämföra. När en är vald blir den CAMERA.tilt_deg och provläget tas bort.
+const TRIAL_ANGLES := [10.0, 25.0, 40.0]
+const TRIAL_BLEND := 0.6  ## Sekunder för att glida över till en ny vinkel
 
 @export var target: Node3D
 
@@ -34,6 +39,8 @@ var _base_yaw := 0.0       # skeppets riktning, utjämnad
 var _look_yaw := 0.0       # extra vridning från spelaren
 var _idle_time := 0.0      # tid sedan spelaren senast vred kameran
 var _mouse_dragging := false
+var _tilt_deg: float = CAMERA.tilt_deg
+var _trial_index := 0
 
 
 func _ready() -> void:
@@ -64,13 +71,17 @@ func _ready() -> void:
 ## Ställer armen så att kameran hamnar `height` meter ovanför skeppet, `tilt_deg`
 ## från lodrätt bakåt, och tittar mot skeppet.
 func _apply_angle() -> void:
-	var tilt := deg_to_rad(CAMERA.tilt_deg)
+	var tilt := deg_to_rad(_tilt_deg)
 	_arm.rotation.x = -(PI / 2.0 - tilt)       # armen pekar uppåt och lite bakåt
 	_arm.spring_length = CAMERA.height / cos(tilt)
 	_camera.fov = CAMERA.fov
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("camera_mode") and not get_tree().paused:
+		_next_trial_angle()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		_mouse_dragging = event.pressed
 	elif event is InputEventMouseMotion and _mouse_dragging:
@@ -94,6 +105,18 @@ func _physics_process(delta: float) -> void:
 		if _idle_time > return_delay:
 			_look_yaw = lerp_angle(_look_yaw, 0.0, 1.0 - exp(-return_speed * delta))
 	rotation.y = _base_yaw + _look_yaw
+
+
+## Provläget: nästa vinkel, med en mjuk övergång och ett kort meddelande.
+func _next_trial_angle() -> void:
+	_trial_index = (_trial_index + 1) % TRIAL_ANGLES.size()
+	var from := _tilt_deg
+	var to: float = TRIAL_ANGLES[_trial_index]
+	var tween := create_tween()
+	tween.tween_method(func(v: float) -> void:
+		_tilt_deg = v
+		_apply_angle(), from, to, TRIAL_BLEND).set_trans(Tween.TRANS_SINE)
+	Game.message.emit("Kameravinkel %d° från lodrätt  (%d av %d)" % [roundi(to), _trial_index + 1, TRIAL_ANGLES.size()])
 
 
 ## Skeppets riktning i sidled (struntar i lutning framåt/bakåt).
