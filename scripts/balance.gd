@@ -7,13 +7,13 @@ class_name Balance
 
 # --- Spelarens skepp ----------------------------------------------------------
 
-## Kattfart (Pace 13 steg 8): toppfart ca 10 km/h utan uppgraderingar.
-const PLAYER_LAND_MAX_SPEED := 2.8       ## Toppfart framåt på land (m/s) ≈ 10 km/h
-const PLAYER_LAND_ENGINE_FORCE := 1500.0 ## Dragkraft på land (N) – ca 2 s upp till toppfart
+## Startfart (Pace 18 steg 1): toppfart ca 15 km/h utan uppgraderingar.
+const PLAYER_LAND_MAX_SPEED := 4.2       ## Toppfart framåt på land (m/s) ≈ 15 km/h
+const PLAYER_LAND_ENGINE_FORCE := 2250.0 ## Dragkraft på land (N) – ca 2 s upp till toppfart
 const PLAYER_LAND_TURN_RATE := 1.6       ## Svänghastighet på land (rad/s)
-const PLAYER_BRAKE_FORCE := 2500.0       ## Bromskraft på land (N)
-const PLAYER_WATER_MAX_SPEED := 2.8      ## Toppfart på vatten (m/s)
-const PLAYER_WATER_ENGINE_FORCE := 1800.0
+const PLAYER_BRAKE_FORCE := 3750.0       ## Bromskraft på land (N)
+const PLAYER_WATER_MAX_SPEED := 4.2      ## Toppfart på vatten (m/s) ≈ 15 km/h
+const PLAYER_WATER_ENGINE_FORCE := 2700.0
 const PLAYER_WATER_TURN_RATE := 1.1
 
 const MAX_HP := 100.0          ## Skrovets liv
@@ -70,11 +70,11 @@ const ENEMY_EASY_RADIUS := 150.0
 const ENEMY_HARD_RADIUS := 850.0
 
 ## Grundfart före svårighet (multipliceras med ENEMY_SPEED_MULT nedan):
-## lätta fiender ca 8 km/h, de svåraste strax under spelarens 10 km/h.
-const ENEMY_LAND_MAX_SPEED := 2.6
-const ENEMY_WATER_MAX_SPEED := 2.6
-const ENEMY_LAND_ENGINE_FORCE := 1400.0
-const ENEMY_WATER_ENGINE_FORCE := 1650.0
+## lätta fiender ca 12 km/h, de svåraste strax under spelarens 15 km/h.
+const ENEMY_LAND_MAX_SPEED := 3.9
+const ENEMY_WATER_MAX_SPEED := 3.9
+const ENEMY_LAND_ENGINE_FORCE := 2100.0
+const ENEMY_WATER_ENGINE_FORCE := 2475.0
 
 ## Värden från lättast (svårighet 0) till svårast (svårighet 1), blandas linjärt.
 const ENEMY_HP := Vector2(60.0, 160.0)
