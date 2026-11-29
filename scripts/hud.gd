@@ -69,6 +69,7 @@ var _message: Label
 var _message_tween: Tween
 var _pause_root: Control
 var _pause_hints: HBoxContainer
+var _seed_label: Label  ## Världsfröet i pausmenyn (Pace 14 steg 5)
 var _resume_button: Button
 var _harbor_menu: Control
 var _hunt_box: VBoxContainer
@@ -587,6 +588,13 @@ func _build_pause_menu() -> void:
 	box.add_child(_pause_hints)
 	_fill_pause_hints()
 
+	# Världsfröet: samma frö ger samma skatter, fiender och drops
+	_seed_label = Label.new()
+	_seed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_seed_label.add_theme_font_size_override("font_size", 15)
+	_seed_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	box.add_child(_seed_label)
+
 
 func _menu_button(text: String, on_pressed: Callable) -> Button:
 	var button := Button.new()
@@ -613,6 +621,7 @@ func _set_paused(paused: bool) -> void:
 	_pause_root.visible = paused
 	_update_prompt()
 	if paused:
+		_seed_label.text = "Världsfrö: %d" % SeededRandom.world_seed
 		_resume_button.grab_focus()  # så att styrkors/spak och ✕ fungerar direkt
 
 
