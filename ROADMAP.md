@@ -41,7 +41,8 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
   vrakdelar. Plankor och vrakdelar är material som används för att uppgradera och reparera skeppet.
 - Landskap: Mindre fokus på öar – mer sammanhängande land utan runda/fyrkantiga öar, med naturliga
   "vågor" i landskapet (t.ex. stora sanddyner i öknen). En biom är ett område, inte en ö.
-- Skatter på land är nedgrävda och grävs upp genom att hålla in Interagera.
+- Skatter på land är nedgrävda och grävs upp genom att hålla in Interagera. Skatter i vattnet ligger i
+  sjunkna vrak på botten och fiskas upp genom att hålla in Interagera ovanför vraket.
 - Biomer: Världen har olika biomer med olika underlag på land – t.ex. gräs, öken, träsk, snö,
   berg och vulkan/lava – och olika "tjockt"/tungt vatten. Underlaget påverkar hur skeppet beter sig.
 - Delar: Olika däck, segel och skrov presterar olika – i fart, svängradie och liknande – och
@@ -224,9 +225,14 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [ ] Steg 15 – Skatter på land ligger nedgrävda: de syns som en diskret markering i marken (t.ex. ett kryss eller en glimt) som man ser när man kommer nära.
 - [ ] Steg 16 – Gräv upp: stå still vid markeringen och håll in Interagera (F/✕) en stund – en förloppsring visas, och släpper man avbryts grävningen. Skatten hamnar i lasten när den är uppgrävd.
 
+
+**Skatter i sjunkna vrak**
+- [ ] Steg 17 – Skatterna ute på havet flyter inte längre – de ligger i sjunkna vrak på botten. Vraken syns svagt genom vattnet (t.ex. en mörk siluett och bubblor på ytan) när man kommer nära.
+- [ ] Steg 18 – Fiska upp: lägg skeppet ovanför vraket och håll in Interagera (F/✕) – samma förloppsring som när man gräver. Släpper man avbryts det, och när den är klar hamnar skatten i lasten.
+
 **Stämning (fortsättning)**
-- [ ] Steg 17 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
-- [ ] Steg 18 – Biomerna syns på kartan (när kartan från Pace 8 finns).
+- [ ] Steg 19 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
+- [ ] Steg 20 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
 ---
 
@@ -286,6 +292,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Mål / Samla
 - 🔴 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
+- 🔴 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
 - 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
 - 🟢 Material (plankor/vrakdelar) för uppgradering och reparation (Pace 4)
 - 🟢 Skatter att plocka upp (Pace 2)
@@ -428,3 +435,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 9 – Vulkanernas kratrar har en lysande lavayta. Den som kör i lavan tar 25 skada/s – spelaren får varningen "Lava! Skrovet brinner – kör därifrån!" och vibration; fiender tar också skada. Sluttningarna utanför kratern är ofarliga.
 - 2026-11-29 – Pace 9 steg 10 – Dov, disig himmel, lägre och varmare sol, dimma, mörkare grumligt vatten och lite urblekta färger. Ny scripts/atmosphere.gd byter mjukt dimma och ljus efter var man är (tabellen MOODS): tät grön dimma vid träsk, rödbrun askdis vid vulkaner, vit dis vid snö, sanddis vid öken. Rättade också att markfärgerna blev för ljusa (punktfärger omvandlas nu från sRGB).
 - 2026-11-29 – Planering – Pace 9: sammanhängande land i stället för öar, biomer som regioner, böljande landskap (sanddyner), nedgrävda skatter (steg 11–16). Ruiner/karta flyttade till steg 17–18.
+- 2026-11-29 – Planering – Pace 9: skatter i vattnet ligger i sjunkna vrak och fiskas upp med Interagera (steg 17–18). Ruiner/karta nu steg 19–20.
