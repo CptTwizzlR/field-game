@@ -33,7 +33,7 @@ extends Node3D
 const CAMERA := {
 	"height": 8.0,
 	"zoom_min": 3.0,
-	"zoom_max": 60.0,
+	"zoom_max": 180.0,
 	"tilt_close": 50.0,
 	"tilt_far": 5.0,
 	"tilt_curve": 1.0,
