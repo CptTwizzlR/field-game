@@ -12,6 +12,7 @@ const HarborScript := preload("res://scripts/harbor.gd")
 const PickupScript := preload("res://scripts/pickup.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
+const AtmosphereScript := preload("res://scripts/atmosphere.gd")
 
 const WATER_LEVEL := 0.0
 const HARBOR_POS := Vector2(0, -38)  ## Hamnen ligger vid stranden (x, z), havet åt -Z
@@ -38,6 +39,8 @@ var _obstacles: Array[Vector3] = []  ## Hindrens positioner, så skatter inte ha
 var _rng := RandomNumberGenerator.new()
 
 var world: Node3D  ## Öar, terräng och vatten (world.gd)
+var _environment: Environment
+var _sun: DirectionalLight3D
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func _ready() -> void:
 		# Några lätta fiender nära hamnen, resten utspridda (svårare längre ut)
 		_spawn_enemy(NEAR_ENEMY_RADIUS if i < NEAR_ENEMY_COUNT else INF)
 	_add_camera(ship)
+	_add_atmosphere()
 	add_child(HudScript.new())
 	Game.ship_sunk.connect(_on_player_sunk)
 
@@ -66,26 +70,59 @@ func height_at(x: float, z: float) -> float:
 	return world.height_at(x, z)
 
 
+## Himmel och ljus med övergiven känsla: dov, disig himmel, dimma och lite urblekta
+## färger. Dimman och solen justeras sedan efter var man är (atmosphere.gd).
 func _add_environment() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.36, 0.45, 0.55)
+	sky_mat.sky_horizon_color = Color(0.6, 0.63, 0.64)
+	sky_mat.sky_curve = 0.12
+	sky_mat.ground_bottom_color = Color(0.2, 0.24, 0.25)
+	sky_mat.ground_horizon_color = Color(0.6, 0.63, 0.64)
+	sky_mat.sun_angle_max = 20.0
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
-	var env := Environment.new()
+	_environment = Environment.new()
+	var env := _environment
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.6  # dovt ljus
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 1.2
+	# Dimma: döljer horisonten och gör världen disig och ödslig
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color(0.6, 0.63, 0.64)
+	env.fog_density = 0.003
+	env.fog_sky_affect = 0.7
+	# Lite urblekta färger
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 0.82
+	env.adjustment_contrast = 1.05
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
 
 
 func _add_sun() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, 30, 0)
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 80.0
-	add_child(sun)
+	_sun = DirectionalLight3D.new()
+	_sun.rotation_degrees = Vector3(-38, 35, 0)  # lägre sol, längre skuggor
+	_sun.light_color = Color(1.0, 0.93, 0.82)
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 80.0
+	add_child(_sun)
+
+
+## Stämning som följer spelaren (dimma och ljus per biom).
+func _add_atmosphere() -> void:
+	var atmosphere := AtmosphereScript.new()
+	atmosphere.name = "Atmosphere"
+	atmosphere.environment = _environment
+	atmosphere.sun = _sun
+	atmosphere.world = world
+	atmosphere.player = _ship
+	add_child(atmosphere)
 
 
 func _add_obstacles() -> void:

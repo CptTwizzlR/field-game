@@ -209,7 +209,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 9 – Lava gör skada om man kör i den.
 
 **Stämning**
-- [ ] Steg 10 – Ljus, färger och dimma som ger en övergiven känsla, med enkel variation per biom.
+- [x] Steg 10 – Ljus, färger och dimma som ger en övergiven känsla, med enkel variation per biom.
 - [ ] Steg 11 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
 - [ ] Steg 12 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
@@ -409,3 +409,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 7 – Tabellen SURFACES i scripts/world.gd styr grepp, fart, sväng och rullmotstånd per underlag (gräs, sand, ökensand, träsk, snö, berg, aska). Uppmätt fart efter 2,5 s: gräs 12,3 – öken 8,8 – snö 8,6 – berg 6,7 – träsk 5,4 m/s; mest glid på snö. Underlaget visas i HUD:en nere till vänster. Gäller även fiender.
 - 2026-11-29 – Pace 9 steg 8 – Lätt vatten (vanligt) och tjockt vatten (tabellen WATER_TYPES i world.gd). Tjockt vatten ligger runt träsköarna och i 6 fläckar ute till havs (inte nära hamnen) och syns som grönbruna fläckar. Det bromsar (ca 3,8 m/s mot 8,6 i vanligt vatten), halverar svängen och ger mindre glid. Visas i HUD:en som underlag.
 - 2026-11-29 – Pace 9 steg 9 – Vulkanernas kratrar har en lysande lavayta. Den som kör i lavan tar 25 skada/s – spelaren får varningen "Lava! Skrovet brinner – kör därifrån!" och vibration; fiender tar också skada. Sluttningarna utanför kratern är ofarliga.
+- 2026-11-29 – Pace 9 steg 10 – Dov, disig himmel, lägre och varmare sol, dimma, mörkare grumligt vatten och lite urblekta färger. Ny scripts/atmosphere.gd byter mjukt dimma och ljus efter var man är (tabellen MOODS): tät grön dimma vid träsk, rödbrun askdis vid vulkaner, vit dis vid snö, sanddis vid öken. Rättade också att markfärgerna blev för ljusa (punktfärger omvandlas nu från sRGB).

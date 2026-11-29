@@ -25,12 +25,12 @@ const VIEW_DISTANCE := 900.0 ## Terrängbitar längre bort än så ritas inte
 const BIOMES := {
 	"grass": {"name": "Gräs", "beach": Color(0.78, 0.7, 0.5), "land": Color(0.35, 0.55, 0.25),
 			"high": Color(0.3, 0.46, 0.22), "peak": 0.0},
-	"desert": {"name": "Öken", "beach": Color(0.9, 0.8, 0.56), "land": Color(0.87, 0.72, 0.45),
-			"high": Color(0.8, 0.6, 0.36), "peak": 3.0},
+	"desert": {"name": "Öken", "beach": Color(0.8, 0.7, 0.5), "land": Color(0.78, 0.62, 0.38),
+			"high": Color(0.7, 0.5, 0.3), "peak": 3.0},
 	"swamp": {"name": "Träsk", "beach": Color(0.38, 0.34, 0.22), "land": Color(0.3, 0.34, 0.18),
 			"high": Color(0.24, 0.3, 0.15), "peak": 0.0},
-	"snow": {"name": "Snö", "beach": Color(0.6, 0.6, 0.62), "land": Color(0.88, 0.9, 0.94),
-			"high": Color(1.0, 1.0, 1.0), "peak": 22.0},
+	"snow": {"name": "Snö", "beach": Color(0.55, 0.56, 0.58), "land": Color(0.74, 0.77, 0.82),
+			"high": Color(0.86, 0.88, 0.92), "peak": 22.0},
 	"mountain": {"name": "Berg", "beach": Color(0.62, 0.6, 0.54), "land": Color(0.42, 0.5, 0.3),
 			"high": Color(0.52, 0.5, 0.48), "peak": 28.0},
 	"volcano": {"name": "Vulkan", "beach": Color(0.3, 0.28, 0.27), "land": Color(0.22, 0.2, 0.2),
@@ -360,7 +360,8 @@ func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> 
 			normals[i] = Vector3(heights[bi - 1] - heights[bi + 1], 2.0 * spacing,
 					heights[bi - b] - heights[bi + b]).normalized()
 			var top: Dictionary = nearby[tops[bi]] if tops[bi] >= 0 else {}
-			colors[i] = _chunk_color(top, origin.x + xi * spacing, origin.y + zi * spacing, h)
+			# Punktfärger tolkas som linjära av renderaren – omvandla från vanliga (sRGB) färger
+			colors[i] = _chunk_color(top, origin.x + xi * spacing, origin.y + zi * spacing, h).srgb_to_linear()
 			collision[i] = h / spacing  # kollisionen skalas med spacing (se nedan)
 	for zi in n - 1:
 		for xi in n - 1:
@@ -462,10 +463,10 @@ func _add_water() -> void:
 	var size := WorldScale.WORLD_SIZE + 800.0
 	plane.size = Vector2(size, size)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.35, 0.5, 0.72)
+	mat.albedo_color = Color(0.13, 0.26, 0.3, 0.86)  # mörkt, grumligt vatten
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.1
-	mat.metallic = 0.2
+	mat.roughness = 0.15
+	mat.metallic = 0.3
 	plane.material = mat
 	water.mesh = plane
 	water.position = Vector3(0, WATER_LEVEL, 0)
