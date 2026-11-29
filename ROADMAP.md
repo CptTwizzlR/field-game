@@ -39,6 +39,9 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - Drops: Det finns skatter utplacerade i världen. När man skjuter sönder en fiende släpper den
   också saker: skatter, lite olika "cargo" som fienden hade ombord, och/eller träplankor och
   vrakdelar. Plankor och vrakdelar är material som används för att uppgradera och reparera skeppet.
+- Landskap: Mindre fokus på öar – mer sammanhängande land utan runda/fyrkantiga öar, med naturliga
+  "vågor" i landskapet (t.ex. stora sanddyner i öknen). En biom är ett område, inte en ö.
+- Skatter på land är nedgrävda och grävs upp genom att hålla in Interagera.
 - Biomer: Världen har olika biomer med olika underlag på land – t.ex. gräs, öken, träsk, snö,
   berg och vulkan/lava – och olika "tjockt"/tungt vatten. Underlaget påverkar hur skeppet beter sig.
 - Delar: Olika däck, segel och skrov presterar olika – i fart, svängradie och liknande – och
@@ -184,7 +187,7 @@ balansen är lätt att justera.*
 ---
 
 ## Pace 9 – Världen 🔨 Pågår
-**Mål:** En stor, varierad och övergiven värld där skeppet känns litet – skala, skärgård, biomer, olika vatten och stämning samlat på ett ställe.
+**Mål:** En stor, varierad och övergiven värld där skeppet känns litet – skala, sammanhängande landskap, biomer, olika vatten och stämning samlat på ett ställe.
 **Klart när:** Skeppet känns litet, en resa över världen tar några minuter, och Otto märker skillnad mellan biomer och olika slags vatten.
 
 *Utgångsläge (från koden): ön har ca 42 m radie och världen är ca 220 × 220 m. Med toppfart 20 m/s
@@ -210,8 +213,20 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 **Stämning**
 - [x] Steg 10 – Ljus, färger och dimma som ger en övergiven känsla, med enkel variation per biom.
-- [ ] Steg 11 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
-- [ ] Steg 12 – Biomerna syns på kartan (när kartan från Pace 8 finns).
+
+**Landskapet – mindre öar, mer sammanhängande land** *(Ottos feedback efter steg 1–10)*
+- [ ] Steg 11 – Sammanhängande land: byt de runda öarna mot stora, sammanhängande landmassor med oregelbundna kuster – vikar, uddar, sund, floder/kanaler och insjöar. Inga runda eller fyrkantiga öar; havet ska fortfarande finnas mellan landmassorna och runt kanterna.
+- [ ] Steg 12 – Biomer som regioner, inte öar: biomerna läggs ut som stora områden över landet (t.ex. med en brus-karta) med mjuka övergångar, så att man kan köra från gräs till öken till snö utan att lämna land. En landmassa kan ha flera biomer.
+- [ ] Steg 13 – Naturliga vågor i landskapet: varje biom får sin egen form – stora böljande sanddyner i öknen, kullar på gräset, platt och lågt i träsket, höga toppar i bergen och snön, en kon kring vulkanen. Lutningarna ska gå att köra i (inga tvärbranta väggar utom där det är meningen).
+- [ ] Steg 14 – Flytta om hamn, fiender, tjockt vatten och skatter så att de passar det nya landskapet. Kontrollera att webbversionen fortfarande går mjukt.
+
+**Nedgrävda skatter**
+- [ ] Steg 15 – Skatter på land ligger nedgrävda: de syns som en diskret markering i marken (t.ex. ett kryss eller en glimt) som man ser när man kommer nära.
+- [ ] Steg 16 – Gräv upp: stå still vid markeringen och håll in Interagera (F/✕) en stund – en förloppsring visas, och släpper man avbryts grävningen. Skatten hamnar i lasten när den är uppgrävd.
+
+**Stämning (fortsättning)**
+- [ ] Steg 17 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
+- [ ] Steg 18 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
 ---
 
@@ -270,6 +285,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
+- 🔴 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
 - 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
 - 🟢 Material (plankor/vrakdelar) för uppgradering och reparation (Pace 4)
 - 🟢 Skatter att plocka upp (Pace 2)
@@ -301,7 +317,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
 ### Värld
-- 🔴 Större värld (ca 2 × 2 km) med skärgård av flera öar (Pace 9)
+- 🟢 Större värld (ca 2 × 2 km) (Pace 9)
+- 🔴 Sammanhängande landmassor med biomer som regioner och böljande landskap, t.ex. sanddyner (Pace 9)
 - 🔴 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
 - 🔴 Underlag som påverkar grepp, fart och svängradie (Pace 9)
 - 🔴 Olika slags vatten, bl.a. tjockt/tungt vatten (Pace 9)
@@ -410,3 +427,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 8 – Lätt vatten (vanligt) och tjockt vatten (tabellen WATER_TYPES i world.gd). Tjockt vatten ligger runt träsköarna och i 6 fläckar ute till havs (inte nära hamnen) och syns som grönbruna fläckar. Det bromsar (ca 3,8 m/s mot 8,6 i vanligt vatten), halverar svängen och ger mindre glid. Visas i HUD:en som underlag.
 - 2026-11-29 – Pace 9 steg 9 – Vulkanernas kratrar har en lysande lavayta. Den som kör i lavan tar 25 skada/s – spelaren får varningen "Lava! Skrovet brinner – kör därifrån!" och vibration; fiender tar också skada. Sluttningarna utanför kratern är ofarliga.
 - 2026-11-29 – Pace 9 steg 10 – Dov, disig himmel, lägre och varmare sol, dimma, mörkare grumligt vatten och lite urblekta färger. Ny scripts/atmosphere.gd byter mjukt dimma och ljus efter var man är (tabellen MOODS): tät grön dimma vid träsk, rödbrun askdis vid vulkaner, vit dis vid snö, sanddis vid öken. Rättade också att markfärgerna blev för ljusa (punktfärger omvandlas nu från sRGB).
+- 2026-11-29 – Planering – Pace 9: sammanhängande land i stället för öar, biomer som regioner, böljande landskap (sanddyner), nedgrävda skatter (steg 11–16). Ruiner/karta flyttade till steg 17–18.
