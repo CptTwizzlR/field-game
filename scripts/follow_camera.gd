@@ -24,6 +24,9 @@ const CAMERA := {
 ## jämföra. När en är vald blir den CAMERA.tilt_deg och provläget tas bort.
 const TRIAL_ANGLES := [10.0, 25.0, 40.0]
 const TRIAL_BLEND := 0.6  ## Sekunder för att glida över till en ny vinkel
+## PROVLÄGE (Pace 15 steg 3): V / R3 växlar mellan att kameran vrider sig med skeppet
+## och att norr alltid är uppåt. När Otto har valt tas växlingen bort.
+var north_up := false
 
 @export var target: Node3D
 
@@ -82,6 +85,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_next_trial_angle()
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_pressed("camera_rotation") and not get_tree().paused:
+		north_up = not north_up
+		Game.message.emit("Kameran: norr alltid uppåt" if north_up else "Kameran: vrider sig med skeppet")
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		_mouse_dragging = event.pressed
 	elif event is InputEventMouseMotion and _mouse_dragging:
@@ -93,7 +101,9 @@ func _physics_process(delta: float) -> void:
 	if not target:
 		return
 	global_position = global_position.lerp(target.global_position, 1.0 - exp(-CAMERA.follow * delta))
-	_base_yaw = lerp_angle(_base_yaw, _yaw_of(target), 1.0 - exp(-CAMERA.turn * delta))
+	# Vrider med skeppet, eller står still med norr (-Z) uppåt i bilden
+	var goal_yaw := 0.0 if north_up else _yaw_of(target)
+	_base_yaw = lerp_angle(_base_yaw, goal_yaw, 1.0 - exp(-CAMERA.turn * delta))
 
 	# Vrida kameran med spak eller tangenter (dödzonen ligger i Input Map)
 	var look := Input.get_axis("camera_left", "camera_right")

@@ -35,6 +35,7 @@ const KEYBOARD_ROWS := [
 	[[["key", "R"]], "Återställ skeppet"],
 	[[["key", "M"]], "Karta"],
 	[[["key", "C"]], "Byt kameravinkel (prov)"],
+	[[["key", "V"]], "Kamera: vrid med skeppet / norr upp (prov)"],
 	[[["key", "Esc"]], "Paus"],
 ]
 const GAMEPAD_ROWS := [
@@ -47,6 +48,7 @@ const GAMEPAD_ROWS := [
 	[[["triangle", ""]], "Återställ skeppet"],
 	[[["pill", "Create"]], "Karta"],
 	[[["stick", "L"]], "Tryck: byt kameravinkel (prov)"],
+	[[["stick", "R"]], "Tryck: vrid med skeppet / norr upp (prov)"],
 	[[["pill", "Options"]], "Paus"],
 ]
 const GOAL_TEXT := "Samla skatter, sänk fiender och lämna in lasten i hamnen!"
