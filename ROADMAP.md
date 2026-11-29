@@ -209,6 +209,24 @@ balansen är lätt att justera.*
 
 ---
 
+## Pace 12 – Handkontroll (PS5) 📝 Planerad
+**Mål:** Spelet ska gå att spela helt med en PS5-kontroll (DualSense), både på webben och lokalt.
+**Klart när:** Otto kan köra, plocka skatter, lämna in och använda alla menyer med PS5-kontrollen utan att röra tangentbord eller mus.
+
+*Grundstyrning finns redan sedan Pace 1 (R2 = gas, L2 = broms/back, vänster spak = sväng).*
+
+- [ ] Testa och justera grundstyrningen med en DualSense i webbläsaren (Chrome/Edge) och i Godot lokalt
+- [ ] Höger spak styr kameran (titta runt), och kameran glider tillbaka bakom skeppet när man släpper
+- [ ] Knappar: ✕ = interagera/bekräfta, ◯ = tillbaka, △ = återställ skeppet om det fastnat/vält, Options = paus/meny
+- [ ] Alla menyer (t.ex. uppgraderingar i hamnen) går att navigera med styrkorset/spaken och ✕/◯
+- [ ] Knappsymboler i HUD:en byter automatiskt mellan tangentbord och PS-symboler (✕ ◯ △ ▢ R2 L2) beroende på vad man senast använde
+- [ ] Vibration vid kollision, skada och upplockning (där webbläsaren stödjer det)
+- [ ] Dödzon på spakarna så att skeppet inte kryper när man inte rör dem
+
+**Från och med nu:** allt nytt som byggs ska gå att styra med handkontroll också.
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -263,6 +281,11 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Enkel bredsida (Pace 4)
 - 🔴 Fler vapen – görs om och bestäms senare (Pace 11)
 
+### Handkontroll
+- 🟢 Grundstyrning med handkontroll: R2/L2 och vänster spak (Pace 1)
+- 🔴 Full PS5-styrning: kamera, knappar, menyer (Pace 12)
+- 🔴 PS-knappsymboler i HUD:en och vibration (Pace 12)
+
 ### Karta / HUD
 - 🔴 Minikarta och stor karta med markörer (Pace 8)
 - 🔴 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
@@ -285,6 +308,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Hastighetsmätare i HUD:en
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
+- DualSense-specialare: adaptiva triggers och ljusrampen i fraktionsfärg (stöds inte direkt i Godot – kräver tillägg)
 - Olika sorters skatter med olika värde (t.ex. skrot, guld, sällsynta kistor)
 - Ljud när man plockar upp och lämnar in skatter
 
@@ -322,3 +346,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 2 – 12 skattkistor på land och flytande i vattnet, med ljuspelare så de syns på håll; plockas upp när man kör på dem.
 - 2026-11-29 – Pace 2 – HUD-räknare för skatter ombord och i förrådet; inlämning i hamnzonen med meddelande "+N skatter till förrådet!".
 - 2026-11-29 – Pace 2 – Ny skatt dyker upp på en slumpad plats 4 s efter varje upplockning. Alla uppgifter klara och publicerade – väntar på att Otto testar.
+- 2026-11-29 – Planering – Stöd för PS5-handkontroll tillagt (Pace 12).
