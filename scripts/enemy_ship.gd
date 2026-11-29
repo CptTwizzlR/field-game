@@ -43,8 +43,10 @@ var _hp_fill: MeshInstance3D
 
 func _init() -> void:
 	is_player = false
-	sail_color = Color(0.22, 0.2, 0.2)    # mörkt, slitet segel
-	hull_color = Color(0.3, 0.24, 0.2)
+	# Färgerna kommer från fiendetypen i data/enemies/ (mörkt, slitet segel)
+	var type := GameData.enemy_type("raider")
+	sail_color = type.sail_color
+	hull_color = type.hull_color
 	# Lite långsammare än spelaren, så att man kan komma undan (se Balance)
 	land_max_speed = Balance.ENEMY_LAND_MAX_SPEED
 	water_max_speed = Balance.ENEMY_WATER_MAX_SPEED

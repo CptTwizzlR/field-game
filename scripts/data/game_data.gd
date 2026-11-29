@@ -1,0 +1,55 @@
+class_name GameData
+## Läser spelets datafiler i data/ (Pace 14 steg 3) och håller dem i minnet.
+## Lägg till en ny uppgradering, sak, fiendetyp eller Faction genom att lägga en
+## .tres-fil i rätt mapp – koden hittar den själv.
+
+static var _cache := {}
+
+
+## Alla resurser i en mapp, sorterade efter `order` (om fältet finns) och sedan id.
+static func all(folder: String) -> Array:
+	if not _cache.has(folder):
+		var list: Array = []
+		var dir := "res://data/%s/" % folder
+		for file in ResourceLoader.list_directory(dir):
+			if file.ends_with(".tres"):
+				list.append(load(dir + file))
+		list.sort_custom(func(a: Resource, b: Resource) -> bool:
+			var oa: int = a.get("order") if a.get("order") != null else 0
+			var ob: int = b.get("order") if b.get("order") != null else 0
+			return oa < ob if oa != ob else a.id < b.id)
+		_cache[folder] = list
+	return _cache[folder]
+
+
+## En resurs efter id, eller null.
+static func find(folder: String, id: String) -> Resource:
+	for r in all(folder):
+		if r.id == id:
+			return r
+	return null
+
+
+static func upgrades() -> Array:
+	return all("upgrades")
+
+
+static func item(id: String) -> ItemData:
+	return find("items", id)
+
+
+## Id för alla saker i en kategori ("treasure", "cargo" eller "material").
+static func item_ids(category: String) -> Array[String]:
+	var ids: Array[String] = []
+	for it: ItemData in all("items"):
+		if it.category == category:
+			ids.append(it.id)
+	return ids
+
+
+static func enemy_type(id: String) -> EnemyTypeData:
+	return find("enemies", id)
+
+
+static func factions() -> Array:
+	return all("factions")

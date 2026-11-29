@@ -137,7 +137,7 @@ func _refresh() -> void:
 
 
 func _offer_button(id: String) -> Button:
-	var info: Dictionary = Game.UPGRADES[id]
+	var info: Dictionary = Game.upgrades[id]
 	var level: int = Game.upgrade_levels[id]
 	var cost := Game.upgrade_cost(id)
 	var parts: Array[String] = [Game.describe("treasure", cost.treasure)]
@@ -161,7 +161,7 @@ func _offer_button(id: String) -> Button:
 
 func _on_buy(id: String) -> void:
 	if Game.buy_upgrade(id):
-		Game.message.emit("%s uppgraderad till nivå %d!" % [Game.UPGRADES[id].name, Game.upgrade_levels[id]])
+		Game.message.emit("%s uppgraderad till nivå %d!" % [Game.upgrades[id].name, Game.upgrade_levels[id]])
 		Game.rumble(0.4, 0.4, 0.3)
 
 

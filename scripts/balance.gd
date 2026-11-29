@@ -33,12 +33,13 @@ const REPAIR_WRECK := 35.0
 
 const BASE_CAPACITY := 5   ## Platser i lastrummet utan uppgradering
 
-## Uppgraderingar: bonus per nivå och beskrivning. Max UPGRADE_MAX_LEVEL nivåer.
-const UPGRADES := {
-	"top_speed": {"name": "Toppfart", "bonus": 0.2, "desc": "+20 % toppfart på land och vatten"},
-	"acceleration": {"name": "Acceleration", "bonus": 0.15, "desc": "+15 % dragkraft"},
-	"turning": {"name": "Svängförmåga", "bonus": 0.12, "desc": "+12 % svänghastighet och grepp"},
-	"cargo": {"name": "Lastutrymme", "bonus": 3, "desc": "+3 platser i lastrummet"},
+## Uppgraderingarnas bonus per nivå (namn och beskrivning finns i data/upgrades/).
+## 0,2 = +20 %; lastutrymmet räknas i platser. Max UPGRADE_MAX_LEVEL nivåer.
+const UPGRADE_BONUS := {
+	"top_speed": 0.2,
+	"acceleration": 0.15,
+	"turning": 0.12,
+	"cargo": 3,
 }
 const UPGRADE_MAX_LEVEL := 5
 ## Kostnad för att köpa nivå 1, 2, 3 … (index = nuvarande nivå).
@@ -120,7 +121,6 @@ const DROP_CARGO := Vector2i(0, 2)
 const DROP_PLANK := Vector2i(1, 3)
 const DROP_WRECK_CHANCE := 0.5      ## Chans för en vrakdel
 const DROP_LIFETIME := 45.0         ## Sekunder som drops ligger kvar
-const CARGO_KINDS := ["barrel", "crate", "sack"]
 
 
 ## Blandar ett värdepar (lätt, svår) efter svårigheten 0–1.

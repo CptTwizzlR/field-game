@@ -20,22 +20,14 @@ signal message(text: String)           ## Kort meddelande mitt på skärmen
 ## Gräva/fiska: kind = "dig"/"fish"/"" (ingen plats nära), state = "ready"/"stop"/"wrong", progress 0–1
 signal hunt_changed(kind: String, state: String, progress: float)
 
-## Saker som kan ligga i lastrummet. "treasure" är skatter, resten är cargo.
-const CARGO_NAMES := {
-	"treasure": ["skatt", "skatter"],
-	"barrel": ["tunna", "tunnor"],
-	"crate": ["låda", "lådor"],
-	"sack": ["säck", "säckar"],
-}
-const MATERIAL_NAMES := {
-	"plank": ["planka", "plankor"],
-	"wreck": ["vrakdel", "vrakdelar"],
-}
-
+## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
 ## Balanssiffrorna ligger i Balance (scripts/balance.gd); de här är bara genvägar.
-const UPGRADES := Balance.UPGRADES
 const MAX_LEVEL := Balance.UPGRADE_MAX_LEVEL
 const MAX_HP := Balance.MAX_HP
+
+## Uppgraderingarna: id -> {"name", "bonus", "desc"}, byggs från data/upgrades/ och
+## Balance.UPGRADE_BONUS när spelet startar.
+var upgrades := {}
 
 var onboard := {}     ## Lasten ombord: sort -> antal
 var storage := {}     ## Hamnens förråd: sort -> antal
@@ -51,6 +43,7 @@ var using_gamepad := false    ## true om senaste inmatningen kom från en handko
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # ska fungera även när spelet är pausat
 	_add_gamepad_menu_controls()
+	_load_upgrades()
 	using_gamepad = not Input.get_connected_joypads().is_empty()
 	reset()
 
@@ -62,12 +55,12 @@ func _process(delta: float) -> void:
 
 ## Nollställer allt inför en ny omgång.
 func reset() -> void:
-	for kind in CARGO_NAMES:
+	for kind in cargo_kinds():
 		onboard[kind] = 0
 		storage[kind] = 0
-	for kind in MATERIAL_NAMES:
+	for kind in GameData.item_ids("material"):
 		materials[kind] = 0
-	for id in UPGRADES:
+	for id in upgrades:
 		upgrade_levels[id] = 0
 	offers.clear()
 	_refill_offers()
@@ -81,14 +74,28 @@ func reset() -> void:
 
 ## Svensk benämning, t.ex. "3 tunnor" eller "1 planka".
 static func describe(kind: String, amount: int) -> String:
-	var names: Array = CARGO_NAMES.get(kind, MATERIAL_NAMES.get(kind, [kind, kind]))
-	return "%d %s" % [amount, names[0] if amount == 1 else names[1]]
+	var it := GameData.item(kind)
+	if it == null:
+		return "%d %s" % [amount, kind]
+	return "%d %s" % [amount, it.singular if amount == 1 else it.plural]
+
+
+## Sorter som tar plats i lastrummet: skatter och cargo (inte material).
+static func cargo_kinds() -> Array[String]:
+	return GameData.item_ids("treasure") + GameData.item_ids("cargo")
+
+
+func _load_upgrades() -> void:
+	upgrades.clear()
+	for u: UpgradeData in GameData.upgrades():
+		var bonus: float = Balance.UPGRADE_BONUS.get(u.id, 0.0)
+		upgrades[u.id] = {"name": u.name, "bonus": bonus, "desc": u.description(bonus)}
 
 
 # --- Last och förråd ----------------------------------------------------------
 
 func capacity() -> int:
-	return Balance.BASE_CAPACITY + int(UPGRADES.cargo.bonus) * upgrade_levels.cargo
+	return Balance.BASE_CAPACITY + int(upgrades.cargo.bonus) * upgrade_levels.cargo
 
 
 func onboard_total() -> int:
@@ -105,7 +112,7 @@ func cargo_space_left() -> int:
 ## Försöker lägga något i lastrummet (skatt eller cargo) eller bland materialen.
 ## Returnerar false om lastrummet är fullt. Material tar ingen plats.
 func pick_up(kind: String, amount: int = 1) -> bool:
-	if MATERIAL_NAMES.has(kind):
+	if materials.has(kind):
 		materials[kind] += amount
 	elif cargo_space_left() >= amount:
 		onboard[kind] += amount
@@ -182,7 +189,7 @@ func repair_with_material() -> void:
 
 ## Total bonus från en uppgradering (t.ex. 0.24 = +24 %).
 func upgrade_bonus(id: String) -> float:
-	return UPGRADES[id].bonus * upgrade_levels[id]
+	return upgrades[id].bonus * upgrade_levels[id]
 
 
 ## Kostnaden för nästa nivå: {"treasure": x, "plank": y, "wreck": z}.
@@ -221,7 +228,7 @@ func buy_upgrade(id: String) -> bool:
 
 func _refill_offers(just_bought: String = "") -> void:
 	var candidates: Array[String] = []
-	for id in UPGRADES:
+	for id in upgrades:
 		if upgrade_levels[id] < MAX_LEVEL and not offers.has(id) and id != just_bought:
 			candidates.append(id)
 	candidates.shuffle()

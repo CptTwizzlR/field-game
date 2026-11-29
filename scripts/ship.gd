@@ -155,7 +155,7 @@ func _apply_ship_scale() -> void:
 	_righting_torque *= _s * _s
 
 
-## Räknar om skeppets värden utifrån köpta uppgraderingar (se Game.UPGRADES).
+## Räknar om skeppets värden utifrån köpta uppgraderingar (se Game.upgrades).
 func apply_upgrades() -> void:
 	var speed_mult := 1.0 + Game.upgrade_bonus("top_speed")
 	var accel_mult := 1.0 + Game.upgrade_bonus("acceleration")

@@ -313,7 +313,8 @@ func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 	for i in _rng.randi_range(Balance.DROP_TREASURE.x, Balance.DROP_TREASURE.y):
 		drops.append("treasure")
 	for i in _rng.randi_range(Balance.DROP_CARGO.x, Balance.DROP_CARGO.y):
-		drops.append(Balance.CARGO_KINDS[_rng.randi() % Balance.CARGO_KINDS.size()])
+		var cargo := GameData.item_ids("cargo")
+		drops.append(cargo[_rng.randi() % cargo.size()])
 	for i in _rng.randi_range(Balance.DROP_PLANK.x, Balance.DROP_PLANK.y):
 		drops.append("plank")
 	if _rng.randf() < Balance.DROP_WRECK_CHANCE:

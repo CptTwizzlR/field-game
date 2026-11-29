@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyTypeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_type_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "raider"
+name = "Plundrare"
+sail_color = Color(0.22, 0.2, 0.2, 1)
+hull_color = Color(0.3, 0.24, 0.2, 1)

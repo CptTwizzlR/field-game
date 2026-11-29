@@ -13,12 +13,6 @@ signal collected(pickup: Area3D)
 @export var lifetime := 0.0   ## 0 = ligger kvar för alltid
 @export var show_beam := true
 
-const BEAM_COLORS := {
-	"treasure": Color(1.0, 0.85, 0.3, 0.18),
-	"barrel": Color(1.0, 1.0, 1.0, 0.14), "crate": Color(1.0, 1.0, 1.0, 0.14),
-	"sack": Color(1.0, 1.0, 1.0, 0.14),
-	"plank": Color(0.45, 0.75, 1.0, 0.16), "wreck": Color(0.45, 0.75, 1.0, 0.16),
-}
 
 var _model: Node3D
 var _time := 0.0
@@ -52,7 +46,7 @@ func _ready() -> void:
 		var beam_mat := StandardMaterial3D.new()
 		beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		beam_mat.albedo_color = BEAM_COLORS.get(kind, Color(1, 1, 1, 0.15))
+		beam_mat.albedo_color = GameData.item(kind).beam_color if GameData.item(kind) else Color(1, 1, 1, 0.15)  # färg från data/items/
 		beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		beam.material = beam_mat
 		var beam_node := MeshInstance3D.new()
