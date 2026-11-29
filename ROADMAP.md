@@ -223,7 +223,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 14 – Flytta om hamn, fiender, tjockt vatten, ruiner och skatter så att de passar det nya landskapet. Kontrollera att webbversionen fortfarande går mjukt.
 
 **Nedgrävda skatter**
-- [ ] Steg 15 – Skatter på land ligger nedgrävda: de syns som en diskret markering i marken (t.ex. ett kryss eller en glimt) som man ser när man kommer nära.
+- [x] Steg 15 – Skatter på land ligger nedgrävda: de syns som en diskret markering i marken (t.ex. ett kryss eller en glimt) som man ser när man kommer nära.
 - [ ] Steg 16 – Gräv upp: stå still vid markeringen och håll in Interagera (F/✕) en stund – en förloppsring visas, och släpper man avbryts grävningen. Skatten hamnar i lasten när den är uppgrävd.
 
 
@@ -454,3 +454,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 12 – Biomerna är stora regioner över landet (biome_weights i world.gd): temperatur-, fuktighets- och bergsbrus avgör snö, öken, träsk och berg, och tre vulkanområden ligger långt från hamnen. Mjuka övergångar – färgerna blandas, så man kan köra från gräs till öken till snö utan att lämna land. Runt hamnen är det gräs. Dimma och ljus blandas efter biomerna där spelaren är. Formerna (dyner, toppar, vulkaner) kommer i steg 13.
 - 2026-11-29 – Pace 9 steg 13 – Varje biom har egen form, blandad efter biomvikterna: kullar på gräset (ca 3,5 m), böljande sanddyner med rundade toppar i öknen (ca 5 m), platt och lågt träsk med pölar, toppar i snön (ca 20 m) och bergen (ca 28 m, snö överst), och tre vulkankoner (ca 28 m) med lavakrater. Formerna växer fram en bit in från kusten och floderna tar slut uppe i bergen. Uppmätt lutning (90 % av marken): gräs 14°, öken 18°, snö 23°, berg 29° – skeppet tog sig fram i alla biomer. Dimman är också lite lättare.
 - 2026-11-29 – Pace 9 steg 14 – Hamnen ligger automatiskt vid havsstranden söder om startpunkten (marken under huset/start stämmer med kullarna). Fiender, skatter och ruiner placeras bara på bra platser: inte i lava och inte i branta sluttningar. Floder och insjöar i träskområden är tjockt vatten med grumlig, mörk botten; 8 fläckar till havs finns kvar. Prestanda: 2,4 ms skript+fysik per bildruta (16 fiender, 60 skatter, 130 ruiner); terräng ritas bara inom 650 m och byggs i bakgrunden med högst 6 ms per bildruta. Testresa 490 m över hav och kullar: 60 s.
+- 2026-11-29 – Pace 9 steg 15 – Skatterna på land ligger nedgrävda (ny scripts/treasure_site.gd): ett rött kryss i marken, en liten jordhög och en pulserande gyllene glimt som dyker upp när man är inom 35 m. Grävandet kommer i steg 16 – tills dess går de inte att ta upp.

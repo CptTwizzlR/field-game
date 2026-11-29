@@ -10,6 +10,7 @@ const FollowCameraScript := preload("res://scripts/follow_camera.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const HarborScript := preload("res://scripts/harbor.gd")
 const PickupScript := preload("res://scripts/pickup.gd")
+const TreasureSiteScript := preload("res://scripts/treasure_site.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
@@ -207,9 +208,18 @@ func _spawn_treasure() -> void:
 		var h := height_at(x, z)
 		if h > -0.3 and h < 0.4:
 			continue  # inte precis i strandkanten, där ser det konstigt ut
-		# På land ligger kistan på marken, i vattnet flyter den på ytan
-		pos = Vector3(x, h + 0.1 if h > 0.0 else WATER_LEVEL - 0.15, z)
+		# På land ligger kistan nedgrävd, i vattnet flyter den på ytan
+		pos = Vector3(x, h if h > 0.0 else WATER_LEVEL - 0.15, z)
 		break
+	if pos.y > WATER_LEVEL:
+		# Nedgrävd skatt: syns som ett kryss i marken när man kommer nära
+		var site := Node3D.new()
+		site.set_script(TreasureSiteScript)
+		site.kind = "dig"
+		site.position = pos
+		site.collected.connect(_on_treasure_collected)
+		add_child(site)
+		return
 	var treasure := Area3D.new()
 	treasure.set_script(PickupScript)
 	treasure.kind = "treasure"
@@ -226,7 +236,7 @@ func _near_obstacle(x: float, z: float, extra: float = 0.0) -> bool:
 
 
 ## En skatt plockades upp: lägg ut en ny någon annanstans efter en stund.
-func _on_treasure_collected(_treasure: Area3D) -> void:
+func _on_treasure_collected(_treasure: Node3D) -> void:
 	get_tree().create_timer(TREASURE_RESPAWN_SECONDS, false).timeout.connect(_spawn_treasure)
 
 
