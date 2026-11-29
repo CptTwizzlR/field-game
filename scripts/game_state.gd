@@ -137,6 +137,7 @@ func deposit_cargo() -> int:
 			onboard[kind] = 0
 	inventory_changed.emit()
 	deposited.emit(", ".join(parts))
+	SaveGame.save(self)  # autosparning vid inlämning i hamnen
 	return total
 
 
@@ -224,6 +225,7 @@ func buy_upgrade(id: String) -> bool:
 	_refill_offers(id)
 	inventory_changed.emit()
 	upgrades_changed.emit()
+	SaveGame.save(self)  # köpet sparas direkt, så att det inte går förlorat
 	return true
 
 
