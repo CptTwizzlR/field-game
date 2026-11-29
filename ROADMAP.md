@@ -54,13 +54,13 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 **Farkost (beslutat):** ett piratskepp med hjul – ett amfibieskepp som kan åka både på vatten och land.
 
-- [ ] Byt springfiguren mot ett enkelt amfibieskepp (placeholder: skrov + mast + hjul, tills Blender-modellen finns)
-- [ ] Styrning via Godots Input Map: gas, broms/back, sväng vänster/höger
-- [ ] Fart, acceleration och tröghet – farkosten ska glida lite i svängar
-- [ ] Lägg till vatten i världen, och låt skeppet köra på land och flyta/segla på vatten med olika känsla
-- [ ] Mjuk övergång mellan land och vatten (skeppet kan köra ner i och upp ur vattnet)
-- [ ] Kamera som följer farkosten bakifrån och inte klipper igenom hinder
-- [ ] Enkel HUD: visa styrningen i ett hörn vid start, tona bort efter några sekunder
+- [x] Byt springfiguren mot ett enkelt amfibieskepp (placeholder: skrov + mast + hjul, tills Blender-modellen finns)
+- [x] Styrning via Godots Input Map: gas, broms/back, sväng vänster/höger
+- [x] Fart, acceleration och tröghet – farkosten ska glida lite i svängar
+- [x] Lägg till vatten i världen, och låt skeppet köra på land och flyta/segla på vatten med olika känsla
+- [x] Mjuk övergång mellan land och vatten (skeppet kan köra ner i och upp ur vattnet)
+- [x] Kamera som följer farkosten bakifrån och inte klipper igenom hinder
+- [x] Enkel HUD: visa styrningen i ett hörn vid start, tona bort efter några sekunder
 
 ---
 
@@ -143,8 +143,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ### Spelare / Farkost
 - 🔴 Vitt segel på spelarens skepp (Pace 7)
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
-- 🟡 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
-- 🟡 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
+- 🟢 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
+- 🟢 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
 - 🔴 Liv och skada (Pace 4)
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
@@ -176,7 +176,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Värld
 - 🟢 Fält, himmel, sol och hinder (Pace 0)
-- 🟡 Vatten i världen (Pace 1)
+- 🟢 Vatten i världen (Pace 1)
 - 🔴 Ruiner, vrak och rost (Pace 5)
 - 🔴 Övergivet ljus och dimma (Pace 5)
 
@@ -185,13 +185,16 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Teknik
 - 🟢 Godot-projekt och automatisk webbpublicering (Pace 0)
-- 🟡 Styrning via Input Map (Pace 1)
+- 🟢 Styrning via Input Map (Pace 1)
 
 ---
 
 ## Idéer (parkerade)
 *Saker vi kanske gör senare. Flyttas in i en Pace när de är beslutade.*
-- _…_
+- Knapp (t.ex. R) som återställer skeppet om det fastnar eller välter
+- Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
+- Titta runt med musen (kameran svänger sedan tillbaka bakom skeppet)
+- Hastighetsmätare i HUD:en
 
 ---
 
@@ -213,3 +216,8 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Hamnuppgraderingar och NPC-handlare tillagda (Pace 6).
 - 2026-11-29 – Planering – Fiendenivåer 1–10, drops och fyra fraktioner tillagda (Pace 7).
 - 2026-11-29 – Planering – Fraktioner: alla fientliga mot spelaren, strider även mot varandra, egna drops per fraktion.
+- 2026-11-29 – Pace 1 – Amfibieskepp (skrov, mast, segel, fyra hjul) ersätter springfiguren; ö med strand, insjö och hav.
+- 2026-11-29 – Pace 1 – Styrning via Input Map (WASD/piltangenter/handkontroll), fart, tröghet och glid i svängar.
+- 2026-11-29 – Pace 1 – Hjul med fjädring på land, flytkraft på vatten och mjuk övergång upp/ner för stranden.
+- 2026-11-29 – Pace 1 – Följekamera bakifrån (SpringArm, klipper inte genom hinder) och HUD med styrning som tonar bort.
+- 2026-11-29 – Pace 1 – Alla uppgifter klara och publicerade – väntar på att Otto testar och godkänner körkänslan.

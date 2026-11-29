@@ -2,7 +2,8 @@
 
 3D-spel i Godot 4.6, byggt med hjälp av Claude Code.
 
-**Styrning:** WASD = gå · Shift = spring · Space = hoppa · Klicka = mus-kamera · Esc = släpp musen
+**Styrning:** W/↑ = gas · S/↓ = broms/back · A/D eller ←/→ = sväng · funkar även med handkontroll.
+Skeppet kör på land och seglar på vatten – kör bara ner för stranden.
 
 ## Kom igång lokalt
 1. Installera Godot 4.6 från https://godotengine.org/download

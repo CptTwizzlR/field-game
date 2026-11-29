@@ -1,0 +1,258 @@
+extends RigidBody3D
+## Amfibieskepp: ett piratskepp med hjul som kör på land och flyter/seglar på vatten.
+##
+## Så funkar fysiken:
+## - Fyra "hjul" är strålar rakt nedåt med fjädring (ett så kallat raycast-fordon).
+##   När hjulen når marken kör skeppet med land-inställningarna.
+## - Fem flytpunkter under skrovet ger lyftkraft när de hamnar under vattenytan.
+##   När skeppet flyter används vatten-inställningarna.
+## - Mellan land och vatten blandas de två mjukt beroende på hur många hjul som
+##   har markkontakt och hur många flytpunkter som är under vatten.
+## Alla värden nedan går att justera för att ändra körkänslan.
+
+@export_group("Land")
+@export var land_engine_force := 10000.0   ## Dragkraft på land (N)
+@export var land_max_speed := 20.0         ## Toppfart framåt på land (m/s)
+@export var land_grip := 3.0               ## Hur snabbt sidledsglid försvinner (lägre = mer drift)
+@export var land_turn_rate := 1.7          ## Svänghastighet vid full fart (rad/s)
+@export var land_turn_strength := 12000.0  ## Hur snabbt skeppet når önskad svänghastighet
+@export var brake_force := 16000.0         ## Bromskraft på land (N)
+@export var rolling_drag := 0.12           ## Rullmotstånd
+
+@export_group("Vatten")
+@export var water_engine_force := 6500.0
+@export var water_max_speed := 13.0
+@export var water_grip := 0.7              ## Låg = skeppet glider mycket i svängar
+@export var water_turn_rate := 1.0
+@export var water_turn_strength := 6000.0
+@export var water_drag := 0.15
+
+@export_group("Fjädring")
+@export var suspension_rest := 0.55
+@export var wheel_radius := 0.45
+@export var spring_strength := 7000.0
+@export var spring_damping := 1400.0
+
+@export_group("Flytkraft")
+@export var water_level := 0.0
+@export var buoyancy := 4200.0
+@export var buoyancy_damping := 600.0
+
+## Hjulens fästpunkter på skrovet (lokala koordinater). Framåt är -Z.
+const WHEEL_MOUNTS := [
+	Vector3(-1.1, -0.1, -1.8), Vector3(1.1, -0.1, -1.8),
+	Vector3(-1.1, -0.1, 1.8), Vector3(1.1, -0.1, 1.8),
+]
+## Flytpunkter under skrovet.
+const FLOAT_POINTS := [
+	Vector3(-1.0, -0.3, -2.0), Vector3(1.0, -0.3, -2.0),
+	Vector3(-1.0, -0.3, 2.0), Vector3(1.0, -0.3, 2.0),
+	Vector3(0.0, -0.3, 0.0),
+]
+
+var ground_factor := 0.0  ## 0–1: andel hjul med markkontakt
+var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
+
+var _wheel_pivots: Array[Node3D] = []
+var _wheel_spin: Array[Node3D] = []
+
+
+func _ready() -> void:
+	mass = 900.0
+	can_sleep = false
+	angular_damp = 1.5
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(0, -0.5, 0)  # lågt tyngdpunkt så skeppet inte välter
+	_build_model()
+
+
+# --- Modell (platshållare tills Blender-modellen finns) ---------------------
+
+func _build_model() -> void:
+	var wood := _material(Color(0.45, 0.3, 0.18))
+	var dark_wood := _material(Color(0.3, 0.2, 0.12))
+	var sail_cloth := _material(Color(0.92, 0.9, 0.85))
+	var rubber := _material(Color(0.12, 0.12, 0.12))
+
+	# Kollision för skrovet
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.4, 1.0, 6.4)
+	shape.shape = box
+	shape.position = Vector3(0, 0.2, -0.5)
+	add_child(shape)
+
+	# Skrov
+	_add_mesh(_box_mesh(Vector3(2.4, 1.0, 5.0), wood), Vector3(0, 0.2, 0))
+	# Fören: ett prisma som pekar framåt (-Z)
+	var bow := PrismMesh.new()
+	bow.size = Vector3(2.4, 1.4, 1.0)
+	bow.material = wood
+	var bow_node := _add_mesh(bow, Vector3(0, 0.2, -3.2))
+	bow_node.rotation_degrees = Vector3(-90, 0, 0)
+	# Reling och hytt i aktern
+	_add_mesh(_box_mesh(Vector3(2.5, 0.2, 5.0), dark_wood), Vector3(0, 0.8, 0))
+	_add_mesh(_box_mesh(Vector3(1.8, 0.9, 1.4), dark_wood), Vector3(0, 1.15, 1.7))
+	# Mast och segel
+	var mast := CylinderMesh.new()
+	mast.top_radius = 0.09
+	mast.bottom_radius = 0.12
+	mast.height = 5.0
+	mast.material = dark_wood
+	_add_mesh(mast, Vector3(0, 3.1, -0.4))
+	_add_mesh(_box_mesh(Vector3(2.8, 2.6, 0.05), sail_cloth), Vector3(0, 3.6, -0.3))
+
+	# Hjul: pivot (fjädring + rullning) med ett liggande cylindernät i
+	for mount: Vector3 in WHEEL_MOUNTS:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(mount.x * 1.25, mount.y - suspension_rest, mount.z)
+		add_child(pivot)
+		var spin := Node3D.new()
+		pivot.add_child(spin)
+		var wheel := CylinderMesh.new()
+		wheel.top_radius = wheel_radius
+		wheel.bottom_radius = wheel_radius
+		wheel.height = 0.3
+		wheel.material = rubber
+		var wheel_node := MeshInstance3D.new()
+		wheel_node.mesh = wheel
+		wheel_node.rotation_degrees = Vector3(0, 0, 90)
+		spin.add_child(wheel_node)
+		# Ett eker-block så att man ser att hjulet snurrar
+		var spoke := MeshInstance3D.new()
+		spoke.mesh = _box_mesh(Vector3(0.32, 0.7, 0.12), wood)
+		spin.add_child(spoke)
+		_wheel_pivots.append(pivot)
+		_wheel_spin.append(spin)
+
+
+func _material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	return mat
+
+
+func _box_mesh(size: Vector3, mat: Material) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = mat
+	return mesh
+
+
+func _add_mesh(mesh: Mesh, pos: Vector3) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = pos
+	add_child(node)
+	return node
+
+
+# --- Fysik ------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	var up := global_basis.y
+	var forward := -global_basis.z
+	var right := global_basis.x
+	var throttle := Input.get_axis("brake", "throttle")
+	var steer := Input.get_axis("steer_right", "steer_left")
+
+	ground_factor = _apply_suspension(up, delta)
+	water_factor = _apply_buoyancy()
+	# På land tar hjulen över; vattenstyrningen används när hjulen inte når botten
+	var sea := water_factor * (1.0 - ground_factor)
+
+	var speed := linear_velocity.dot(forward)
+	var lateral := linear_velocity.dot(right)
+
+	# Motor, broms och back
+	if ground_factor > 0.0:
+		apply_central_force(forward * _drive_force(throttle, speed, land_engine_force,
+				land_max_speed, brake_force) * ground_factor)
+	if sea > 0.0:
+		apply_central_force(forward * _drive_force(throttle, speed, water_engine_force,
+				water_max_speed, water_engine_force) * sea)
+
+	# Grepp i sidled: lite glid på land, mycket glid på vatten
+	var grip := land_grip * ground_factor + water_grip * sea
+	apply_central_force(-right * lateral * mass * grip)
+
+	# Motstånd
+	var drag := rolling_drag * ground_factor
+	if ground_factor > 0.5 and throttle == 0.0 and absf(speed) < 1.0:
+		drag = 3.0  # "parkeringsbroms" så skeppet inte rullar iväg av sig själv
+	apply_central_force(-forward * speed * mass * drag)
+	var flat_vel := Vector3(linear_velocity.x, 0, linear_velocity.z)
+	apply_central_force(-flat_vel * mass * water_drag * sea)
+
+	# Styrning: svänga kräver fart (precis som en bil eller båt)
+	var land_speed_factor := clampf(speed / 5.0, -1.0, 1.0)
+	var water_speed_factor := clampf(speed / 4.0, -1.0, 1.0)
+	if absf(water_speed_factor) < 0.3:
+		water_speed_factor = 0.3 * (signf(speed) if speed != 0.0 else 1.0)
+	var target_yaw := steer * (land_turn_rate * land_speed_factor * ground_factor
+			+ water_turn_rate * water_speed_factor * sea)
+	var yaw_rate := angular_velocity.dot(up)
+	var turn_strength := land_turn_strength * ground_factor + water_turn_strength * sea
+	apply_torque(up * (target_yaw - yaw_rate) * turn_strength)
+
+	# Vill alltid stå upprätt (hjälper om den lutar mycket)
+	apply_torque(up.cross(Vector3.UP) * 4000.0)
+
+	# Snurra hjulen efter farten
+	for spin in _wheel_spin:
+		spin.rotation.x -= speed / wheel_radius * delta
+
+
+## Räknar ut motorkraften utifrån gas/broms och nuvarande fart.
+func _drive_force(throttle: float, speed: float, engine: float, max_speed: float,
+		brake: float) -> float:
+	if throttle == 0.0:
+		return 0.0
+	# Bromsa om man trycker åt motsatt håll mot hur man åker
+	if signf(throttle) != signf(speed) and absf(speed) > 0.5:
+		return throttle * brake
+	# Back går långsammare än framåt
+	var limit := max_speed if throttle > 0.0 else max_speed * 0.4
+	var headroom := clampf(1.0 - absf(speed) / limit, 0.0, 1.0)
+	return throttle * engine * headroom
+
+
+## Fjädring för de fyra hjulen. Returnerar andel hjul med markkontakt (0–1).
+func _apply_suspension(up: Vector3, _delta: float) -> float:
+	var space := get_world_3d().direct_space_state
+	var grounded := 0
+	for i in WHEEL_MOUNTS.size():
+		var mount: Vector3 = WHEEL_MOUNTS[i]
+		var origin := global_transform * mount
+		var reach := suspension_rest + wheel_radius
+		var query := PhysicsRayQueryParameters3D.create(origin, origin - up * reach)
+		query.exclude = [get_rid()]
+		var hit := space.intersect_ray(query)
+		var length := suspension_rest
+		if hit:
+			grounded += 1
+			length = origin.distance_to(hit.position) - wheel_radius
+			var compression := suspension_rest - length
+			var offset := origin - global_position
+			var point_vel := linear_velocity + angular_velocity.cross(offset)
+			var force := spring_strength * compression - spring_damping * point_vel.dot(up)
+			apply_force(up * maxf(force, 0.0), offset)
+		# Flytta hjulet visuellt till där det möter marken
+		_wheel_pivots[i].position.y = mount.y - length
+	return grounded / float(WHEEL_MOUNTS.size())
+
+
+## Flytkraft från punkterna under vattenytan. Returnerar hur mycket skeppet flyter (0–1).
+func _apply_buoyancy() -> float:
+	var submerged := 0.0
+	for point: Vector3 in FLOAT_POINTS:
+		var p := global_transform * point
+		var depth := water_level - p.y
+		if depth <= 0.0:
+			continue
+		submerged += 1.0
+		var offset := p - global_position
+		var point_vel := linear_velocity + angular_velocity.cross(offset)
+		var force := buoyancy * minf(depth, 1.2) - buoyancy_damping * point_vel.y
+		apply_force(Vector3.UP * maxf(force, 0.0), offset)
+	return clampf(submerged / 3.0, 0.0, 1.0)
