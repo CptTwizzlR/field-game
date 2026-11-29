@@ -131,14 +131,15 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 5 – Övergiven värld 📝 Planerad
-**Mål:** Stämningen: Fallout + Anno med en touch av Mad Max.
-**Klart när:** Världen känns övergiven när Otto kör runt i den.
+## Pace 5 – Blender-modeller 📝 Planerad
+**Mål:** Byt platshållarna mot riktiga modeller från Blender.
+**Klart när:** Skeppet, hamnen och ruinerna/vraken i världen är Blender-modeller.
+
+*Världens skala, biomer och stämning ligger i Pace 9 – Världen.*
 
 - [ ] Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`)
-- [ ] Byt grå lådor mot ruiner, vrak och rost från Blender
-- [ ] Dockan som Blender-modell
-- [ ] Ljus, färger och dimma som ger en övergiven känsla
+- [ ] Dockan/hamnen som Blender-modell
+- [ ] Ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
 
 ---
 
@@ -182,16 +183,35 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 9 – Biomer och underlag 📝 Planerad
-**Mål:** Världen ska kännas varierad, och underlaget ska märkas i körkänslan.
-**Klart när:** Otto märker skillnad när han kör från gräs till öken, träsk eller snö, och mellan olika slags vatten.
+## Pace 9 – Världen 📝 Planerad
+**Mål:** En stor, varierad och övergiven värld där skeppet känns litet – skala, skärgård, biomer, olika vatten och stämning samlat på ett ställe.
+**Klart när:** Skeppet känns litet, en resa över världen tar några minuter, och Otto märker skillnad mellan biomer och olika slags vatten.
 
-- [ ] Världen delas in i biomer: gräs, öken, träsk, snö, berg och vulkan/lava
-- [ ] Varje underlag har egna värden för grepp, fart och svängradie, samlade i en tabell som är lätt att justera
-- [ ] Olika slags vatten: lätt vatten och "tjockt"/tungt vatten som bromsar och gör skeppet trögare
-- [ ] Lava gör skada om man kör i den
-- [ ] Biomerna syns tydligt: egen färg på marken och enkel stämning per biom (ljus/dimma)
-- [ ] Biomerna syns på kartan
+*Utgångsläge (från koden): ön har ca 42 m radie och världen är ca 220 × 220 m. Med toppfart 20 m/s
+korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
+
+> **Till Claude Code:** Gör stegen i ordning, **ett steg per push**. Varje steg ska gå att spela och
+> testa på webben innan nästa påbörjas. Bocka av och skriv i loggen efter varje steg.
+
+**Skala**
+- [ ] Steg 1 – Samla alla skalvärden som konstanter överst i koden (skeppsskala, världsstorlek, antal öar). Ingen synlig ändring.
+- [ ] Steg 2 – Mindre skepp: skalfaktor ca 0,5 på modell, hjul, flytpunkter och kollision. Justera krafter/fart så att körkänslan från Pace 1 behålls, och flytta kameran så att skeppet känns litet men syns tydligt.
+- [ ] Steg 3 – Terrängen byggs i bitar (chunks) med glesare upplösning. Samma ö som nu, men redo för en stor värld – kontrollera att webbversionen går mjukt.
+
+**Skärgården**
+- [ ] Steg 4 – Större värld, ca 2 × 2 km: byt den enda ön mot en skärgård med flera öar i olika storlekar och hav emellan. Flytta världskanterna utåt.
+- [ ] Steg 5 – Flytta och sprid ut hamn, skatter och fiender så att de passar den nya skalan (lättare fiender nära hamnen).
+
+**Biomer och underlag**
+- [ ] Steg 6 – Dela in öarna i biomer med egen markfärg: gräs, öken, träsk, snö, berg och vulkan/lava.
+- [ ] Steg 7 – Underlaget påverkar körningen: grepp, fart och svängradie per biom, samlat i en tabell som är lätt att justera.
+- [ ] Steg 8 – Olika slags vatten: lätt vatten och "tjockt"/tungt vatten som bromsar och gör skeppet trögare.
+- [ ] Steg 9 – Lava gör skada om man kör i den.
+
+**Stämning**
+- [ ] Steg 10 – Ljus, färger och dimma som ger en övergiven känsla, med enkel variation per biom.
+- [ ] Steg 11 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
+- [ ] Steg 12 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
 ---
 
@@ -235,29 +255,13 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 13 – Större värld, mindre skepp 📝 Planerad
-**Mål:** Världen ska kännas stor och skeppet litet i den – det ska ta tid att resa och kännas som ett äventyr.
-**Klart när:** Otto tycker att skalan känns rätt när han kör runt: skeppet känns litet och en resa över världen tar några minuter.
-
-*Utgångsläge (från koden): ön har ca 42 m radie och världen är ca 220 × 220 m. Med toppfart 20 m/s
-korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
-
-- [ ] Gör skeppet mindre: en skalfaktor (startvärde ca 0,5) som påverkar modell, hjul, flytpunkter och kollision, och justera fart/krafter så att körkänslan från Pace 1 behålls
-- [ ] Justera följekameran (avstånd/höjd) så att skeppet känns litet men fortfarande syns tydligt
-- [ ] Gör världen mycket större: startvärde ca 2 × 2 km, så att en resa över hela världen tar ca 2–3 minuter på vatten
-- [ ] Byt den enda ön mot en skärgård: flera öar i olika storlekar med hav emellan (grund för biomerna i Pace 9)
-- [ ] Flytta världskanterna utåt och flytta/sprid ut hamn och skatter så att de passar den nya skalan
-- [ ] Prestanda på webben: terrängen byggs i bitar (chunks) eller med glesare upplösning så att spelet fortfarande går mjukt i webbläsaren
-- [ ] Alla skalvärden (skeppsskala, världsstorlek, antal öar) samlas som konstanter överst i koden så att Otto kan be om justeringar
-
----
 
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Spelare / Farkost
-- 🔴 Mindre skepp i förhållande till världen (Pace 13)
+- 🔴 Mindre skepp i förhållande till världen (Pace 9)
 - 🔴 Vitt segel på spelarens skepp (Pace 7)
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
 - 🟢 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
@@ -297,14 +301,14 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
 ### Värld
-- 🔴 Större värld (ca 2 × 2 km) med skärgård av flera öar (Pace 13)
+- 🔴 Större värld (ca 2 × 2 km) med skärgård av flera öar (Pace 9)
 - 🔴 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
 - 🔴 Underlag som påverkar grepp, fart och svängradie (Pace 9)
 - 🔴 Olika slags vatten, bl.a. tjockt/tungt vatten (Pace 9)
 - 🟢 Fält, himmel, sol och hinder (Pace 0)
 - 🟢 Vatten i världen (Pace 1)
-- 🔴 Ruiner, vrak och rost (Pace 5)
-- 🔴 Övergivet ljus och dimma (Pace 5)
+- 🔴 Ruiner, vrak och rost – platshållare (Pace 9), Blender-modeller (Pace 5)
+- 🔴 Övergivet ljus och dimma (Pace 9)
 
 ### Vapen
 - 🟢 Enkel bredsida (Pace 4)
@@ -394,3 +398,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 4 – Sänkta fiender släpper skatter, cargo (tunnor, lådor, säckar), plankor och ibland vrakdelar som flyter i 45 s (blinkar innan de försvinner). Ny fiende efter 20 s.
 - 2026-11-29 – Pace 4 – Material visas i HUD:en; T eller ▢ lagar skrovet (planka +20, vrakdel +35). Interagera flyttad från E till F (E = bredsida höger).
 - 2026-11-29 – Pace 3+4 – Alla uppgifter klara och publicerade, 34 automatiska kontroller gröna – väntar på att Otto testar.
+- 2026-11-29 – Planering – Allt om världen samlat i Pace 9 – Världen (skala, skärgård, biomer, vatten, stämning) i 12 små steg. Pace 13 borttagen, Pace 5 = Blender-modeller.
