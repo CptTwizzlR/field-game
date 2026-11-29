@@ -14,6 +14,8 @@ extends Node3D
 ## zoom_min/zoom_max = närmast/längst ut (höjd i m) – längst ut syns ungefär ett kvarter av minikartan
 ## zoom_step  = hur mycket ett hack på mushjulet zoomar (andel)
 ## zoom_speed = hur snabbt spaken/tangenterna zoomar (andel per sekund)
+## ship_screen_y = var skeppet ligger i bilden räknat från nederkanten (0,5 = mitten,
+##               0,33 = en tredjedel upp) – mer syns framför skeppet
 ## follow     = hur snabbt kameran följer skeppets position
 ## turn       = hur snabbt kameran vrider sig efter skeppets riktning
 const CAMERA := {
@@ -24,7 +26,8 @@ const CAMERA := {
 	"zoom_max": 60.0,
 	"zoom_step": 0.12,
 	"zoom_speed": 1.2,
-	"see_through": 1.4,   # bredd (m) på området runt skeppet där det som skymmer blir genomskinligt
+	"see_through": 1.4,
+	"ship_screen_y": 0.33,   # bredd (m) på området runt skeppet där det som skymmer blir genomskinligt
 	"follow": 8.0,
 	"turn": 2.5,
 }
@@ -123,7 +126,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not target:
 		return
-	global_position = global_position.lerp(target.global_position, 1.0 - exp(-CAMERA.follow * delta))
+	# Titta en bit framför skeppet så att det hamnar lägre ned i bilden
+	var fwd := -target.global_basis.z
+	fwd.y = 0.0
+	var lead := (0.5 - CAMERA.ship_screen_y) * 2.0 * _height * tan(deg_to_rad(CAMERA.fov) / 2.0)
+	var goal := target.global_position + fwd.normalized() * lead
+	global_position = global_position.lerp(goal, 1.0 - exp(-CAMERA.follow * delta))
 	# Vrider med skeppet, eller står still med norr (-Z) uppåt i bilden
 	var goal_yaw := 0.0 if north_up else _yaw_of(target)
 	_base_yaw = lerp_angle(_base_yaw, goal_yaw, 1.0 - exp(-CAMERA.turn * delta))
