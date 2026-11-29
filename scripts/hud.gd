@@ -3,8 +3,9 @@ extends CanvasLayer
 ## - Styrningen visas i övre vänstra hörnet vid start och tonar sedan bort. Knappsymbolerna
 ##   byter automatiskt mellan tangentbord och PS-handkontroll efter vad man senast använde,
 ##   och rutan visas igen en stund när man byter.
-## - Uppe till höger: lastrummet (skatter + cargo), förrådet och material.
-## - Nere till vänster: skrovets liv och om kanonerna är laddade.
+## - Nere till vänster: en samlad, diskret statuspanel – skrov, fart, last, förråd,
+##   material och kanoner. Den tonas ned när inget händer och fram vid ändringar.
+## - Nere till höger: minikarta. Överst: kompass mot hamnen. M / Create: stor karta.
 ## - I hamnen: uppmaning att öppna hamnmenyn (✕ / F).
 ## - Vid en skatt: "Håll ✕ / F – gräv upp skatten" och en förloppsring.
 ## - Korta meddelanden mitt på skärmen (inlämning, köp, fullt lastrum …).
@@ -51,17 +52,11 @@ const GOAL_TEXT := "Samla skatter, sänk fiender och lämna in lasten i hamnen!"
 var _controls_panel: PanelContainer
 var _controls_box: VBoxContainer
 var _controls_tween: Tween
-var _hold_label: Label
-var _hold_detail: Label
-var _storage_label: Label
-var _material_label: Label
 var _minimap: Control
 var _big_map: Control
 var _compass: Control
 var _hp_bar: ProgressBar
 var _hp_label: Label
-var _cannon_label: Label
-var _surface_label: Label
 var _prompt: HBoxContainer
 var _message: Label
 var _message_tween: Tween
@@ -78,8 +73,7 @@ var _hunt_key := ""   # senaste text, så raden bara byggs om när den ändras
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # menyerna måste fungera när spelet är pausat
 	_build_controls_panel()
-	_build_counters()
-	_build_health()
+	_build_status()
 	_build_minimap()
 	_build_compass()
 	_build_prompt()
@@ -125,22 +119,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_process_minimap()
-	# Kanonernas laddstatus
-	var ship := get_tree().get_first_node_in_group("player")
-	if ship and ship.has_method("broadside_reload"):
-		_cannon_label.text = "Kanoner:  vänster %s   ·   höger %s" % [
-			_reload_text(ship.broadside_reload(-1)), _reload_text(ship.broadside_reload(1))]
-		var on_land: bool = ship.ground_factor > 0.0
-		_surface_label.text = "Underlag: %s" % (ship._surface.get("name", "–") if on_land
-				else ship._water.get("name", "Vatten"))
+	_process_status(delta)
 	if not _harbor_menu.is_open() and not _pause_root.visible:
 		_update_prompt()
 
 
 func _reload_text(t: float) -> String:
-	return "redo" if t <= 0.0 else "laddar…"
+	return "redo" if t <= 0.0 else "laddar"
 
 
 func _panel_style() -> StyleBoxFlat:
@@ -216,52 +203,129 @@ func _on_input_device_changed(_gamepad: bool) -> void:
 		_show_controls(4.0)
 
 
-# --- Last, förråd och material -------------------------------------------------
+# --- Samlad statuspanel: liv, fart, last, förråd, material, kanoner ---------------
 
-func _build_counters() -> void:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style())
-	# Förankra i övre högra hörnet
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_right = -16
-	panel.offset_top = 16
-	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+const IDLE_ALPHA := 0.45      ## Så genomskinlig panelen blir när inget händer
+const WAKE_SECONDS := 4.0     ## Så länge den syns fullt efter en ändring
+const NAME_COLOR := Color(0.78, 0.8, 0.82)
+const VALUE_COLOR := Color(1, 1, 1)
+const GOLD := Color(1.0, 0.85, 0.35)
+
+var _status: PanelContainer
+var _values := {}             # rad -> Label med värdet
+var _wake_timer := 0.0
+var _faded := false
+var _last_reload := {-1: 0.0, 1: 0.0}
+
+
+## Allt viktigt samlat i en panel nere till vänster, med samma typsnitt och färger.
+## Panelen tonas ned när inget händer och fram när något ändras.
+func _build_status() -> void:
+	_status = PanelContainer.new()
+	_status.add_theme_stylebox_override("panel", _panel_style())
+	_status.anchor_top = 1.0
+	_status.anchor_bottom = 1.0
+	_status.offset_left = 16
+	_status.offset_bottom = -16
+	_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var box := VBoxContainer.new()
-	panel.add_child(box)
-	_hold_label = _counter_label(Color(1.0, 0.85, 0.35), 22)
-	_hold_detail = _counter_label(Color(1.0, 0.9, 0.7), 16)
-	_storage_label = _counter_label(Color(0.85, 0.9, 1.0), 18)
-	_material_label = _counter_label(Color(0.6, 0.85, 1.0), 18)
-	for l in [_hold_label, _hold_detail, _storage_label, _material_label]:
-		box.add_child(l)
-	add_child(panel)
+	box.add_theme_constant_override("separation", 4)
+	_status.add_child(box)
+	# Skrov: namn, värde och mätare
+	var hp_row := HBoxContainer.new()
+	hp_row.add_child(_name_label("Skrov"))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_row.add_child(spacer)
+	_hp_label = _value_label(VALUE_COLOR)
+	hp_row.add_child(_hp_label)
+	box.add_child(hp_row)
+	_hp_bar = ProgressBar.new()
+	_hp_bar.custom_minimum_size = Vector2(300, 12)
+	_hp_bar.show_percentage = false
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.35, 0.8, 0.4)
+	fill.set_corner_radius_all(4)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.15, 0.15, 0.15, 0.9)
+	bg.set_corner_radius_all(4)
+	_hp_bar.add_theme_stylebox_override("fill", fill)
+	_hp_bar.add_theme_stylebox_override("background", bg)
+	box.add_child(_hp_bar)
+	# Övriga rader i ett rutnät: namn | värde
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 2)
+	box.add_child(grid)
+	for row in [["speed", "Fart", VALUE_COLOR], ["cargo", "Last", GOLD], ["storage", "Förråd", VALUE_COLOR],
+			["materials", "Material", VALUE_COLOR], ["cannons", "Kanoner", VALUE_COLOR]]:
+		grid.add_child(_name_label(row[1]))
+		var v := _value_label(row[2])
+		grid.add_child(v)
+		_values[row[0]] = v
+	add_child(_status)
+	_wake()
 
 
-func _counter_label(color: Color, font_size: int) -> Label:
+func _name_label(text: String) -> Label:
 	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.pivot_offset = Vector2(0, 12)
+	label.text = text
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", NAME_COLOR)
 	return label
 
 
+func _value_label(color: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", color)
+	label.pivot_offset = Vector2(0, 10)
+	return label
+
+
+## Visa panelen fullt en stund (något har ändrats).
+func _wake() -> void:
+	_wake_timer = WAKE_SECONDS
+	if _faded or _status.modulate.a < 1.0:
+		_faded = false
+		create_tween().tween_property(_status, "modulate:a", 1.0, 0.15)
+
+
+func _process_status(delta: float) -> void:
+	var ship := get_tree().get_first_node_in_group("player")
+	if ship and ship.has_method("broadside_reload"):
+		var on_land: bool = ship.ground_factor > 0.0
+		var ground: String = ship._surface.get("name", "–") if on_land else ship._water.get("name", "Vatten")
+		_values.speed.text = "%d km/h  ·  %s" % [roundi(ship.linear_velocity.length() * 3.6), ground]
+		var l: float = ship.broadside_reload(-1)
+		var r: float = ship.broadside_reload(1)
+		_values.cannons.text = "vänster %s  ·  höger %s" % [_reload_text(l), _reload_text(r)]
+		if l > _last_reload[-1] or r > _last_reload[1]:
+			_wake()  # nyss sköt man
+		_last_reload = {-1: l, 1: r}
+	# Tona ned när inget hänt på en stund – men inte när skrovet är illa skadat
+	if _wake_timer > 0.0:
+		_wake_timer -= delta
+	elif not _faded and Game.hp > Game.MAX_HP * 0.3:
+		_faded = true
+		create_tween().tween_property(_status, "modulate:a", IDLE_ALPHA, 1.0)
+
+
 func _on_inventory_changed() -> void:
-	var hold := "Lastrum: %d / %d" % [Game.onboard_total(), Game.capacity()]
-	if hold != _hold_label.text:
-		_hold_label.text = hold
-		_pop(_hold_label)
-	_hold_detail.text = _list(Game.onboard, "tomt")
-	_hold_detail.visible = true
-	var storage := "Förråd: " + _list(Game.storage, "tomt")
-	if storage != _storage_label.text:
-		_storage_label.text = storage
-		_pop(_storage_label)
-	var mats := "Material: %s, %s" % [Game.describe("plank", Game.materials.plank),
-			Game.describe("wreck", Game.materials.wreck)]
-	if mats != _material_label.text:
-		_material_label.text = mats
-		_pop(_material_label)
+	var cargo := "%d / %d  –  %s" % [Game.onboard_total(), Game.capacity(), _list(Game.onboard, "tomt")]
+	var storage := _list(Game.storage, "tomt")
+	var mats := "%s, %s" % [Game.describe("plank", Game.materials.plank), Game.describe("wreck", Game.materials.wreck)]
+	var changed := false
+	for pair in [["cargo", cargo], ["storage", storage], ["materials", mats]]:
+		var label: Label = _values[pair[0]]
+		if label.text != pair[1]:
+			if label.text != "":
+				_pop(label)
+				changed = true
+			label.text = pair[1]
+	if changed:
+		_wake()
 
 
 ## "2 skatter, 1 tunna" – bara sorter som finns.
@@ -273,13 +337,13 @@ func _list(items: Dictionary, empty_text: String) -> String:
 	return ", ".join(parts) if not parts.is_empty() else empty_text
 
 
-## Liten studs på en räknare när den ändras.
+## Liten studs på en rad när den ändras.
 func _pop(label: Label) -> void:
-	label.scale = Vector2.ONE * 1.2
+	label.scale = Vector2.ONE * 1.15
 	create_tween().tween_property(label, "scale", Vector2.ONE, 0.25)
 
 
-# --- Liv och kanoner ------------------------------------------------------------
+# --- Karta och kompass ---------------------------------------------------------
 
 ## Minikartan nere till höger.
 func _build_minimap() -> void:
@@ -329,53 +393,19 @@ func _build_big_map() -> void:
 	add_child(_big_map)
 
 
-func _build_health() -> void:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style())
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.offset_left = 16
-	panel.offset_bottom = -16
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var box := VBoxContainer.new()
-	panel.add_child(box)
-	_hp_label = Label.new()
-	_hp_label.add_theme_font_size_override("font_size", 18)
-	box.add_child(_hp_label)
-	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(260, 18)
-	_hp_bar.show_percentage = false
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.35, 0.8, 0.4)
-	fill.set_corner_radius_all(4)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.15, 0.15, 0.15, 0.9)
-	bg.set_corner_radius_all(4)
-	_hp_bar.add_theme_stylebox_override("fill", fill)
-	_hp_bar.add_theme_stylebox_override("background", bg)
-	box.add_child(_hp_bar)
-	_cannon_label = Label.new()
-	_cannon_label.add_theme_font_size_override("font_size", 15)
-	_cannon_label.modulate = Color(1, 1, 1, 0.8)
-	box.add_child(_cannon_label)
-	_surface_label = Label.new()
-	_surface_label.add_theme_font_size_override("font_size", 15)
-	_surface_label.modulate = Color(1, 1, 1, 0.8)
-	box.add_child(_surface_label)
-	add_child(panel)
-
-
 func _on_health_changed(hp: float, max_hp: float) -> void:
 	var old := _hp_bar.value
 	_hp_bar.max_value = max_hp
 	_hp_bar.value = hp
-	_hp_label.text = "Skrov: %d / %d" % [ceili(hp), int(max_hp)]
+	_hp_label.text = "%d / %d" % [ceili(hp), int(max_hp)]
 	var f := hp / max_hp
 	var fill: StyleBoxFlat = _hp_bar.get_theme_stylebox("fill")
 	fill.bg_color = Color(0.35, 0.8, 0.4) if f > 0.5 else (Color(0.95, 0.75, 0.2) if f > 0.25 else Color(0.95, 0.3, 0.25))
 	if hp < old:
 		_hp_label.modulate = Color(1, 0.4, 0.4)
 		create_tween().tween_property(_hp_label, "modulate", Color.WHITE, 0.4)
+	if hp != old:
+		_wake()  # tog skada eller lagade skeppet
 
 
 # --- Uppmaning i hamnen ---------------------------------------------------------

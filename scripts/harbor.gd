@@ -56,11 +56,12 @@ func _ready() -> void:
 
 	var label := Label3D.new()
 	label.text = "HAMN\nsäker zon"
-	label.font_size = 96
-	label.outline_size = 24
-	label.pixel_size = 0.01
+	label.font_size = 40
+	label.outline_size = 10
+	label.pixel_size = 0.0015
+	label.fixed_size = true  # samma storlek på skärmen oavsett avstånd
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position = Vector3(0, 5.5, 0)
+	label.position = Vector3(0, 6.5, 0)
 	add_child(label)
 
 	# Själva zonen som känner av skeppet

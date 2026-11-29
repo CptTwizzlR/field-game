@@ -182,8 +182,8 @@ balansen är lätt att justera.*
 - [x] Minikarta i ett hörn som visar spelaren, hamnen och närmaste omgivning (land och vatten)
 - [x] Stor karta som öppnas med en tangent (t.ex. M) och visar hela världen
 - [x] Markörer på kartan: hamnen, och fiender i sin faction-färg när de är nära
-- [ ] Sammanhållen HUD-stil: liv, last ombord, förråd och fart samlat på ett ställe, med samma typsnitt och färger
-- [ ] HUD:en är diskret: den visar bara det viktiga och tonar fram när något ändras (t.ex. när man tar skada eller plockar upp något)
+- [x] Sammanhållen HUD-stil: liv, last ombord, förråd och fart samlat på ett ställe, med samma typsnitt och färger
+- [x] HUD:en är diskret: den visar bara det viktiga och tonar fram när något ändras (t.ex. när man tar skada eller plockar upp något)
 - [x] Kompass eller pil som pekar mot hamnen
 
 ---
@@ -353,7 +353,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Karta / HUD
 - 🟢 Minikarta och stor karta med markörer (Pace 8)
-- 🔴 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
+- 🟢 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
 - 🟢 Kompass/pil mot hamnen (Pace 8)
 
 ### Story
@@ -368,7 +368,6 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ## Idéer (parkerade)
 *Saker vi kanske gör senare. Flyttas in i en Pace när de är beslutade.*
 - Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
-- Hastighetsmätare i HUD:en
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
 - DualSense-specialare: adaptiva triggers och ljusrampen i faction-färg (stöds inte direkt i Godot – kräver tillägg)
@@ -465,3 +464,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 8 – Påbörjad. Ny scripts/world_map.gd ritar en kartbild över hela världen (384 × 384, ca 5 m per pixel) i bakgrunden: biomfärger, skuggning för berg och dyner, vatten efter djup, tjockt vatten, lava och vägar. Minikarta nere till höger (scripts/minimap.gd) med norr uppåt, ca 160 m åt varje håll: spelaren som pil, fiender som röda prickar när de är nära, hamnen som ett hus – eller som en gul pil vid kanten när den är utanför.
 - 2026-11-29 – Pace 8 – Stor karta (scripts/big_map.gd) med M eller Create på DualSense; stängs med samma knapp eller ◯/Esc och pausar spelet medan den är öppen. Visar hela världen, platsnamnen, vägarna, hamnen, spelaren och fiender inom 250 m, med en förklaring till höger. Kompass överst i mitten (scripts/compass.gd) med N/NÖ/Ö … och en gul markör mot hamnen med avståndet (pilar vid kanten när hamnen är bakom). Fiender ritas i sin Faction-färg när den finns (Pace 7) – tills dess röda.
 - 2026-11-29 – Pace 9 steg 22 – Biomerna syns på kartan i sina färger, med en förklaring på den stora kartan. Alla steg i Pace 9 är klara – väntar på att Otto testar.
+- 2026-11-29 – Pace 8 – Samlad statuspanel nere till vänster med samma typsnitt och färger: skrov (mätare), fart i km/h + underlag, last (guld), förråd, material och kanoner. Panelen tonas ned till 45 % efter 4 s utan ändringar och fram igen när något händer (skada, reparation, upplockning, inlämning, skott); vid lågt skrov (under 30 %) syns den hela tiden. Rutan uppe till höger är borta. Hamnskylten har fast storlek på skärmen så att den inte täcker kompassen. Alla uppgifter i Pace 8 klara – väntar på att Otto testar.
