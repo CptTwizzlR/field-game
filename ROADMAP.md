@@ -206,7 +206,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 6 – Dela in öarna i biomer med egen markfärg: gräs, öken, träsk, snö, berg och vulkan/lava.
 - [x] Steg 7 – Underlaget påverkar körningen: grepp, fart och svängradie per biom, samlat i en tabell som är lätt att justera.
 - [x] Steg 8 – Olika slags vatten: lätt vatten och "tjockt"/tungt vatten som bromsar och gör skeppet trögare.
-- [ ] Steg 9 – Lava gör skada om man kör i den.
+- [x] Steg 9 – Lava gör skada om man kör i den.
 
 **Stämning**
 - [ ] Steg 10 – Ljus, färger och dimma som ger en övergiven känsla, med enkel variation per biom.
@@ -408,3 +408,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 6 – Sex biomer, fyra öar var: gräs (startön), öken (sanddyner), träsk (låg mark med vattenpölar), snö (vita toppar upp till ca 27 m), berg (gråa toppar upp till 28 m med snö överst) och vulkan (mörk kon med lavakrater). Största öarna blir vulkan/snö/berg. Egna markfärger för strand, land och höjder.
 - 2026-11-29 – Pace 9 steg 7 – Tabellen SURFACES i scripts/world.gd styr grepp, fart, sväng och rullmotstånd per underlag (gräs, sand, ökensand, träsk, snö, berg, aska). Uppmätt fart efter 2,5 s: gräs 12,3 – öken 8,8 – snö 8,6 – berg 6,7 – träsk 5,4 m/s; mest glid på snö. Underlaget visas i HUD:en nere till vänster. Gäller även fiender.
 - 2026-11-29 – Pace 9 steg 8 – Lätt vatten (vanligt) och tjockt vatten (tabellen WATER_TYPES i world.gd). Tjockt vatten ligger runt träsköarna och i 6 fläckar ute till havs (inte nära hamnen) och syns som grönbruna fläckar. Det bromsar (ca 3,8 m/s mot 8,6 i vanligt vatten), halverar svängen och ger mindre glid. Visas i HUD:en som underlag.
+- 2026-11-29 – Pace 9 steg 9 – Vulkanernas kratrar har en lysande lavayta. Den som kör i lavan tar 25 skada/s – spelaren får varningen "Lava! Skrovet brinner – kör därifrån!" och vibration; fiender tar också skada. Sluttningarna utanför kratern är ofarliga.

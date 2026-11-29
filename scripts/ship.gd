@@ -65,6 +65,9 @@ var _righting_torque := 4000.0
 var surface := "grass"   ## Underlaget skeppet kör på (se World.SURFACES)
 var _surface: Dictionary = {}
 var water_type := "light"  ## Vattnet skeppet flyter i (se World.WATER_TYPES)
+var on_lava := false       ## true när hjulen står i en vulkans lavakrater
+@export var lava_dps := 25.0  ## Skada per sekund i lava
+var _lava_warn_timer := 0.0
 var _water: Dictionary = {}
 var _surface_timer := 0.0
 var _world: Node
@@ -316,6 +319,8 @@ func _physics_process(delta: float) -> void:
 
 	ground_factor = _apply_suspension(up, delta)
 	water_factor = _apply_buoyancy()
+	if on_lava and ground_factor > 0.0:
+		_burn(delta)
 	# På land tar hjulen över; vattenstyrningen används när hjulen inte når botten
 	var sea := water_factor * (1.0 - ground_factor)
 
@@ -401,6 +406,20 @@ func _check_impact(delta: float) -> void:
 		_impact_timer = impact_cooldown
 
 
+## Lava: skrovet brinner. Spelaren tar skada (med varning och vibration),
+## fiender tar skada via take_damage.
+func _burn(delta: float) -> void:
+	if is_player:
+		Game.damage(lava_dps * delta)
+		_lava_warn_timer -= delta
+		if _lava_warn_timer <= 0.0:
+			_lava_warn_timer = 2.5
+			Game.message.emit("Lava! Skrovet brinner – kör därifrån!")
+			Game.rumble(0.6, 0.9, 0.4)
+	elif has_method("take_damage"):
+		call("take_damage", lava_dps * delta, null)
+
+
 ## Kollar vilket underlag skeppet står på några gånger i sekunden.
 func _update_surface(delta: float) -> void:
 	_surface_timer -= delta
@@ -411,6 +430,7 @@ func _update_surface(delta: float) -> void:
 	_surface = _world.SURFACES.get(surface, {})
 	water_type = _world.water_at(global_position.x, global_position.z)
 	_water = _world.WATER_TYPES.get(water_type, {})
+	on_lava = surface == "volcano" and _world.is_lava(global_position.x, global_position.z)
 
 
 ## Räknar ut motorkraften utifrån gas/broms och nuvarande fart.

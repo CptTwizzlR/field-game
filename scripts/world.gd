@@ -149,6 +149,7 @@ func _too_close(center: Vector2, radius: float) -> bool:
 func _ready() -> void:
 	add_to_group("world")
 	_build_terrain()
+	_add_lava()
 	_add_seabed()
 	_add_water()
 	_add_bounds()
@@ -403,6 +404,31 @@ static func ground_color(h: float) -> Color:
 	if h > -0.6:
 		return Color(0.78, 0.7, 0.5)    # sand
 	return Color(0.42, 0.4, 0.32).lerp(Color(0.25, 0.27, 0.25), clampf(-h / 4.0, 0.0, 1.0))
+
+
+## Lysande lavayta i varje vulkans krater, så att lavan syns och känns farlig.
+func _add_lava() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = LAVA_COLOR
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.3, 0.02)
+	mat.emission_energy_multiplier = 2.5
+	for island in islands:
+		if island.biome != "volcano":
+			continue
+		var c: Vector2 = island.center
+		var disc := CylinderMesh.new()
+		var r: float = island.radius * (1.0 - LAVA_INNER) * 1.15
+		disc.top_radius = r
+		disc.bottom_radius = r
+		disc.height = 0.05
+		disc.radial_segments = 32
+		disc.material = mat
+		var node := MeshInstance3D.new()
+		node.mesh = disc
+		node.position = Vector3(c.x, height_at(c.x, c.y) + 0.15, c.y)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
 
 
 # --- Havsbotten, vatten och kanter ------------------------------------------------
