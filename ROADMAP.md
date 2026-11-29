@@ -72,7 +72,7 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 1 – Känslan i farkosten 🔨 Pågår
+## Pace 1 – Känslan i farkosten ✅ Klar
 **Mål:** Att köra runt ska kännas bra innan vi bygger mer.
 **Klart när:** Otto har testat webbversionen och godkänt körkänslan.
 
@@ -88,15 +88,15 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 2 – Ut och hem 📝 Planerad
+## Pace 2 – Ut och hem 🔨 Pågår
 **Mål:** Grundloopen: åk ut, samla skatter, åk hem och lämna in.
 **Klart när:** Man kan samla skatter och lämna in dem vid dockan.
 
-- [ ] En enkel docka/hamn (placeholder) där spelaren startar
-- [ ] Skatter utplacerade i världen som plockas upp när man kör på dem
-- [ ] HUD-räknare: skatter ombord
-- [ ] Inlämning: kör in i dockan → skatterna flyttas till förrådet (egen räknare)
-- [ ] Nya skatter dyker upp när de gamla är upplockade
+- [x] En enkel docka/hamn (placeholder) där spelaren startar
+- [x] Skatter utplacerade i världen som plockas upp när man kör på dem
+- [x] HUD-räknare: skatter ombord
+- [x] Inlämning: kör in i dockan → skatterna flyttas till förrådet (egen räknare)
+- [x] Nya skatter dyker upp när de gamla är upplockade
 
 ---
 
@@ -222,9 +222,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
-- 🔴 Skatter att plocka upp (Pace 2)
-- 🔴 Räknare för last och förråd (Pace 2)
-- 🔴 Inlämning vid dockan (Pace 2)
+- 🟢 Skatter att plocka upp (Pace 2)
+- 🟢 Räknare för last och förråd (Pace 2)
+- 🟢 Inlämning vid dockan (Pace 2)
 
 ### Uppgraderingar
 - 🔴 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
@@ -234,7 +234,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Fart, acceleration, svängar, lastutrymme (Pace 3)
 
 ### Port / Bas
-- 🔴 Enkel docka/hamn som startpunkt (Pace 2)
+- 🟢 Enkel docka/hamn som startpunkt (Pace 2)
 - 🔴 Säker zon (Pace 4)
 - 🔴 Dockan som Blender-modell (Pace 5)
 - 🔴 Hamnuppgraderingar och hamnnivå (Pace 6)
@@ -285,6 +285,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Hastighetsmätare i HUD:en
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
+- Olika sorters skatter med olika värde (t.ex. skrot, guld, sällsynta kistor)
+- Ljud när man plockar upp och lämnar in skatter
 
 ---
 
@@ -315,3 +317,8 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 1 – Alla uppgifter klara och publicerade – väntar på att Otto testar och godkänner körkänslan.
 - 2026-11-29 – Planering – Skeppets delar (Black Flag-inspirerat): Pace 10 utökad, vapen i Pace 11, enkel bredsida i Pace 4.
 - 2026-11-29 – Planering – Vapnen görs om senare: vapenlistan borttagen, Pace 11 väntar på planering. Enkel bredsida kvar i Pace 4.
+- 2026-11-29 – Pace 1 – Godkänd av Otto, satt till ✅. Pace 2 påbörjad.
+- 2026-11-29 – Pace 2 – Hamn vid stranden (brygga, förrådshus, flagga, markerad inlämningszon) där skeppet startar.
+- 2026-11-29 – Pace 2 – 12 skattkistor på land och flytande i vattnet, med ljuspelare så de syns på håll; plockas upp när man kör på dem.
+- 2026-11-29 – Pace 2 – HUD-räknare för skatter ombord och i förrådet; inlämning i hamnzonen med meddelande "+N skatter till förrådet!".
+- 2026-11-29 – Pace 2 – Ny skatt dyker upp på en slumpad plats 4 s efter varje upplockning. Alla uppgifter klara och publicerade – väntar på att Otto testar.

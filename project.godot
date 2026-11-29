@@ -9,6 +9,10 @@ config/name="Field Game"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
+[autoload]
+
+Game="*res://scripts/game_state.gd"
+
 [display]
 
 window/size/viewport_width=1280

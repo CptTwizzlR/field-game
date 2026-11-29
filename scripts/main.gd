@@ -1,11 +1,13 @@
 extends Node3D
 ## Bygger världen i kod: himmel, ljus, en ö med strand och insjö, hav runt om,
-## några hinder, amfibieskeppet, kameran och HUD:en.
+## några hinder, hamnen, skatter, amfibieskeppet, kameran och HUD:en.
 ## Byt gärna ut delar mot riktiga scener/modeller från Blender allteftersom.
 
 const ShipScript := preload("res://scripts/ship.gd")
 const FollowCameraScript := preload("res://scripts/follow_camera.gd")
 const HudScript := preload("res://scripts/hud.gd")
+const HarborScript := preload("res://scripts/harbor.gd")
+const TreasureScript := preload("res://scripts/treasure.gd")
 
 const WATER_LEVEL := 0.0
 const TERRAIN_SIZE := 160    ## Terrängens storlek i meter (1 m mellan punkterna)
@@ -13,12 +15,21 @@ const LAND_HEIGHT := 1.0     ## Höjden på ön
 const SEABED := -4.0         ## Havsbottnens djup
 const COAST_RADIUS := 42.0   ## Ungefärligt avstånd från mitten till strandlinjen
 const WORLD_LIMIT := 110.0   ## Osynliga väggar så man inte seglar ut ur världen
-const SHIP_START := Vector2(0, -14)  ## Startplats (x, z), skeppet tittar mot havet (-Z)
+const HARBOR_POS := Vector2(0, -38)  ## Hamnen ligger vid stranden (x, z), havet åt -Z
+const SHIP_START := Vector2(0, -32)  ## Startplats i hamnen, skeppet tittar mot havet (-Z)
+const TREASURE_COUNT := 12           ## Så många skatter finns ute i världen samtidigt
+const TREASURE_RESPAWN_SECONDS := 4.0
+const TREASURE_MIN_DIST_HARBOR := 22.0
+const TREASURE_MAX_RADIUS := 85.0
+
+var _obstacles: Array[Vector3] = []  ## Hindrens positioner, så skatter inte hamnar i dem
+var _rng := RandomNumberGenerator.new()
 
 var _noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
+	_rng.seed = 2026
 	_noise.seed = 7
 	_noise.frequency = 0.02
 	_add_environment()
@@ -27,6 +38,9 @@ func _ready() -> void:
 	_add_water()
 	_add_bounds()
 	_add_obstacles()
+	_add_harbor()
+	for i in TREASURE_COUNT:
+		_spawn_treasure()
 	var ship := _add_ship()
 	_add_camera(ship)
 	add_child(HudScript.new())
@@ -197,10 +211,11 @@ func _add_obstacles() -> void:
 		var h := height_at(x, z)
 		if h < 0.7:
 			continue  # bara på land
-		if absf(x) < 8.0 and z < 0.0:
-			continue  # håll vägen från start ner till havet fri
+		if Vector2(x, z).distance_to(HARBOR_POS) < 18.0:
+			continue  # håll hamnen fri
 		var s := Vector3(rng.randf_range(1.5, 3.5), rng.randf_range(1.5, 4), rng.randf_range(1.5, 3.5))
 		_add_box(Vector3(x, h + s.y / 2.0 - 0.2, z), s, Color(0.55, 0.45, 0.35))
+		_obstacles.append(Vector3(x, maxf(s.x, s.z), z))  # y = ungefärlig storlek
 		placed += 1
 
 
@@ -227,9 +242,56 @@ func _flat_material(color: Color) -> StandardMaterial3D:
 	return mat
 
 
+func _add_harbor() -> void:
+	var harbor := Node3D.new()
+	harbor.name = "Harbor"
+	harbor.set_script(HarborScript)
+	harbor.position = Vector3(HARBOR_POS.x, 0.0, HARBOR_POS.y)
+	add_child(harbor)
+
+
+## Lägger ut en ny skatt på en slumpad plats: på land eller flytande i vattnet,
+## inte för nära hamnen och inte inuti ett hinder.
+func _spawn_treasure() -> void:
+	var pos := Vector3.ZERO
+	for attempt in 200:
+		var angle := _rng.randf() * TAU
+		var dist := sqrt(_rng.randf()) * TREASURE_MAX_RADIUS  # jämnt fördelat över ytan
+		var x := cos(angle) * dist
+		var z := sin(angle) * dist
+		if Vector2(x, z).distance_to(HARBOR_POS) < TREASURE_MIN_DIST_HARBOR:
+			continue
+		if _near_obstacle(x, z):
+			continue
+		var h := height_at(x, z)
+		if h > -0.3 and h < 0.4:
+			continue  # inte precis i strandkanten, där ser det konstigt ut
+		# På land ligger kistan på marken, i vattnet flyter den på ytan
+		pos = Vector3(x, h + 0.1 if h > 0.0 else WATER_LEVEL - 0.15, z)
+		break
+	var treasure := Area3D.new()
+	treasure.set_script(TreasureScript)
+	treasure.position = pos
+	treasure.collected.connect(_on_treasure_collected)
+	add_child(treasure)
+
+
+func _near_obstacle(x: float, z: float) -> bool:
+	for o in _obstacles:
+		if Vector2(x, z).distance_to(Vector2(o.x, o.z)) < o.y + 2.5:
+			return true
+	return false
+
+
+## En skatt plockades upp: lägg ut en ny någon annanstans efter en stund.
+func _on_treasure_collected(_treasure: Area3D) -> void:
+	get_tree().create_timer(TREASURE_RESPAWN_SECONDS).timeout.connect(_spawn_treasure)
+
+
 func _add_ship() -> RigidBody3D:
 	var ship := RigidBody3D.new()
 	ship.name = "Ship"
+	ship.add_to_group("player")
 	ship.set_script(ShipScript)
 	ship.position = Vector3(SHIP_START.x, height_at(SHIP_START.x, SHIP_START.y) + 1.5, SHIP_START.y)
 	add_child(ship)
