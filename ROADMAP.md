@@ -331,7 +331,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 15 – Kameran uppifrån 📝 Planerad
+## Pace 15 – Kameran uppifrån 🔨 Pågår
 **Mål:** En nästan top-down-kamera, lite snett uppifrån och mer utzoomad, så att man ser skeppet och mer av världen runt omkring.
 **Klart när:** Otto har provat vinklarna, valt en, och tycker att det är lätt att se vart man kör, var fienderna är och var skatterna ligger.
 
@@ -339,7 +339,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 > **Till Claude Code:** Ett steg per push. Kamerans vinklar och avstånd ligger i en tabell överst i follow_camera.gd så att de är lätta att justera.
 
-- [ ] Steg 1 – Ny grundvinkel: kameran tittar nästan rakt ner, 10° från lodrätt (dvs. 80° nedåt), och är mer utzoomad än nu (start ca 8 m ovanför det 1,3 m långa skeppet). Skeppet ligger mitt i bilden. Körkänslan och styrningen ändras inte.
+- [x] Steg 1 – Ny grundvinkel: kameran tittar nästan rakt ner, 10° från lodrätt (dvs. 80° nedåt), och är mer utzoomad än nu (start ca 8 m ovanför det 1,3 m långa skeppet). Skeppet ligger mitt i bilden. Körkänslan och styrningen ändras inte.
 - [ ] Steg 2 – Provläge så att Otto kan jämföra: en tangent/knapp (t.ex. C / L3) växlar mellan tre förslag – 10°, 25° och 40° från lodrätt – och visar kort vilken som är vald. Otto väljer, och den blir standard (provläget tas sedan bort).
 - [ ] Steg 3 – Vridning: prova både att kameran vrider sig med skeppet (som nu) och att norr alltid är uppåt, som ett läge i provläget. Otto väljer.
 - [ ] Steg 4 – Zoom: mushjulet och höger spak upp/ned zoomar in och ut inom ett rimligt spann (närmast så att skeppet syns tydligt, längst ut så att man ser ungefär ett kvarter av minikartan). Höger spak åt sidan vrider som förut.
@@ -560,3 +560,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 13 steg 7 – Kontroll med den låga kameran: dimman ger ett mjukt dis från kattens höjd och ritavståndet (FOG_END) fungerar som förut – den låga kameran ser mindre, så färre trianglar ritas (vid hamnen ca 300 000 mot 465 000 innan Pace 13). Antalet ritanrop hade däremot ökat av besättningen (ca 12 delar per katt) och småstenarna: nu slås varje katt ihop till en modell (kropp+huvud) och småstenarna är små exemplar av de vanliga stenblocken. Från utsiktsplatsen 247 ritanrop (före sammanslagningen 317, innan Pace 13 233). Bildrutetid för skript/fysik oförändrad (ca 7 ms). Alla steg i Pace 13 klara – väntar på att Otto testar.
 - 2026-11-29 – Planering – Pace 14 – Bygg rätt tillagd (balansfil, datafiler, seedad slump, sparfil med version) och arbetsregeln "Fördjupa innan du lägger till".
 - 2026-11-29 – Planering – Pace 15 – Kameran uppifrån tillagd: nästan top-down (ca 10° från lodrätt), mer utzoomad, provläge med tre vinklar så att Otto kan välja. Ersätter kattkameran från Pace 13 steg 2.
+- 2026-11-29 – Pace 15 steg 1 – Ny kamera i scripts/follow_camera.gd: tittar ned 10° från lodrätt från 8 m ovanför skeppet (synfält 60°), skeppet mitt i bilden. Vinkel, höjd, synfält och hur snabbt kameran följer ligger i tabellen CAMERA överst i filen. Vrida kameran åt sidan fungerar som förut (höger spak åt sidan, J/L, höger musknapp); att luta upp/ned är borttaget. Körkänslan och styrningen är oförändrade.
