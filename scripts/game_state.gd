@@ -53,8 +53,9 @@ func _process(delta: float) -> void:
 		invulnerable_time = maxf(invulnerable_time - delta, 0.0)
 
 
-## Nollställer allt inför en ny omgång.
+## Nollställer allt inför en ny omgång (slumpen börjar om från världsfröet).
 func reset() -> void:
+	SeededRandom.reset()
 	for kind in cargo_kinds():
 		onboard[kind] = 0
 		storage[kind] = 0
@@ -231,7 +232,7 @@ func _refill_offers(just_bought: String = "") -> void:
 	for id in upgrades:
 		if upgrade_levels[id] < MAX_LEVEL and not offers.has(id) and id != just_bought:
 			candidates.append(id)
-	candidates.shuffle()
+	SeededRandom.shuffle(candidates, SeededRandom.stream("offers"))
 	while offers.size() < Balance.UPGRADE_OFFER_COUNT and not candidates.is_empty():
 		offers.append(candidates.pop_back())
 	# Om inget annat finns kvar får den nyss köpta komma tillbaka

@@ -393,6 +393,7 @@ func fire_broadside(side: int) -> bool:
 		return false
 	_broadside_timer[side] = broadside_cooldown
 	var right := global_basis.x
+	var spread := SeededRandom.stream("cannon")  # spridningen påverkar träffar → seedad
 	for i in 3:
 		var local := Vector3(side * 1.35, 0.55, -1.4 + i * 1.4) * _s
 		var ball := Node3D.new()
@@ -401,7 +402,7 @@ func fire_broadside(side: int) -> bool:
 		ball.damage = cannonball_damage
 		# Flack bana så att kulorna träffar ett lågt skrov i bredsidans räckvidd (ca 8–22 m)
 		ball.velocity = linear_velocity + right * side * cannonball_speed + Vector3.UP * 2.0 \
-				+ Vector3(randf_range(-0.6, 0.6), randf_range(-0.3, 0.3), randf_range(-0.6, 0.6))
+				+ Vector3(spread.randf_range(-0.6, 0.6), spread.randf_range(-0.3, 0.3), spread.randf_range(-0.6, 0.6))
 		get_parent().add_child(ball)
 		ball.global_position = global_transform * local
 	if is_player:

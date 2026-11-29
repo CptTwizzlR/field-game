@@ -24,6 +24,8 @@ signal sunk(enemy: RigidBody3D)
 @export var sleep_distance := 350.0  ## Längre bort än så från spelaren pausas fienden
 
 var difficulty := 0.0  ## 0 = lätt, 1 = svår
+var patrol_seed := 0    ## Frö för patrullvägarna (sätts från världsfröet, se SeededRandom)
+var _patrol_rng := RandomNumberGenerator.new()
 
 enum State { PATROL, CHASE }
 
@@ -72,6 +74,7 @@ func _ready() -> void:
 	super._ready()
 	contact_range *= _s
 	add_to_group("enemy")
+	_patrol_rng.seed = patrol_seed
 	hp = max_hp
 	_pick_waypoint()
 	_build_hp_bar()
@@ -212,8 +215,8 @@ func _read_controls() -> Vector2:
 
 func _pick_waypoint() -> void:
 	for attempt in 20:
-		var angle := randf() * TAU
-		var p := home + Vector3(cos(angle), 0, sin(angle)) * randf_range(8.0, patrol_radius)
+		var angle := _patrol_rng.randf() * TAU
+		var p := home + Vector3(cos(angle), 0, sin(angle)) * _patrol_rng.randf_range(8.0, patrol_radius)
 		if _flat_dist(p, harbor_pos) > harbor_radius + harbor_avoid_margin + 8.0:
 			_waypoint = p
 			return

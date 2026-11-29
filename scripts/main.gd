@@ -36,7 +36,6 @@ const WRECK_COUNT := 20             ## Skeppsvrak på stränderna
 var _ship: RigidBody3D
 
 var _obstacles: Array[Vector3] = []  ## Hindrens positioner, så skatter inte hamnar i dem
-var _rng := RandomNumberGenerator.new()
 
 var world: Node3D  ## Land, terräng och vatten (world.gd)
 var vegetation: Node3D  ## Träd, buskar och stenar (vegetation.gd)
@@ -47,7 +46,6 @@ var _sun: DirectionalLight3D
 
 
 func _ready() -> void:
-	_rng.seed = 2026
 	_add_environment()
 	_add_sun()
 	world = WorldScript.new()
@@ -210,14 +208,15 @@ func _add_harbor() -> void:
 ## Lägger ut en ny skatt på en slumpad plats: på land eller flytande i vattnet,
 ## inte för nära hamnen och inte inuti ett hinder.
 func _spawn_treasure() -> void:
+	var rng := SeededRandom.stream("treasure_spawn")
 	var pos := Vector3.ZERO
 	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
-	var on_land := _rng.randf() < Balance.TREASURE_ON_LAND_CHANCE  # nedgrävd på land, annars i ett vrak i vattnet
+	var on_land := rng.randf() < Balance.TREASURE_ON_LAND_CHANCE  # nedgrävd på land, annars i ett vrak i vattnet
 	for attempt in 200:
-		var x := _rng.randf_range(-limit, limit)
-		var z := _rng.randf_range(-limit, limit)
+		var x := rng.randf_range(-limit, limit)
+		var z := rng.randf_range(-limit, limit)
 		if on_land:
-			var lp: Vector2 = world.random_land_point(_rng)
+			var lp: Vector2 = world.random_land_point(rng)
 			if lp != Vector2.INF:
 				x = lp.x
 				z = lp.y
@@ -278,12 +277,13 @@ func _add_vegetation() -> void:
 ## Placerar en fiende på en slumpad plats en bit från hamnen och från spelaren,
 ## högst max_dist meter från hamnen.
 func _spawn_enemy(max_dist: float = INF) -> void:
+	var rng := SeededRandom.stream("enemy_spawn")
 	var pos := Vector3(300, 1.5, 300)
 	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
 	for attempt in 200:
-		var p := Vector2(_rng.randf_range(-limit, limit), _rng.randf_range(-limit, limit))
+		var p := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
 		if max_dist < INF:
-			p = HARBOR_POS + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(ENEMY_MIN_DIST_HARBOR, max_dist)
+			p = HARBOR_POS + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(ENEMY_MIN_DIST_HARBOR, max_dist)
 		if p.distance_to(HARBOR_POS) < ENEMY_MIN_DIST_HARBOR or _near_obstacle(p.x, p.y) \
 				or not world.is_good_spot(p.x, p.y):
 			continue
@@ -295,10 +295,11 @@ func _spawn_enemy(max_dist: float = INF) -> void:
 	enemy.set_script(EnemyScript)
 	enemy.name = "Enemy"
 	enemy.position = pos
-	enemy.rotation.y = _rng.randf() * TAU
+	enemy.rotation.y = rng.randf() * TAU
 	enemy.home = pos
 	enemy.harbor_pos = Vector3(HARBOR_POS.x, 0, HARBOR_POS.y)
 	enemy.player = _ship
+	enemy.patrol_seed = SeededRandom.stream("patrol").randi()  # egen patrullslump per fiende
 	# Lättare fiender nära hamnen, svårare längre ut
 	var dist_harbor := Vector2(pos.x, pos.z).distance_to(HARBOR_POS)
 	enemy.set_difficulty(clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0))
@@ -309,19 +310,20 @@ func _spawn_enemy(max_dist: float = INF) -> void:
 ## En fiende sjönk: släpp drops där den låg och skicka ut en ny fiende senare.
 func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 	var at := enemy.global_position
+	var rng := SeededRandom.stream("drops")
 	var drops: Array[String] = []
-	for i in _rng.randi_range(Balance.DROP_TREASURE.x, Balance.DROP_TREASURE.y):
+	for i in rng.randi_range(Balance.DROP_TREASURE.x, Balance.DROP_TREASURE.y):
 		drops.append("treasure")
-	for i in _rng.randi_range(Balance.DROP_CARGO.x, Balance.DROP_CARGO.y):
+	for i in rng.randi_range(Balance.DROP_CARGO.x, Balance.DROP_CARGO.y):
 		var cargo := GameData.item_ids("cargo")
-		drops.append(cargo[_rng.randi() % cargo.size()])
-	for i in _rng.randi_range(Balance.DROP_PLANK.x, Balance.DROP_PLANK.y):
+		drops.append(cargo[SeededRandom.stream("cargo").randi() % cargo.size()])
+	for i in rng.randi_range(Balance.DROP_PLANK.x, Balance.DROP_PLANK.y):
 		drops.append("plank")
-	if _rng.randf() < Balance.DROP_WRECK_CHANCE:
+	if rng.randf() < Balance.DROP_WRECK_CHANCE:
 		drops.append("wreck")
 	for i in drops.size():
-		var angle := TAU * i / drops.size() + _rng.randf() * 0.5
-		var offset := Vector3(cos(angle), 0, sin(angle)) * _rng.randf_range(0.6, 2.0)  # kattskala
+		var angle := TAU * i / drops.size() + rng.randf() * 0.5
+		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.6, 2.0)  # kattskala
 		_spawn_drop(drops[i], at + offset)
 	Game.message.emit("Fienden sjönk!")
 	get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
