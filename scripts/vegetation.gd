@@ -94,8 +94,9 @@ func _build_tile(origin: Vector2) -> void:
 			var s := rng.randf_range(0.7, 1.3)
 			if kind == "pebble":
 				# Småsten = ett litet exemplar av biomens stenblock (samma modell, färre ritanrop)
-				kind = "desert_rock" if biome == "desert" else "boulder"
-				s = rng.randf_range(0.16, 0.24) * (1.4 if kind == "desert_rock" else 1.0)
+				# Egen grupp ("pebble:…"), så att småstenarna kan sluta ritas långt bort
+				kind = "pebble:" + ("desert_rock" if biome == "desert" else "boulder")
+				s = rng.randf_range(0.16, 0.24) * (1.4 if kind == "pebble:desert_rock" else 1.0)
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
 			if kind == "dead_tree":
 				basis = basis.rotated(Vector3(1, 0, 0), rng.randf_range(-0.15, 0.15))  # lutar lite
@@ -119,12 +120,14 @@ func _build_tile(origin: Vector2) -> void:
 			mm.set_instance_transform(i, list[i])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mm
-		node.visibility_range_end = VIEW_DISTANCE
+		# Små saker bara nära kameran (syns ändå inte långt uppifrån), resten till dimman
+		node.visibility_range_end = WorldScale.DETAIL_DISTANCE if _is_small(kind) else VIEW_DISTANCE
 		add_child(node)
 		count += list.size()
-		if COLLIDERS.has(kind) or CAMERA_ONLY.has(kind):
-			var c: Array = COLLIDERS.get(kind, CAMERA_ONLY.get(kind))
-			var target := body if COLLIDERS.has(kind) else soft
+		var base_kind: String = kind.trim_prefix("pebble:")  # småsten krockar som ett litet stenblock
+		if COLLIDERS.has(base_kind) or CAMERA_ONLY.has(base_kind):
+			var c: Array = COLLIDERS.get(base_kind, CAMERA_ONLY.get(base_kind))
+			var target := body if COLLIDERS.has(base_kind) else soft
 			for t: Transform3D in list:
 				var s := t.basis.get_scale().x
 				var col := CollisionShape3D.new()
@@ -141,9 +144,16 @@ func _build_tile(origin: Vector2) -> void:
 			b.free()
 
 
+## Små saker som bara ritas nära kameran (WorldScale.DETAIL_DISTANCE).
+func _is_small(kind: String) -> bool:
+	return kind in ["bush", "reeds"] or kind.begins_with("pebble:")
+
+
 # --- Modeller (byggs av enkla former, med färg i hörnen) ---------------------------
 
 func _mesh(kind: String) -> Mesh:
+	if kind.begins_with("pebble:"):
+		return _mesh(kind.trim_prefix("pebble:"))  # samma modell som stenblocket, fast liten
 	if _meshes.has(kind):
 		return _meshes[kind]
 	var st := SurfaceTool.new()

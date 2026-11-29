@@ -139,7 +139,8 @@ func _mat(color: Color) -> Material:
 	return PropMaterial.colored(color)  # blir genomskinligt när det skymmer skeppet
 
 
-func _box(parent: Node3D, size: Vector3, pos: Vector3, rot: Vector3, color: Color, collide := false) -> void:
+func _box(parent: Node3D, size: Vector3, pos: Vector3, rot: Vector3, color: Color, collide := false,
+		view_distance: float = VIEW_DISTANCE) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = _mat(color)
@@ -147,7 +148,7 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, rot: Vector3, color: Colo
 	node.mesh = mesh
 	node.position = pos
 	node.rotation = rot
-	node.visibility_range_end = VIEW_DISTANCE
+	node.visibility_range_end = view_distance
 	parent.add_child(node)
 	if collide and parent is StaticBody3D:
 		var col := CollisionShape3D.new()
@@ -215,11 +216,14 @@ func _build_fences(road: PackedVector2Array) -> void:
 			var h: float = world.height_at(p.x, p.y)
 			if h > 0.5 and _rng.randf() > 0.15:  # några stolpar saknas
 				var lean := Vector3(_rng.randf_range(-0.15, 0.15), 0, _rng.randf_range(-0.15, 0.15))
-				_box(node, Vector3(0.14, 1.2, 0.14), Vector3(p.x, h + 0.5, p.y), lean, post_color, true)
+				# Staketen är små detaljer: ritas bara nära kameran
+				_box(node, Vector3(0.14, 1.2, 0.14), Vector3(p.x, h + 0.5, p.y), lean, post_color, true,
+						WorldScale.DETAIL_DISTANCE)
 				if _rng.randf() > 0.3:  # och några slanor
 					var q := p + dir * 1.5
 					_box(node, Vector3(0.08, 0.1, 3.0), Vector3(q.x, h + 0.8, q.y),
-							Vector3(0, atan2(dir.x, dir.y), _rng.randf_range(-0.1, 0.1)), post_color)
+							Vector3(0, atan2(dir.x, dir.y), _rng.randf_range(-0.1, 0.1)), post_color, false,
+							WorldScale.DETAIL_DISTANCE)
 			k += 3.0
 
 

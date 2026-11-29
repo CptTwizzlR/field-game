@@ -486,10 +486,17 @@ func _build_chunk(origin: Vector2) -> void:
 	body.name = "Chunk_%d_%d" % [int(origin.x), int(origin.y)]
 	body.collision_layer = WorldScale.LAYER_SOLID | (1 << (WorldScale.LAYER_GROUND - 1))  # fast + mark
 	body.position = Vector3(origin.x, 0, origin.y)
+	# Nära: full upplösning. Långt bort: en grövre version med varannan punkt.
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.mesh = mesh
-	mesh_node.visibility_range_end = VIEW_DISTANCE  # rita inte land långt bort
+	mesh_node.visibility_range_end = WorldScale.TERRAIN_LOD_DISTANCE
 	body.add_child(mesh_node)
+	var far_node := MeshInstance3D.new()
+	far_node.mesh = _coarse_mesh(verts, normals, colors, n)
+	far_node.visibility_range_begin = WorldScale.TERRAIN_LOD_DISTANCE
+	far_node.visibility_range_end = VIEW_DISTANCE  # rita inte land långt bort
+	far_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # skuggor finns bara nära
+	body.add_child(far_node)
 	# Höjdkarta för kollision. Den har alltid 1 enhet mellan punkterna, så den skalas
 	# lika mycket åt alla håll med spacing – därför delades höjderna med spacing ovan.
 	var shape := HeightMapShape3D.new()
@@ -503,6 +510,36 @@ func _build_chunk(origin: Vector2) -> void:
 	body.add_child(col)
 	add_child(body)
 	_chunk_count += 1
+
+
+## Grov version av en terrängbit: varannan punkt åt varje håll (kanterna är kvar, så
+## att den passar ihop med grannarna). n = punkter per sida i den fina versionen.
+func _coarse_mesh(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, n: int) -> ArrayMesh:
+	var m := (n - 1) / 2 + 1
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var c := PackedColorArray()
+	for zi in m:
+		for xi in m:
+			var i := (zi * 2) * n + xi * 2
+			v.append(verts[i])
+			nr.append(normals[i])
+			c.append(colors[i])
+	var idx := PackedInt32Array()
+	for zi in m - 1:
+		for xi in m - 1:
+			var i := zi * m + xi
+			idx.append_array([i, i + 1, i + m, i + 1, i + m + 1, i + m])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = nr
+	arrays[Mesh.ARRAY_COLOR] = c
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _terrain_mat)
+	return mesh
 
 
 ## Markfärg i en punkt: biomernas färger blandade efter hur mycket av varje som finns där.

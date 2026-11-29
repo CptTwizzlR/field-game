@@ -33,6 +33,13 @@ const FOG_END := 350.0
 ## Närmare in styr kamerans "far"-plan (följer dimman), så inget ritas i onödan.
 const VIEW_MAX := 700.0
 
+## Prestanda utzoomat (Pace 18 steg 6):
+## Små detaljer (buskar, vass, småsten, staketstolpar) ritas bara så här nära kameran (m).
+const DETAIL_DISTANCE := 170.0
+## Terrängbitar längre bort än så här (m, till bitens mitt) ritas i en grövre version
+## med hälften så många punkter åt varje håll (en fjärdedel av trianglarna).
+const TERRAIN_LOD_DISTANCE := 230.0
+
 ## Avstånd i meter mellan terrängens punkter (lägre = finare, men tyngre för webben).
 const TERRAIN_SPACING := 2.0
 
