@@ -1,5 +1,5 @@
 extends Node3D
-## Bygger spelet i kod: himmel, ljus, världen (world.gd: öar, terräng, vatten),
+## Bygger spelet i kod: himmel, ljus, världen (world.gd: land, terräng, vatten),
 ## några hinder, hamnen, skatter, fiender, amfibieskeppet, kameran och HUD:en.
 ## Här hanteras också vad som händer när fiender sjunker (drops) och när spelarens
 ## skepp sjunker (lasten försvinner och man börjar om i hamnen).
@@ -15,8 +15,10 @@ const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
 
 const WATER_LEVEL := 0.0
-const HARBOR_POS := Vector2(0, -38)  ## Hamnen ligger vid stranden (x, z), havet åt -Z
-const SHIP_START := Vector2(0, -32)  ## Startplats i hamnen, skeppet tittar mot havet (-Z)
+## Hamnen ligger vid stranden söder om världens "hem" (räknas fram när världen finns),
+## havet åt -Z. Skeppet startar en bit upp på land i hamnen.
+var HARBOR_POS := Vector2(0, -38)
+var SHIP_START := Vector2(0, -32)
 const TREASURE_COUNT := 60           ## Så många skatter finns ute i världen samtidigt
 const TREASURE_RESPAWN_SECONDS := 4.0
 const TREASURE_MIN_DIST_HARBOR := 22.0
@@ -28,6 +30,8 @@ const ENEMY_MIN_DIST_PLAYER := 120.0  ## … och inte precis bredvid spelaren
 const ENEMY_EASY_RADIUS := 150.0
 const ENEMY_HARD_RADIUS := 850.0
 const SPAWN_EDGE_MARGIN := 60.0       ## Håll saker en bit från världskanten
+const RUIN_COUNT := 110             ## Ruiner på land (murar, tankar, containrar, torn)
+const WRECK_COUNT := 20             ## Skeppsvrak på stränderna
 const NEAR_ENEMY_COUNT := 4           ## Så många fiender startar nära hamnen …
 const NEAR_ENEMY_RADIUS := 400.0      ## … inom det här avståndet
 const DROP_LIFETIME := 45.0           ## Sekunder som drops ligger kvar
@@ -50,6 +54,9 @@ func _ready() -> void:
 	world = WorldScript.new()
 	world.name = "World"
 	add_child(world)
+	# Hamnen vid stranden, skeppet 6 m upp på land
+	HARBOR_POS = world.find_shore(world.HOME, Vector2(0, -1)) + Vector2(0, 2)
+	SHIP_START = HARBOR_POS + Vector2(0, 6)
 	_add_obstacles()
 	_add_harbor()
 	for i in TREASURE_COUNT:
@@ -130,29 +137,28 @@ func _add_atmosphere() -> void:
 func _add_obstacles() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
-	for island in world.islands:
-		var c: Vector2 = island.center
-		var radius: float = island.radius
-		var count := 8 if c == Vector2.ZERO else roundi(radius / 12.0)
-		var placed := 0
-		var tries := 0
-		while placed < count and tries < count * 40:
-			tries += 1
-			var p := c + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * radius * 0.85
+	# Ruiner på land: ungefär en per 7 000 m² land
+	for i in RUIN_COUNT:
+		for attempt in 20:
+			var p: Vector2 = world.random_land_point(rng)
+			if p == Vector2.INF:
+				break
 			var h := height_at(p.x, p.y)
-			if h < 0.7 or world.is_lava(p.x, p.y) or absf(height_at(p.x + 3.0, p.y) - h) > 1.5:
-				continue  # bara på land, inte i lava eller i branta backar
+			if world.is_lava(p.x, p.y) or absf(height_at(p.x + 3.0, p.y) - h) > 1.5:
+				continue  # inte i lava eller i branta backar
 			var kind: String = Ruins.KINDS_LAND[rng.randi() % Ruins.KINDS_LAND.size()]
 			if _place_ruin(kind, p, h - 0.2, rng):
-				placed += 1
-		# Vrak på stranden / i grunt vatten
-		var wrecks := rng.randi_range(0, 2) if radius > 25.0 else 0
-		for i in wrecks:
-			for attempt in 30:
-				var p := c + Vector2.from_angle(rng.randf() * TAU) * radius * rng.randf_range(1.0, 1.25)
-				var h := height_at(p.x, p.y)
-				if h > -2.2 and h < 0.3 and _place_ruin("wreck", p, h, rng):
-					break
+				break
+	# Vrak på stränderna och i grunt vatten
+	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
+	var wrecks := 0
+	for attempt in 3000:
+		if wrecks >= WRECK_COUNT:
+			break
+		var p := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
+		var h := height_at(p.x, p.y)
+		if h > -2.2 and h < 0.3 and _place_ruin("wreck", p, h, rng):
+			wrecks += 1
 
 
 ## Placerar en ruin om det finns plats (inte i hamnen, inte ovanpå en annan ruin).
@@ -186,15 +192,14 @@ func _spawn_treasure() -> void:
 	var pos := Vector3.ZERO
 	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
 	for attempt in 200:
-		# Hälften av skatterna på öarna, resten ute på havet
+		# Hälften av skatterna på land, resten ute på vattnet
 		var x := _rng.randf_range(-limit, limit)
 		var z := _rng.randf_range(-limit, limit)
 		if attempt < 150 and _rng.randf() < 0.5:
-			var island: Dictionary = world.islands[_rng.randi() % world.islands.size()]
-			var a := _rng.randf() * TAU
-			var d: float = sqrt(_rng.randf()) * island.radius * 0.9
-			x = island.center.x + cos(a) * d
-			z = island.center.y + sin(a) * d
+			var lp: Vector2 = world.random_land_point(_rng)
+			if lp != Vector2.INF:
+				x = lp.x
+				z = lp.y
 		if Vector2(x, z).distance_to(HARBOR_POS) < TREASURE_MIN_DIST_HARBOR:
 			continue
 		if _near_obstacle(x, z):

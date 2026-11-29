@@ -1,42 +1,40 @@
 extends Node3D
-## Världen: öar, terräng, havsbotten, vatten och världskanter (Pace 9).
+## Världen: sammanhängande landmassor, terräng, havsbotten, vatten och kanter (Pace 9).
+##
+## Landet tas fram med brus (ingen lista med öar): ett lågfrekvent "kontinentbrus"
+## avgör var det är land och hav, vilket ger stora landmassor med oregelbundna
+## kuster – vikar, uddar och sund. Floder/kanaler och insjöar skärs ut ur landet.
+## Runt världskanten är det alltid hav.
 ##
 ## Terrängen byggs i bitar (chunks) om CHUNK_SIZE × CHUNK_SIZE meter, med
-## WorldScale.TERRAIN_SPACING meter mellan punkterna. Bara bitar som innehåller
-## land byggs – ute på öppet hav räcker den platta havsbottnen. Det gör att
-## världen kan bli stor utan att webbversionen blir tung.
+## WorldScale.TERRAIN_SPACING meter mellan punkterna. Bara bitar med land byggs.
+## Bitarna närmast hamnen byggs direkt, resten några i taget per bildruta.
 ##
 ## Andra skript frågar världen om markhöjd med height_at(x, z).
 
+signal terrain_ready  ## Alla terrängbitar är byggda
+
 const WATER_LEVEL := 0.0
 const SEABED := -4.0         ## Havsbottnens djup
-const LAND_HEIGHT := 1.0     ## Grundhöjden på öarna
+const LAND_HEIGHT := 1.0     ## Grundhöjd på land
 const CHUNK_SIZE := 64.0     ## Bitarnas storlek i meter
-const BEACH_IN := 6.0        ## Hur långt in på land stranden börjar (m)
-const BEACH_OUT := 10.0      ## Hur långt ut i vattnet stranden slutar (m)
-const COAST_WOBBLE := 0.24   ## Hur ojämn kustlinjen är (andel av radien)
-const MIN_ISLAND_RADIUS := 18.0
-const MAX_ISLAND_RADIUS := 150.0
-const CHANNEL_WIDTH := 30.0  ## Minsta havskanal mellan två öar (m)
 const VIEW_DISTANCE := 900.0 ## Terrängbitar längre bort än så ritas inte
 
-## Biomer: färger (strand, land, högt upp) och hur höga toppar ön kan få (m).
-## Formen per biom finns i _biome_shape().
-const BIOMES := {
-	"grass": {"name": "Gräs", "beach": Color(0.78, 0.7, 0.5), "land": Color(0.35, 0.55, 0.25),
-			"high": Color(0.3, 0.46, 0.22), "peak": 0.0},
-	"desert": {"name": "Öken", "beach": Color(0.8, 0.7, 0.5), "land": Color(0.78, 0.62, 0.38),
-			"high": Color(0.7, 0.5, 0.3), "peak": 3.0},
-	"swamp": {"name": "Träsk", "beach": Color(0.38, 0.34, 0.22), "land": Color(0.3, 0.34, 0.18),
-			"high": Color(0.24, 0.3, 0.15), "peak": 0.0},
-	"snow": {"name": "Snö", "beach": Color(0.55, 0.56, 0.58), "land": Color(0.74, 0.77, 0.82),
-			"high": Color(0.86, 0.88, 0.92), "peak": 22.0},
-	"mountain": {"name": "Berg", "beach": Color(0.62, 0.6, 0.54), "land": Color(0.42, 0.5, 0.3),
-			"high": Color(0.52, 0.5, 0.48), "peak": 28.0},
-	"volcano": {"name": "Vulkan", "beach": Color(0.3, 0.28, 0.27), "land": Color(0.22, 0.2, 0.2),
-			"high": Color(0.36, 0.31, 0.29), "peak": 20.0},
-}
-const LAVA_COLOR := Color(1.0, 0.38, 0.06)
+## Landmassorna
+const LAND_THRESHOLD := 0.02    ## Högre = mindre land
+const COAST_WIDTH := 0.09       ## Hur bred stranden är (i brusvärde)
+const EDGE_OCEAN := 0.78        ## Från hur långt ut (andel av halva världen) det blir hav vid kanten
+const RIVER_WIDTH := 0.02       ## Bredden på flodernas djupa mitt (i brusvärde)
+const RIVER_BANK := 0.08        ## Hur långt ut bankerna sträcker sig – flacka så att man kan köra upp
+const RIVER_DEPTH := -1.3       ## Flodernas djup – djupt nog att segla, grunt nog att köra upp ur
+const LAKE_LEVEL := 0.6         ## Där insjöbruset är över det här blir det insjö
+const LAKE_BANK := 0.22         ## Hur långt ut insjöns strand sträcker sig (i brusvärde)
+const LAKE_DEPTH := -1.8
+
+## Var hamnen ska ligga: närmaste strand söder om HOME.
+const HOME := Vector2(0, 40)
+const HOME_LAND_RADIUS := 230.0     ## Runt hemmet är det garanterat land …
+const HOME_SEA := Vector2(0, -160)  ## … och söder om det garanterat hav, så att hamnen får en kust
 
 ## Underlag: hur marken påverkar körningen på land. 1.0 = som vanligt.
 ## grip = grepp i sidled (lägre = mer glid), speed = toppfart/dragkraft,
@@ -50,142 +48,122 @@ const SURFACES := {
 	"mountain": {"name": "Berg", "grip": 1.2, "speed": 0.95, "turn": 1.05, "drag": 1.1},
 	"volcano": {"name": "Aska", "grip": 0.85, "speed": 0.85, "turn": 0.9, "drag": 1.4},
 }
-const SNOW_CAP_HEIGHT := 18.0  ## Snö på bergstoppar över den här höjden
+
 ## Vattentyper: hur vattnet påverkar skeppet. 1.0 = som vanligt.
 const WATER_TYPES := {
 	"light": {"name": "Vatten", "speed": 1.0, "drag": 1.0, "turn": 1.0, "grip": 1.0},
 	"heavy": {"name": "Tjockt vatten", "speed": 0.55, "drag": 2.5, "turn": 0.6, "grip": 1.6},
 }
 const HEAVY_WATER_COLOR := Color(0.33, 0.32, 0.16, 0.8)
-const HEAVY_PATCHES := 6  ## Fläckar med tjockt vatten ute till havs (utöver runt träsken)
+const HEAVY_PATCHES := 8  ## Fläckar med tjockt vatten
 
-## Ordning när biomer delas ut: de största öarna får de första (vulkan, snö, berg …).
-const BIOME_ORDER := ["volcano", "snow", "mountain", "desert", "swamp", "grass"]
-
-## Öarna: mitt (x, z), radie till strandlinjen, och om den har en insjö.
+## Kvar för andra skript som letar efter öar (tom – landet är sammanhängande nu).
 var islands: Array[Dictionary] = []
 ## Områden med tjockt vatten: mitt (x, z) och radie.
 var heavy_water: Array[Dictionary] = []
 
-var _noise := FastNoiseLite.new()
+var _continent := FastNoiseLite.new()  # land eller hav
+var _river := FastNoiseLite.new()      # floder/kanaler
+var _lake := FastNoiseLite.new()       # insjöar
+var _detail := FastNoiseLite.new()     # små gupp
 var _chunk_count := 0
+var _queue: Array[Vector2] = []        # bitar som väntar på att byggas
+var _terrain_mat: StandardMaterial3D
 
 
 func _init() -> void:
-	_noise.seed = 7
-	_noise.frequency = 0.02
-	# Startön (samma som tidigare): hamnen ligger på dess södra strand
-	islands.append({"center": Vector2.ZERO, "radius": 42.0, "biome": "grass",
-			"lake": {"center": Vector2(-18, 12), "radius": 9.0, "depth": -2.5}})
-	_generate_archipelago()
-	_assign_biomes()
+	_continent.seed = 9
+	_continent.frequency = 0.0011
+	_continent.fractal_octaves = 5
+	_continent.fractal_gain = 0.5
+	_river.seed = 21
+	_river.frequency = 0.0022
+	_river.fractal_octaves = 2
+	_lake.seed = 33
+	_lake.frequency = 0.006
+	_detail.seed = 7
+	_detail.frequency = 0.08
 	_place_heavy_water()
-
-
-## Tjockt vatten runt träsköarna och i några fläckar ute till havs (inte nära hamnen).
-func _place_heavy_water() -> void:
-	for island in islands:
-		if island.biome == "swamp":
-			heavy_water.append({"center": island.center, "radius": island.radius * 1.3 + 35.0})
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4711
-	var limit := WorldScale.world_limit() - 150.0
-	var placed := 0
-	var tries := 0
-	while placed < HEAVY_PATCHES and tries < 500:
-		tries += 1
-		var c := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
-		var r := rng.randf_range(40.0, 90.0)
-		if c.length() < 200.0 + r:
-			continue  # håll hamnens närhet fri
-		heavy_water.append({"center": c, "radius": r})
-		placed += 1
-
-
-## Delar ut biomer: största öarna först, i BIOME_ORDER-ordning, så att alla biomer finns.
-## Startön förblir gräs.
-func _assign_biomes() -> void:
-	var others := islands.slice(1)
-	others.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.radius > b.radius)
-	for i in others.size():
-		var biome: String = BIOME_ORDER[i % BIOME_ORDER.size()]
-		others[i]["biome"] = biome
-		if biome in ["volcano", "snow", "mountain"]:
-			others[i].erase("lake")  # inga insjöar på bergen
-
-
-## Skärgården: slumpade öar i olika storlekar med hav emellan. Samma slumpfrö varje
-## gång, så att världen ser likadan ut för alla och mellan omstarter.
-func _generate_archipelago() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 90210
-	var limit := WorldScale.world_limit() - 120.0  # håll öarna en bit från världskanten
-	var tries := 0
-	while islands.size() < WorldScale.ISLAND_COUNT and tries < 5000:
-		tries += 1
-		# Fler små än stora öar
-		var radius := lerpf(MIN_ISLAND_RADIUS, MAX_ISLAND_RADIUS, pow(rng.randf(), 2.2))
-		var center := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
-		if _too_close(center, radius):
-			continue
-		var island := {"center": center, "radius": radius}
-		# Ibland en insjö på större öar
-		if radius > 60.0 and rng.randf() < 0.4:
-			var a := rng.randf() * TAU
-			island["lake"] = {"center": Vector2(cos(a), sin(a)) * radius * 0.35,
-					"radius": radius * rng.randf_range(0.15, 0.25), "depth": -2.5}
-		islands.append(island)
-
-
-## Öar får inte gå ihop: det ska finnas en havskanal mellan dem.
-func _too_close(center: Vector2, radius: float) -> bool:
-	for other in islands:
-		var min_gap: float = (radius + other.radius) * (1.0 + COAST_WOBBLE) + BEACH_OUT * 2.0 + CHANNEL_WIDTH
-		if center.distance_to(other.center) < min_gap:
-			return true
-	return false
 
 
 func _ready() -> void:
 	add_to_group("world")
-	_build_terrain()
-	_add_lava()
+	_terrain_mat = StandardMaterial3D.new()
+	_terrain_mat.vertex_color_use_as_albedo = true
+	_terrain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_terrain_mat.roughness = 0.95
+	_queue_chunks()
+	_build_queued(INF, 300.0)  # bitarna nära hamnen direkt
 	_add_seabed()
 	_add_water()
 	_add_bounds()
 
 
+func _process(_delta: float) -> void:
+	if _queue.is_empty():
+		return
+	_build_queued(4, INF)  # resten några åt gången
+	if _queue.is_empty():
+		terrain_ready.emit()
+
+
+## Bygger alla bitar som är kvar direkt (används av tester och verktyg).
+func build_all_now() -> void:
+	_build_queued(INF, INF)
+
+
 # --- Höjd ---------------------------------------------------------------------
 
-## Markens höjd i en punkt: högsta ön som når dit, annars havsbotten.
+## "Hur mycket land" i en punkt: > 0 är land, < 0 är hav.
+func land_value(x: float, z: float) -> float:
+	var v := _continent.get_noise_2d(x, z) - LAND_THRESHOLD
+	# Hav runt världskanten
+	var edge := maxf(absf(x), absf(z)) / WorldScale.world_limit()
+	v -= smoothstep(EDGE_OCEAN, 0.97, edge) * 0.8
+	# Land runt hemmet och hav söder om det, så att hamnen får en strand
+	v += (1.0 - smoothstep(HOME_LAND_RADIUS * 0.4, HOME_LAND_RADIUS, Vector2(x, z).distance_to(HOME))) * 0.35
+	v -= (1.0 - smoothstep(60.0, 170.0, Vector2(x, z).distance_to(HOME_SEA))) * 0.6
+	return v
+
+
+## Markens höjd i en punkt.
 func height_at(x: float, z: float) -> float:
-	var h := SEABED
-	for island in islands:
-		h = maxf(h, _island_height(island, x, z))
+	var v := land_value(x, z)
+	if v < -COAST_WIDTH:
+		return SEABED  # öppet hav
+	var land := smoothstep(-COAST_WIDTH, COAST_WIDTH * 0.25, v)  # 0 = hav, 1 = land
+	var h := lerpf(SEABED, LAND_HEIGHT, land)
+	h += _detail.get_noise_2d(x, z) * 0.25 * land
+	if land > 0.0:
+		h = _carve_water(x, z, h, land)
 	return h
 
 
-## Vilken biom som gäller i en punkt ("grass", "desert" …), eller "sea" ute på havet.
+## Skär ut floder/kanaler och insjöar i landet (men inte precis vid hamnen).
+func _carve_water(x: float, z: float, h: float, land: float) -> float:
+	land *= smoothstep(140.0, 260.0, Vector2(x, z).distance_to(HOME))
+	if land <= 0.0:
+		return h
+	var river := absf(_river.get_noise_2d(x, z))
+	var river_t := (1.0 - smoothstep(RIVER_WIDTH, RIVER_BANK, river)) * land
+	h = lerpf(h, RIVER_DEPTH, river_t)
+	var lake := _lake.get_noise_2d(x + 500.0, z)
+	var lake_t := smoothstep(LAKE_LEVEL - LAKE_BANK, LAKE_LEVEL + 0.04, lake) * land
+	return lerpf(h, LAKE_DEPTH, lake_t)
+
+
+## Vilken biom som gäller i en punkt, eller "sea" i vattnet.
+## (Steg 11: allt land är gräs – biomerna kommer tillbaka som regioner i steg 12.)
 func biome_at(x: float, z: float) -> String:
-	var best := SEABED
-	var biome := "sea"
-	for island in islands:
-		var h := _island_height(island, x, z)
-		if h > best:
-			best = h
-			biome = island.biome
-	return biome if best > -0.6 else "sea"
+	return "grass" if height_at(x, z) > -0.6 else "sea"
 
 
 ## Vilket underlag (nyckel i SURFACES) som gäller i en punkt på land.
-## Stranden på gräs- och ökenöar räknas som sand.
 func surface_at(x: float, z: float) -> String:
-	var biome := biome_at(x, z)
-	if biome == "sea":
-		return "sand"  # botten i grunt vatten
-	if biome in ["grass", "desert"] and height_at(x, z) < 0.6:
-		return "sand"
-	return biome
+	var h := height_at(x, z)
+	if h < 0.6:
+		return "sand"  # strand och grund botten
+	return biome_at(x, z)
 
 
 ## Vilket slags vatten (nyckel i WATER_TYPES) som gäller i en punkt.
@@ -196,151 +174,90 @@ func water_at(x: float, z: float) -> String:
 	return "light"
 
 
-## true om punkten ligger i en vulkans lavakrater.
-func is_lava(x: float, z: float) -> bool:
-	for island in islands:
-		if island.biome == "volcano" and _inner(island, x, z) > LAVA_INNER:
-			return true
+## true om punkten ligger i lava.
+func is_lava(_x: float, _z: float) -> bool:
 	return false
 
 
-## 0 vid kusten, 1 i öns mitt.
-func _inner(island: Dictionary, x: float, z: float) -> float:
-	var c: Vector2 = island.center
-	return clampf(1.0 - Vector2(x - c.x, z - c.y).length() / island.radius, 0.0, 1.0)
+## En slumpad punkt på land (höjd minst min_height), eller Vector2.INF om ingen hittas.
+func random_land_point(rng: RandomNumberGenerator, min_height: float = 0.7) -> Vector2:
+	var limit := WorldScale.world_limit() * EDGE_OCEAN
+	for attempt in 200:
+		var p := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
+		if height_at(p.x, p.y) >= min_height:
+			return p
+	return Vector2.INF
 
 
-## Höjden för en enskild ö: platå med mjuk strand ner till havsbotten, ev. insjö,
-## biomens form (berg, dyner, krater …) och små gupp.
-func _island_height(island: Dictionary, x: float, z: float) -> float:
-	var c: Vector2 = island.center
-	var radius: float = island.radius
-	var r := Vector2(x - c.x, z - c.y).length()
-	if r > radius * (1.0 + COAST_WOBBLE) + BEACH_OUT + 1.0:
-		return SEABED  # långt ute till havs – snabbt svar
-	var coast := radius + _noise.get_noise_2d(x, z) * radius * COAST_WOBBLE
-	var sea_t := smoothstep(coast - BEACH_IN, coast + BEACH_OUT, r)  # 0 = land, 1 = hav
-	var h := lerpf(LAND_HEIGHT, SEABED, sea_t)
-	var lake_t := 0.0
-	if island.has("lake"):
-		var lake: Dictionary = island.lake
-		lake_t = 1.0 - smoothstep(lake.radius * 0.55, lake.radius * 1.45,
-				Vector2(x, z).distance_to(c + lake.center))
-		h = lerpf(h, lake.depth, lake_t)
-	h += _noise.get_noise_2d(x * 4.0, z * 4.0) * 0.2 * (1.0 - sea_t) * (1.0 - lake_t)
-	h += _biome_shape(island, x, z, 1.0 - sea_t) * (1.0 - lake_t)
-	return h
+## Strandkanten: går från `from` i riktningen `dir` tills land blir hav.
+func find_shore(from: Vector2, dir: Vector2) -> Vector2:
+	var p := from
+	for i in 2000:
+		if height_at(p.x, p.y) < WATER_LEVEL:
+			return p
+		p += dir.normalized() * 0.5
+	return from
 
 
-const LAVA_INNER := 0.9  ## Hur långt in i vulkanen lavan börjar (0 = kust, 1 = mitt)
-
-
-## Extra höjd som ger biomen sin form. `land` = 0 i vattnet, 1 på land.
-func _biome_shape(island: Dictionary, x: float, z: float, land: float) -> float:
-	var biome: String = island.biome
-	var t := _inner(island, x, z)  # 0 vid kusten, 1 i mitten
-	var size_factor := clampf(island.radius / 100.0, 0.4, 1.2)
-	var peak: float = BIOMES[biome].peak * size_factor
-	match biome:
-		"mountain", "snow":
-			# Höga, ojämna toppar mot mitten
-			var ridges := (_noise.get_noise_2d(x * 2.5, z * 2.5) + 1.0) * 0.5
-			return land * (peak * pow(t, 1.5) * (0.7 + ridges * 0.6))
-		"volcano":
-			# Kon med krater i mitten, där lavan ligger
-			var cone := peak * smoothstep(0.0, 0.8, t)
-			var crater := smoothstep(0.78, LAVA_INNER, t) * peak * 0.6
-			return land * (cone - crater)
-		"desert":
-			# Sanddyner
-			var dunes := (_noise.get_noise_2d(x * 1.5 + 100.0, z * 1.5) + 1.0) * 0.5
-			return land * dunes * peak * sqrt(t)
-		"swamp":
-			# Låg, platt mark med vattenpölar
-			var puddles := _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0)
-			return land * (-0.5 + puddles * 1.2) * smoothstep(0.0, 0.3, t)
-	return 0.0
-
-
-## Ytterkant för en ö: allt utanför är havsbotten.
-func _island_reach(island: Dictionary) -> float:
-	return island.radius * (1.0 + COAST_WOBBLE) + BEACH_OUT + 1.0
+func _place_heavy_water() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var limit := WorldScale.world_limit() - 150.0
+	var tries := 0
+	while heavy_water.size() < HEAVY_PATCHES and tries < 2000:
+		tries += 1
+		var c := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
+		var r := rng.randf_range(40.0, 90.0)
+		if c.distance_to(HOME_SEA) < 220.0 + r or height_at(c.x, c.y) > -1.0:
+			continue  # i vattnet, och inte nära hamnen
+		heavy_water.append({"center": c, "radius": r})
 
 
 # --- Terräng i bitar ------------------------------------------------------------
 
-func _build_terrain() -> void:
-	var limit := WorldScale.world_limit()
-	var count := int(ceil(limit * 2.0 / CHUNK_SIZE))
+## Lägger alla bitar som kan innehålla land i kön, närmast hemmet först.
+func _queue_chunks() -> void:
+	var count := int(ceil(WorldScale.WORLD_SIZE / CHUNK_SIZE))
 	var start := -count * CHUNK_SIZE / 2.0
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.95
 	for cz in count:
 		for cx in count:
 			var origin := Vector2(start + cx * CHUNK_SIZE, start + cz * CHUNK_SIZE)
-			var nearby := _islands_touching(origin, CHUNK_SIZE)
-			if not nearby.is_empty():
-				_build_chunk(origin, nearby, mat)
+			if _chunk_has_land(origin):
+				_queue.append(origin)
+	_queue.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		return a.distance_to(HOME) < b.distance_to(HOME))
 
 
-## Öar som når in i en bit (så att bara de behöver räknas på för bitens punkter).
-func _islands_touching(origin: Vector2, size: float) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for island in islands:
-		var c: Vector2 = island.center
-		var closest := Vector2(clampf(c.x, origin.x, origin.x + size), clampf(c.y, origin.y, origin.y + size))
-		if closest.distance_to(c) < _island_reach(island):
-			result.append(island)
-	return result
+## Snabb koll med ett glest rutnät om biten kan innehålla land.
+func _chunk_has_land(origin: Vector2) -> bool:
+	for zi in 9:
+		for xi in 9:
+			if land_value(origin.x + xi * CHUNK_SIZE / 8.0, origin.y + zi * CHUNK_SIZE / 8.0) > -COAST_WIDTH * 1.5:
+				return true
+	return false
 
 
-
-## Höjd och vilken ö som är högst i en punkt (index i nearby, -1 = ingen).
-var _last_top := -1
-func _chunk_sample(nearby: Array[Dictionary], x: float, z: float) -> float:
-	var h := SEABED
-	_last_top = -1
-	for i in nearby.size():
-		var ih := _island_height(nearby[i], x, z)
-		if ih > h:
-			h = ih
-			_last_top = i
-	return h
+## Bygger köade bitar: högst `max_count` stycken, och bara de inom `max_dist` från hemmet.
+func _build_queued(max_count: float, max_dist: float) -> void:
+	var built := 0
+	while not _queue.is_empty() and built < max_count:
+		var origin: Vector2 = _queue[0]
+		if (origin + Vector2.ONE * CHUNK_SIZE / 2.0).distance_to(HOME) > max_dist:
+			return
+		_queue.pop_front()
+		_build_chunk(origin)
+		built += 1
 
 
-## Markfärg i en punkt: efter biomen på den ö som är högst där (top).
-func _chunk_color(top: Dictionary, x: float, z: float, h: float) -> Color:
-	if top.is_empty() or h < -0.6:
-		return ground_color(h)
-	var b: Dictionary = BIOMES[top.biome]
-	if top.biome == "volcano" and _inner(top, x, z) > LAVA_INNER - 0.03:
-		return LAVA_COLOR
-	if h < 0.6:
-		return b.beach
-	var peak: float = maxf(b.peak, 1.0)
-	var c: Color = (b.land as Color).lerp(b.high, clampf((h - 1.0) / peak, 0.0, 1.0))
-	if top.biome == "mountain" and h > SNOW_CAP_HEIGHT:
-		c = c.lerp(Color.WHITE, clampf((h - SNOW_CAP_HEIGHT) / 4.0, 0.0, 1.0))
-	if top.biome == "snow" and h < 3.0:
-		c = c.lerp(Color(0.55, 0.55, 0.57), 0.5)  # stenig strandkant
-	return c
-
-
-func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> void:
+func _build_chunk(origin: Vector2) -> void:
 	var spacing := WorldScale.TERRAIN_SPACING
 	var n := int(CHUNK_SIZE / spacing) + 1          # punkter per sida
 	var b := n + 2                                   # med en kantpunkt runt om för normalerna
 	var heights := PackedFloat32Array()
 	heights.resize(b * b)
-	var tops := PackedInt32Array()
-	tops.resize(b * b)
 	for zi in b:
 		for xi in b:
-			heights[zi * b + xi] = _chunk_sample(nearby,
-					origin.x + (xi - 1) * spacing, origin.y + (zi - 1) * spacing)
-			tops[zi * b + xi] = _last_top
+			heights[zi * b + xi] = height_at(origin.x + (xi - 1) * spacing, origin.y + (zi - 1) * spacing)
 
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -359,9 +276,8 @@ func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> 
 			verts[i] = Vector3(xi * spacing, h, zi * spacing)
 			normals[i] = Vector3(heights[bi - 1] - heights[bi + 1], 2.0 * spacing,
 					heights[bi - b] - heights[bi + b]).normalized()
-			var top: Dictionary = nearby[tops[bi]] if tops[bi] >= 0 else {}
 			# Punktfärger tolkas som linjära av renderaren – omvandla från vanliga (sRGB) färger
-			colors[i] = _chunk_color(top, origin.x + xi * spacing, origin.y + zi * spacing, h).srgb_to_linear()
+			colors[i] = ground_color(h).srgb_to_linear()
 			collision[i] = h / spacing  # kollisionen skalas med spacing (se nedan)
 	for zi in n - 1:
 		for xi in n - 1:
@@ -375,14 +291,14 @@ func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> 
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, mat)
+	mesh.surface_set_material(0, _terrain_mat)
 
 	var body := StaticBody3D.new()
 	body.name = "Chunk_%d_%d" % [int(origin.x), int(origin.y)]
 	body.position = Vector3(origin.x, 0, origin.y)
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.mesh = mesh
-	mesh_node.visibility_range_end = VIEW_DISTANCE  # rita inte öar långt bort
+	mesh_node.visibility_range_end = VIEW_DISTANCE  # rita inte land långt bort
 	body.add_child(mesh_node)
 	# Höjdkarta för kollision. Den har alltid 1 enhet mellan punkterna, så den skalas
 	# lika mycket åt alla håll med spacing – därför delades höjderna med spacing ovan.
@@ -405,31 +321,6 @@ static func ground_color(h: float) -> Color:
 	if h > -0.6:
 		return Color(0.78, 0.7, 0.5)    # sand
 	return Color(0.42, 0.4, 0.32).lerp(Color(0.25, 0.27, 0.25), clampf(-h / 4.0, 0.0, 1.0))
-
-
-## Lysande lavayta i varje vulkans krater, så att lavan syns och känns farlig.
-func _add_lava() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = LAVA_COLOR
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.3, 0.02)
-	mat.emission_energy_multiplier = 2.5
-	for island in islands:
-		if island.biome != "volcano":
-			continue
-		var c: Vector2 = island.center
-		var disc := CylinderMesh.new()
-		var r: float = island.radius * (1.0 - LAVA_INNER) * 1.15
-		disc.top_radius = r
-		disc.bottom_radius = r
-		disc.height = 0.05
-		disc.radial_segments = 32
-		disc.material = mat
-		var node := MeshInstance3D.new()
-		node.mesh = disc
-		node.position = Vector3(c.x, height_at(c.x, c.y) + 0.15, c.y)
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(node)
 
 
 # --- Havsbotten, vatten och kanter ------------------------------------------------
