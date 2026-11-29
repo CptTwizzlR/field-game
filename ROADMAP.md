@@ -314,11 +314,46 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
+## Pace 14 – Bygg rätt 📝 Planerad
+**Mål:** En stabil grund innan fler system byggs – balans, data, slump och sparfiler ska vara lätta att ändra och svåra att förstöra.
+**Klart när:** Otto kan ändra en balanssiffra på ett ställe och märka det i spelet, samma frö ger samma drops två gånger, och en sparad omgång laddas rätt efter en ny version.
+
+> **Till Claude Code:** Görs före Pace 6, 7 och 10, som bygger vidare på den här grunden. Steg 1–4 ska inte märkas i spelet – kontrollera att allt beter sig som förut. Ett steg per push.
+
+- [ ] Steg 1 – Samla alla balanssiffror i en fil (t.ex. `scripts/balance.gd`): uppgraderingskostnader, liv, skada, skotthastighet, omladdning, reparation, drops och fiendernas svårighet efter avstånd. Inga balanssiffror direkt i andra skript. Ingen synlig ändring.
+- [ ] Steg 2 – Förbered fiendenivå 1–10 i balansfilen: en tabell med liv, skotthastighet, skeppsstorlek/längd och drops per nivå, så att Pace 7 bara behöver använda den.
+- [ ] Steg 3 – Datafiler (Godot Resources, `.tres`) i `data/`: en fil per uppgradering, per fiendetyp, per cargo-sort och per Faction (namn, segelfärg, speciella drops). Koden läser filerna i stället för inbyggda listor. Ingen synlig ändring.
+- [ ] Steg 4 – Seedad slump för allt som påverkar spelet: drops, cargo, var nya skatter och fiender dyker upp och patrullvägar. Ett gemensamt världsfrö; ett nytt slags slumpslag får en egen generator så att det inte ändrar det som redan slumpas. Rent utseende (guppande, bubblor, rök) får använda vanlig slump.
+- [ ] Steg 5 – Fröet syns i pausmenyn, och ett automatiskt test visar att samma frö ger samma drops två gånger i rad.
+- [ ] Steg 6 – Sparfil med versionsnummer (`save_version: 1`) i `user://`, så att den fungerar även på webben: förråd, material, uppgraderingar och världsfrö. Autosparning vid inlämning i hamnen.
+- [ ] Steg 7 – Laddning och migrering: spelet laddar sparfilen vid start. En äldre version uppgraderas steg för steg i stället för att kastas. Spara en exempelfil per version i `tests/saves/` och ett test som laddar alla.
+- [ ] Steg 8 – "Ny omgång" i pausmenyn som nollställer allt, och ett test som visar att två nya omgångar med samma frö blir likadana.
+
+---
+
+## Pace 15 – Kameran uppifrån 📝 Planerad
+**Mål:** En nästan top-down-kamera, lite snett uppifrån och mer utzoomad, så att man ser skeppet och mer av världen runt omkring.
+**Klart när:** Otto har provat vinklarna, valt en, och tycker att det är lätt att se vart man kör, var fienderna är och var skatterna ligger.
+
+*Utgångsläge: efter Pace 13 sitter kameran lågt bakom det kattstora skeppet (ca 2,8 m bakom, 0,5 m upp, 8° nedåt – distance/height/pitch_deg i scripts/follow_camera.gd). Den här Pacen ersätter den kattkameran.*
+
+> **Till Claude Code:** Ett steg per push. Kamerans vinklar och avstånd ligger i en tabell överst i follow_camera.gd så att de är lätta att justera.
+
+- [ ] Steg 1 – Ny grundvinkel: kameran tittar nästan rakt ner, 10° från lodrätt (dvs. 80° nedåt), och är mer utzoomad än nu (start ca 8 m ovanför det 1,3 m långa skeppet). Skeppet ligger mitt i bilden. Körkänslan och styrningen ändras inte.
+- [ ] Steg 2 – Provläge så att Otto kan jämföra: en tangent/knapp (t.ex. C / L3) växlar mellan tre förslag – 10°, 25° och 40° från lodrätt – och visar kort vilken som är vald. Otto väljer, och den blir standard (provläget tas sedan bort).
+- [ ] Steg 3 – Vridning: prova både att kameran vrider sig med skeppet (som nu) och att norr alltid är uppåt, som ett läge i provläget. Otto väljer.
+- [ ] Steg 4 – Zoom: mushjulet och höger spak upp/ned zoomar in och ut inom ett rimligt spann (närmast så att skeppet syns tydligt, längst ut så att man ser ungefär ett kvarter av minikartan). Höger spak åt sidan vrider som förut.
+- [ ] Steg 5 – Inget skymmer skeppet: kameran dras inte ned i trädkronor och tak. Träd, tak och ruiner mellan kameran och skeppet blir i stället genomskinliga (eller ignoreras av kamerans kollision), så att skeppet alltid syns.
+- [ ] Steg 6 – Dimma och ritavstånd för den nya vinkeln: marken runt skeppet ska vara klar och bildens kanter tona mjukt i dis. Justera FOG-tabellen om det behövs och kontrollera att webbversionen går minst lika mjukt som förut.
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Spelare / Farkost
+- 🔴 Kamera nästan uppifrån (ca 10° från lodrätt), mer utzoomad, med zoom (Pace 15)
 - 🔴 Spelaren är en katt – kapten för en besättning på 3–4 katter (Pace 13)
 - 🔴 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
 - 🔴 Mindre skepp i förhållande till världen (Pace 9)
@@ -397,6 +432,10 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ### Teknik
 - 🟢 Godot-projekt och automatisk webbpublicering (Pace 0)
 - 🟢 Styrning via Input Map (Pace 1)
+- 🔴 Alla balanssiffror samlade i en fil, med fiendenivå 1–10 som tabell (Pace 14)
+- 🔴 Factions, fiender, cargo och uppgraderingar som datafiler (Godot Resources) (Pace 14)
+- 🔴 Seedad slump för drops och utplacering (Pace 14)
+- 🔴 Sparfil med versionsnummer och migrering (Pace 14)
 
 ---
 
@@ -422,6 +461,11 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 1. **Otto + Claude (chatten)** planerar: skriver vision, mål och uppgifter för nästa Pace här.
 2. **Claude Code** implementerar Pacen som är 🔨, en uppgift i taget, pushar och bockar av.
 3. **Otto** testar webbversionen. När allt funkar sätts Pacen till ✅ och nästa till 🔨.
+
+4. **Fördjupa innan du lägger till.** Ett system ska kännas riktigt roligt innan nästa påbörjas.
+   Max en ny spelmekanik per Pace. Claude Code föreslår hellre fördjupningar av det som finns
+   (under *Idéer*) än nya system, och nya Pacer med nya system (t.ex. hamnuppgraderingar,
+   NPC-handlare, Factions) påbörjas först när Otto har sagt att det förra känns bra.
 
 En bra uppgift är liten och testbar: *"Spelaren tappar 1 liv när den rör en röd låda"* är
 bättre än *"Lägg till fiender"*.
@@ -514,3 +558,5 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 13 steg 5 – Ny konstant WorldScale.ITEM_SCALE (0,35): kistor, tunnor, lådor, säckar, plankor och vrakdelar är ungefär så stora som en katt (kistan ca 35 cm). Krysset för nedgrävda skatter är 0,9 m, de sjunkna vraken ca 2 m med mindre bubblor och skumfläck. Upplockningsradien (0,9 m) och räckvidden för att gräva (1,8 m) och fiska (2,2 m) passar den lilla båten, och drops sprids ut 0,6–2 m från en sänkt fiende. Ljuspelarna är kvar men smalare. Testat: grävning, fiske och regression.
 - 2026-11-29 – Pace 13 steg 6 – Fiendeskeppen har varit i kattstorlek sedan steg 1 (samma kod som spelarens); nu följer även deras livmätare storleken (ca 1 m bred) och skadeavståndet är 1,4 m. Hamnen är byggd i skala 0,4: litet förrådshus, låg brygga ca 25 cm över vattnet som en kattbåt kan lägga till vid, mindre flagga. Den säkra zonen har radie 6 m med en låg gul ring, och skeppet startar 4 m upp på land inne i zonen.
 - 2026-11-29 – Pace 13 steg 7 – Kontroll med den låga kameran: dimman ger ett mjukt dis från kattens höjd och ritavståndet (FOG_END) fungerar som förut – den låga kameran ser mindre, så färre trianglar ritas (vid hamnen ca 300 000 mot 465 000 innan Pace 13). Antalet ritanrop hade däremot ökat av besättningen (ca 12 delar per katt) och småstenarna: nu slås varje katt ihop till en modell (kropp+huvud) och småstenarna är små exemplar av de vanliga stenblocken. Från utsiktsplatsen 247 ritanrop (före sammanslagningen 317, innan Pace 13 233). Bildrutetid för skript/fysik oförändrad (ca 7 ms). Alla steg i Pace 13 klara – väntar på att Otto testar.
+- 2026-11-29 – Planering – Pace 14 – Bygg rätt tillagd (balansfil, datafiler, seedad slump, sparfil med version) och arbetsregeln "Fördjupa innan du lägger till".
+- 2026-11-29 – Planering – Pace 15 – Kameran uppifrån tillagd: nästan top-down (ca 10° från lodrätt), mer utzoomad, provläge med tre vinklar så att Otto kan välja. Ersätter kattkameran från Pace 13 steg 2.

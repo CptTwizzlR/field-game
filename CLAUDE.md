@@ -27,4 +27,9 @@
 - Bygg i små steg och låt mig testa ofta.
 - Om Godot MCP finns tillgänglig: kör spelet och läs felutskriften efter ändringar.
 - Kommentera koden på svenska.
+- **Bygg rätt:** balanssiffror bara i balansfilen, data (Factions, fiender, cargo, uppgraderingar) i
+  `data/` som Resources, all spelpåverkande slump via seedade generatorer, och sparfilen har alltid
+  ett versionsnummer – ändras formatet höjs versionen och en migrering läggs till.
+- **Fördjupa innan du lägger till:** max en ny spelmekanik per Pace. Föreslå fördjupningar hellre än
+  nya system.
 - Allt nytt ska gå att styra med både tangentbord/mus och handkontroll (PS5/DualSense) – lägg alltid in båda i Input Map.
