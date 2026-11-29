@@ -125,47 +125,51 @@ func _add_atmosphere() -> void:
 	add_child(atmosphere)
 
 
+## Ruiner, vrak och rost (platshållare, se ruins.gd) utspridda på alla öar.
+## Vrak ligger på stränderna och i grunt vatten. Hamnen och lavan hålls fria.
 func _add_obstacles() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
-	var placed := 0
-	var tries := 0
-	while placed < 14 and tries < 500:
-		tries += 1
-		var x := rng.randf_range(-40, 40)
-		var z := rng.randf_range(-40, 40)
-		var h := height_at(x, z)
-		if h < 0.7:
-			continue  # bara på land
-		if Vector2(x, z).distance_to(HARBOR_POS) < 18.0:
-			continue  # håll hamnen fri
-		var s := Vector3(rng.randf_range(1.5, 3.5), rng.randf_range(1.5, 4), rng.randf_range(1.5, 3.5))
-		_add_box(Vector3(x, h + s.y / 2.0 - 0.2, z), s, Color(0.55, 0.45, 0.35))
-		_obstacles.append(Vector3(x, maxf(s.x, s.z), z))  # y = ungefärlig storlek
-		placed += 1
+	for island in world.islands:
+		var c: Vector2 = island.center
+		var radius: float = island.radius
+		var count := 8 if c == Vector2.ZERO else roundi(radius / 12.0)
+		var placed := 0
+		var tries := 0
+		while placed < count and tries < count * 40:
+			tries += 1
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * radius * 0.85
+			var h := height_at(p.x, p.y)
+			if h < 0.7 or world.is_lava(p.x, p.y) or absf(height_at(p.x + 3.0, p.y) - h) > 1.5:
+				continue  # bara på land, inte i lava eller i branta backar
+			var kind: String = Ruins.KINDS_LAND[rng.randi() % Ruins.KINDS_LAND.size()]
+			if _place_ruin(kind, p, h - 0.2, rng):
+				placed += 1
+		# Vrak på stranden / i grunt vatten
+		var wrecks := rng.randi_range(0, 2) if radius > 25.0 else 0
+		for i in wrecks:
+			for attempt in 30:
+				var p := c + Vector2.from_angle(rng.randf() * TAU) * radius * rng.randf_range(1.0, 1.25)
+				var h := height_at(p.x, p.y)
+				if h > -2.2 and h < 0.3 and _place_ruin("wreck", p, h, rng):
+					break
 
 
-func _add_box(pos: Vector3, s: Vector3, color: Color) -> void:
-	var body := StaticBody3D.new()
-	body.position = pos
-	var shape := CollisionShape3D.new()
-	var box_shape := BoxShape3D.new()
-	box_shape.size = s
-	shape.shape = box_shape
-	body.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = s
-	box_mesh.material = _flat_material(color)
-	mesh.mesh = box_mesh
-	body.add_child(mesh)
+## Placerar en ruin om det finns plats (inte i hamnen, inte ovanpå en annan ruin).
+func _place_ruin(kind: String, p: Vector2, y: float, rng: RandomNumberGenerator) -> bool:
+	if p.distance_to(HARBOR_POS) < 22.0:
+		return false
+	var built: Array = Ruins.build(kind, rng)
+	var size: float = built[1]
+	if _near_obstacle(p.x, p.y, size):
+		built[0].free()
+		return false
+	var body: StaticBody3D = built[0]
+	body.position = Vector3(p.x, y, p.y)
+	body.rotation.y = rng.randf() * TAU
 	add_child(body)
-
-
-func _flat_material(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	return mat
+	_obstacles.append(Vector3(p.x, size, p.y))  # y = ungefärlig storlek
+	return true
 
 
 func _add_harbor() -> void:
@@ -209,9 +213,9 @@ func _spawn_treasure() -> void:
 	add_child(treasure)
 
 
-func _near_obstacle(x: float, z: float) -> bool:
+func _near_obstacle(x: float, z: float, extra: float = 0.0) -> bool:
 	for o in _obstacles:
-		if Vector2(x, z).distance_to(Vector2(o.x, o.z)) < o.y + 2.5:
+		if Vector2(x, z).distance_to(Vector2(o.x, o.z)) < o.y + 2.5 + extra:
 			return true
 	return false
 

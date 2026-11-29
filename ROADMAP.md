@@ -210,7 +210,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 **Stämning**
 - [x] Steg 10 – Ljus, färger och dimma som ger en övergiven känsla, med enkel variation per biom.
-- [ ] Steg 11 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
+- [x] Steg 11 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
 - [ ] Steg 12 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
 ---
@@ -345,6 +345,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Gratis långsam reparation när man ligger i hamnen
 - Fiender som också skjuter bredsida (förberett: fienden använder samma fire_broadside som spelaren)
 - Pil/markering mot närmaste drop som håller på att försvinna
+- Mjukare, oregelbunden kant på det tjocka vattnet (nu en skarp cirkel)
+- Ruiner man kan leta i efter skatter eller material
+- Vågor/gungning på vattnet
 
 ---
 
@@ -410,3 +413,5 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 8 – Lätt vatten (vanligt) och tjockt vatten (tabellen WATER_TYPES i world.gd). Tjockt vatten ligger runt träsköarna och i 6 fläckar ute till havs (inte nära hamnen) och syns som grönbruna fläckar. Det bromsar (ca 3,8 m/s mot 8,6 i vanligt vatten), halverar svängen och ger mindre glid. Visas i HUD:en som underlag.
 - 2026-11-29 – Pace 9 steg 9 – Vulkanernas kratrar har en lysande lavayta. Den som kör i lavan tar 25 skada/s – spelaren får varningen "Lava! Skrovet brinner – kör därifrån!" och vibration; fiender tar också skada. Sluttningarna utanför kratern är ofarliga.
 - 2026-11-29 – Pace 9 steg 10 – Dov, disig himmel, lägre och varmare sol, dimma, mörkare grumligt vatten och lite urblekta färger. Ny scripts/atmosphere.gd byter mjukt dimma och ljus efter var man är (tabellen MOODS): tät grön dimma vid träsk, rödbrun askdis vid vulkaner, vit dis vid snö, sanddis vid öken. Rättade också att markfärgerna blev för ljusa (punktfärger omvandlas nu från sRGB).
+- 2026-11-29 – Pace 9 steg 11 – Ny scripts/ruins.gd med platshållare: raserade stenmurar, rostiga tankar (ibland välta), rostiga containrar, tornruiner och halvt nedsjunkna skeppsvrak. 124 st utspridda på alla öar (inte i hamnen eller lavan), vrak på stränder och i grunt vatten. Ersätter de grå lådorna på startön. Alla går att krocka med. Dämpade också solreflexen i vattnet.
+- 2026-11-29 – Pace 9 steg 12 – Väntar: kartan finns inte än (Pace 8). Biome-data finns redo i world.gd (islands[].biome, biome_at()).

@@ -465,8 +465,8 @@ func _add_water() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.13, 0.26, 0.3, 0.86)  # mörkt, grumligt vatten
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.15
-	mat.metallic = 0.3
+	mat.roughness = 0.4   # matt nog för att den låga solen inte ska blända
+	mat.metallic = 0.1
 	plane.material = mat
 	water.mesh = plane
 	water.position = Vector3(0, WATER_LEVEL, 0)

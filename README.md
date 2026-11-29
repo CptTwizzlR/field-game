@@ -18,6 +18,8 @@
 | Välj / tillbaka i menyer | Enter / Esc | ✕ / ◯ |
 Skeppet kör på land och seglar på vatten – kör bara ner för stranden.
 
+**Världen:** en skärgård på 2 × 2 km med 24 öar i sex biomer – gräs, öken, träsk, snö, berg och vulkan – med olika underlag, tjockt vatten, lava och ruiner.
+
 **Mål:** Samla skattkistorna (de lysande pelarna), sänk fiendeskepp och ta hem bytet till hamnen. Där köper du uppgraderingar för skatter och plankor. Hamnen är en säker zon – sjunker du ute till havs förlorar du lasten.
 
 ## Kom igång lokalt
