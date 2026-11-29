@@ -83,6 +83,35 @@ const ENEMY_GIVE_UP_EXTRA := 25.0                ## Ger upp så här mycket län
 const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 
 
+# --- Fiendenivåer 1–10 (Pace 14 steg 2, används från Pace 7) ------------------
+
+## En rad per nivå (index 0 = nivå 1). Används inte i spelet ännu – Pace 7 byter
+## svårighetsskalan ovan mot de här nivåerna.
+## hp           = liv
+## shot_speed   = kanonkulornas fart (m/s)
+## reload       = sekunder mellan två salvor
+## size         = skeppets storlek gånger spelarens (1,0 = lika stort)
+## length       = skrovets längd i meter (i kattskala, spelarens är ca 1,3 m)
+## treasure / cargo / plank = antal drops (från x till y), wreck = chans för en vrakdel
+const ENEMY_LEVELS := [
+	{"hp": 50.0,  "shot_speed": 34.0, "reload": 2.4, "size": 0.9, "length": 1.15, "treasure": Vector2i(1, 1), "cargo": Vector2i(0, 1), "plank": Vector2i(1, 2), "wreck": 0.2},
+	{"hp": 65.0,  "shot_speed": 36.0, "reload": 2.2, "size": 0.95, "length": 1.2, "treasure": Vector2i(1, 2), "cargo": Vector2i(0, 1), "plank": Vector2i(1, 2), "wreck": 0.25},
+	{"hp": 80.0,  "shot_speed": 38.0, "reload": 2.1, "size": 1.0, "length": 1.3,  "treasure": Vector2i(1, 2), "cargo": Vector2i(0, 2), "plank": Vector2i(1, 3), "wreck": 0.3},
+	{"hp": 95.0,  "shot_speed": 40.0, "reload": 2.0, "size": 1.05, "length": 1.35, "treasure": Vector2i(1, 3), "cargo": Vector2i(0, 2), "plank": Vector2i(1, 3), "wreck": 0.35},
+	{"hp": 110.0, "shot_speed": 42.0, "reload": 1.9, "size": 1.1, "length": 1.45, "treasure": Vector2i(2, 3), "cargo": Vector2i(1, 2), "plank": Vector2i(2, 3), "wreck": 0.4},
+	{"hp": 130.0, "shot_speed": 44.0, "reload": 1.8, "size": 1.2, "length": 1.55, "treasure": Vector2i(2, 4), "cargo": Vector2i(1, 2), "plank": Vector2i(2, 4), "wreck": 0.5},
+	{"hp": 150.0, "shot_speed": 46.0, "reload": 1.7, "size": 1.3, "length": 1.7,  "treasure": Vector2i(2, 4), "cargo": Vector2i(1, 3), "plank": Vector2i(2, 4), "wreck": 0.55},
+	{"hp": 175.0, "shot_speed": 48.0, "reload": 1.6, "size": 1.4, "length": 1.8,  "treasure": Vector2i(3, 5), "cargo": Vector2i(1, 3), "plank": Vector2i(3, 5), "wreck": 0.65},
+	{"hp": 200.0, "shot_speed": 50.0, "reload": 1.5, "size": 1.55, "length": 2.0, "treasure": Vector2i(3, 5), "cargo": Vector2i(2, 3), "plank": Vector2i(3, 5), "wreck": 0.75},
+	{"hp": 240.0, "shot_speed": 52.0, "reload": 1.4, "size": 1.7, "length": 2.2,  "treasure": Vector2i(4, 6), "cargo": Vector2i(2, 4), "plank": Vector2i(4, 6), "wreck": 0.9},
+]
+
+
+## Raden för en fiendenivå 1–10 (nivåer utanför spannet hamnar på närmaste).
+static func enemy_level(level: int) -> Dictionary:
+	return ENEMY_LEVELS[clampi(level, 1, ENEMY_LEVELS.size()) - 1]
+
+
 # --- Drops när en fiende sjunker ----------------------------------------------
 
 ## Antal av varje sort: slumpas mellan x och y (båda inräknade).
