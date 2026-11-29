@@ -203,7 +203,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 5 – Flytta och sprid ut hamn, skatter och fiender så att de passar den nya skalan (lättare fiender nära hamnen).
 
 **Biomer och underlag**
-- [ ] Steg 6 – Dela in öarna i biomer med egen markfärg: gräs, öken, träsk, snö, berg och vulkan/lava.
+- [x] Steg 6 – Dela in öarna i biomer med egen markfärg: gräs, öken, träsk, snö, berg och vulkan/lava.
 - [ ] Steg 7 – Underlaget påverkar körningen: grepp, fart och svängradie per biom, samlat i en tabell som är lätt att justera.
 - [ ] Steg 8 – Olika slags vatten: lätt vatten och "tjockt"/tungt vatten som bromsar och gör skeppet trögare.
 - [ ] Steg 9 – Lava gör skada om man kör i den.
@@ -405,3 +405,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 4 – Världen är 2 × 2 km med en skärgård på 24 öar (radie 18–150 m, några med insjö, minst 30 m havskanal emellan). Samma slumpfrö varje gång. Startön ligger kvar i mitten. Bygget tar ca 0,6 s (267 bitar), öar längre bort än 900 m ritas inte. Testresa till grannön (240 m) tog 24 s – att korsa världen tar ca 4 min.
 - 2026-11-29 – Pace 9 steg 5 – 60 skatter över hela skärgården (på öarna och ute till havs), 16 fiender. Svårighet efter avstånd från hamnen: 60 liv/10 skada per s nära hamnen upp till 160 liv/28 skada per s längst ut, även fart och upptäcktsavstånd. 4 fiender startar alltid inom 400 m från hamnen. Fiender längre än 350 m från spelaren sover (pausad fysik) för prestanda. Hamnen ligger kvar på startön.
 - 2026-11-29 – Pace 9 steg 5 (rättelse) – Med de mindre skeppen flög kanonkulorna över fiendernas skrov. Flackare bana, snabbare kulor (48 m/s) och en liten träffradie: alla träffar inom 15 m, ca 60 % på 22 m, räckvidd ca 25 m.
+- 2026-11-29 – Pace 9 steg 6 – Sex biomer, fyra öar var: gräs (startön), öken (sanddyner), träsk (låg mark med vattenpölar), snö (vita toppar upp till ca 27 m), berg (gråa toppar upp till 28 m med snö överst) och vulkan (mörk kon med lavakrater). Största öarna blir vulkan/snö/berg. Egna markfärger för strand, land och höjder.

@@ -20,6 +20,27 @@ const MAX_ISLAND_RADIUS := 150.0
 const CHANNEL_WIDTH := 30.0  ## Minsta havskanal mellan två öar (m)
 const VIEW_DISTANCE := 900.0 ## Terrängbitar längre bort än så ritas inte
 
+## Biomer: färger (strand, land, högt upp) och hur höga toppar ön kan få (m).
+## Formen per biom finns i _biome_shape().
+const BIOMES := {
+	"grass": {"name": "Gräs", "beach": Color(0.78, 0.7, 0.5), "land": Color(0.35, 0.55, 0.25),
+			"high": Color(0.3, 0.46, 0.22), "peak": 0.0},
+	"desert": {"name": "Öken", "beach": Color(0.9, 0.8, 0.56), "land": Color(0.87, 0.72, 0.45),
+			"high": Color(0.8, 0.6, 0.36), "peak": 3.0},
+	"swamp": {"name": "Träsk", "beach": Color(0.38, 0.34, 0.22), "land": Color(0.3, 0.34, 0.18),
+			"high": Color(0.24, 0.3, 0.15), "peak": 0.0},
+	"snow": {"name": "Snö", "beach": Color(0.6, 0.6, 0.62), "land": Color(0.88, 0.9, 0.94),
+			"high": Color(1.0, 1.0, 1.0), "peak": 22.0},
+	"mountain": {"name": "Berg", "beach": Color(0.62, 0.6, 0.54), "land": Color(0.42, 0.5, 0.3),
+			"high": Color(0.52, 0.5, 0.48), "peak": 28.0},
+	"volcano": {"name": "Vulkan", "beach": Color(0.3, 0.28, 0.27), "land": Color(0.22, 0.2, 0.2),
+			"high": Color(0.36, 0.31, 0.29), "peak": 20.0},
+}
+const LAVA_COLOR := Color(1.0, 0.38, 0.06)
+const SNOW_CAP_HEIGHT := 18.0  ## Snö på bergstoppar över den här höjden
+## Ordning när biomer delas ut: de största öarna får de första (vulkan, snö, berg …).
+const BIOME_ORDER := ["volcano", "snow", "mountain", "desert", "swamp", "grass"]
+
 ## Öarna: mitt (x, z), radie till strandlinjen, och om den har en insjö.
 var islands: Array[Dictionary] = []
 
@@ -31,9 +52,22 @@ func _init() -> void:
 	_noise.seed = 7
 	_noise.frequency = 0.02
 	# Startön (samma som tidigare): hamnen ligger på dess södra strand
-	islands.append({"center": Vector2.ZERO, "radius": 42.0,
+	islands.append({"center": Vector2.ZERO, "radius": 42.0, "biome": "grass",
 			"lake": {"center": Vector2(-18, 12), "radius": 9.0, "depth": -2.5}})
 	_generate_archipelago()
+	_assign_biomes()
+
+
+## Delar ut biomer: största öarna först, i BIOME_ORDER-ordning, så att alla biomer finns.
+## Startön förblir gräs.
+func _assign_biomes() -> void:
+	var others := islands.slice(1)
+	others.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.radius > b.radius)
+	for i in others.size():
+		var biome: String = BIOME_ORDER[i % BIOME_ORDER.size()]
+		others[i]["biome"] = biome
+		if biome in ["volcano", "snow", "mountain"]:
+			others[i].erase("lake")  # inga insjöar på bergen
 
 
 ## Skärgården: slumpade öar i olika storlekar med hav emellan. Samma slumpfrö varje
@@ -86,7 +120,34 @@ func height_at(x: float, z: float) -> float:
 	return h
 
 
-## Höjden för en enskild ö: platå med mjuk strand ner till havsbotten, ev. insjö och små gupp.
+## Vilken biom som gäller i en punkt ("grass", "desert" …), eller "sea" ute på havet.
+func biome_at(x: float, z: float) -> String:
+	var best := SEABED
+	var biome := "sea"
+	for island in islands:
+		var h := _island_height(island, x, z)
+		if h > best:
+			best = h
+			biome = island.biome
+	return biome if best > -0.6 else "sea"
+
+
+## true om punkten ligger i en vulkans lavakrater.
+func is_lava(x: float, z: float) -> bool:
+	for island in islands:
+		if island.biome == "volcano" and _inner(island, x, z) > LAVA_INNER:
+			return true
+	return false
+
+
+## 0 vid kusten, 1 i öns mitt.
+func _inner(island: Dictionary, x: float, z: float) -> float:
+	var c: Vector2 = island.center
+	return clampf(1.0 - Vector2(x - c.x, z - c.y).length() / island.radius, 0.0, 1.0)
+
+
+## Höjden för en enskild ö: platå med mjuk strand ner till havsbotten, ev. insjö,
+## biomens form (berg, dyner, krater …) och små gupp.
 func _island_height(island: Dictionary, x: float, z: float) -> float:
 	var c: Vector2 = island.center
 	var radius: float = island.radius
@@ -103,7 +164,38 @@ func _island_height(island: Dictionary, x: float, z: float) -> float:
 				Vector2(x, z).distance_to(c + lake.center))
 		h = lerpf(h, lake.depth, lake_t)
 	h += _noise.get_noise_2d(x * 4.0, z * 4.0) * 0.2 * (1.0 - sea_t) * (1.0 - lake_t)
+	h += _biome_shape(island, x, z, 1.0 - sea_t) * (1.0 - lake_t)
 	return h
+
+
+const LAVA_INNER := 0.9  ## Hur långt in i vulkanen lavan börjar (0 = kust, 1 = mitt)
+
+
+## Extra höjd som ger biomen sin form. `land` = 0 i vattnet, 1 på land.
+func _biome_shape(island: Dictionary, x: float, z: float, land: float) -> float:
+	var biome: String = island.biome
+	var t := _inner(island, x, z)  # 0 vid kusten, 1 i mitten
+	var size_factor := clampf(island.radius / 100.0, 0.4, 1.2)
+	var peak: float = BIOMES[biome].peak * size_factor
+	match biome:
+		"mountain", "snow":
+			# Höga, ojämna toppar mot mitten
+			var ridges := (_noise.get_noise_2d(x * 2.5, z * 2.5) + 1.0) * 0.5
+			return land * (peak * pow(t, 1.5) * (0.7 + ridges * 0.6))
+		"volcano":
+			# Kon med krater i mitten, där lavan ligger
+			var cone := peak * smoothstep(0.0, 0.8, t)
+			var crater := smoothstep(0.78, LAVA_INNER, t) * peak * 0.6
+			return land * (cone - crater)
+		"desert":
+			# Sanddyner
+			var dunes := (_noise.get_noise_2d(x * 1.5 + 100.0, z * 1.5) + 1.0) * 0.5
+			return land * dunes * peak * sqrt(t)
+		"swamp":
+			# Låg, platt mark med vattenpölar
+			var puddles := _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0)
+			return land * (-0.5 + puddles * 1.2) * smoothstep(0.0, 0.3, t)
+	return 0.0
 
 
 ## Ytterkant för en ö: allt utanför är havsbotten.
@@ -140,11 +232,36 @@ func _islands_touching(origin: Vector2, size: float) -> Array[Dictionary]:
 	return result
 
 
-func _chunk_height(nearby: Array[Dictionary], x: float, z: float) -> float:
+
+## Höjd och vilken ö som är högst i en punkt (index i nearby, -1 = ingen).
+var _last_top := -1
+func _chunk_sample(nearby: Array[Dictionary], x: float, z: float) -> float:
 	var h := SEABED
-	for island in nearby:
-		h = maxf(h, _island_height(island, x, z))
+	_last_top = -1
+	for i in nearby.size():
+		var ih := _island_height(nearby[i], x, z)
+		if ih > h:
+			h = ih
+			_last_top = i
 	return h
+
+
+## Markfärg i en punkt: efter biomen på den ö som är högst där (top).
+func _chunk_color(top: Dictionary, x: float, z: float, h: float) -> Color:
+	if top.is_empty() or h < -0.6:
+		return ground_color(h)
+	var b: Dictionary = BIOMES[top.biome]
+	if top.biome == "volcano" and _inner(top, x, z) > LAVA_INNER - 0.03:
+		return LAVA_COLOR
+	if h < 0.6:
+		return b.beach
+	var peak: float = maxf(b.peak, 1.0)
+	var c: Color = (b.land as Color).lerp(b.high, clampf((h - 1.0) / peak, 0.0, 1.0))
+	if top.biome == "mountain" and h > SNOW_CAP_HEIGHT:
+		c = c.lerp(Color.WHITE, clampf((h - SNOW_CAP_HEIGHT) / 4.0, 0.0, 1.0))
+	if top.biome == "snow" and h < 3.0:
+		c = c.lerp(Color(0.55, 0.55, 0.57), 0.5)  # stenig strandkant
+	return c
 
 
 func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> void:
@@ -153,10 +270,13 @@ func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> 
 	var b := n + 2                                   # med en kantpunkt runt om för normalerna
 	var heights := PackedFloat32Array()
 	heights.resize(b * b)
+	var tops := PackedInt32Array()
+	tops.resize(b * b)
 	for zi in b:
 		for xi in b:
-			heights[zi * b + xi] = _chunk_height(nearby,
+			heights[zi * b + xi] = _chunk_sample(nearby,
 					origin.x + (xi - 1) * spacing, origin.y + (zi - 1) * spacing)
+			tops[zi * b + xi] = _last_top
 
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -175,7 +295,8 @@ func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> 
 			verts[i] = Vector3(xi * spacing, h, zi * spacing)
 			normals[i] = Vector3(heights[bi - 1] - heights[bi + 1], 2.0 * spacing,
 					heights[bi - b] - heights[bi + b]).normalized()
-			colors[i] = ground_color(h)
+			var top: Dictionary = nearby[tops[bi]] if tops[bi] >= 0 else {}
+			colors[i] = _chunk_color(top, origin.x + xi * spacing, origin.y + zi * spacing, h)
 			collision[i] = h / spacing  # kollisionen skalas med spacing (se nedan)
 	for zi in n - 1:
 		for xi in n - 1:
