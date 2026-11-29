@@ -31,6 +31,11 @@ var _mouse_dragging := false
 
 func _ready() -> void:
 	top_level = true  # rör sig fritt, inte låst till föräldern
+	# Kameran kommer närmare ett mindre skepp, men inte lika mycket som skeppet krymper –
+	# så skeppet känns litet i världen men syns ändå tydligt.
+	var cam_scale := pow(WorldScale.SHIP_SCALE, 0.7)
+	distance *= cam_scale
+	height *= cam_scale
 	_arm = SpringArm3D.new()
 	_arm.spring_length = distance
 	_arm.margin = 0.3

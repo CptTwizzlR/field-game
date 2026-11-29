@@ -4,7 +4,7 @@ class_name WorldScale
 ## Skeppets fysik (fjädring, flytkraft, svängkraft) räknas om automatiskt efter SHIP_SCALE.
 
 ## Skeppets storlek. 1.0 = ursprungliga ca 2,4 × 6,4 m.
-const SHIP_SCALE := 1.0
+const SHIP_SCALE := 0.5
 
 ## Världens storlek i meter (kant till kant). Osynliga väggar ligger vid ± WORLD_SIZE / 2.
 const WORLD_SIZE := 220.0
