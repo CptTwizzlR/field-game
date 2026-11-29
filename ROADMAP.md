@@ -33,9 +33,9 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - Fiender: Andra farkoster, likt ens egen.
 - Fiendenivåer: Fiender har level 1–10 (1 = lätt, 10 = väldigt svår). Högre level ger mer liv,
   tätare skott och ett större/längre skepp – och bättre drops.
-- Fraktioner: Fyra fraktioner ("lag") som skiljs åt med seglets färg: blå, grön, gul och röd.
-  Spelaren har ett vitt segel. Alla fraktioner är fientliga mot spelaren, men de kan också
-  strida mot varandra. Varje fraktion har sina egna speciella drops.
+- Factions: Fyra factions ("lag") – heter alltid "Factions" på engelska, även i spelet och koden – som skiljs åt med seglets färg: blå, grön, gul och röd.
+  Spelaren har ett vitt segel. Alla factions är fientliga mot spelaren, men de kan också
+  strida mot varandra. Varje faction har sina egna speciella drops.
 - Drops: Det finns skatter utplacerade i världen. När man skjuter sönder en fiende släpper den
   också saker: skatter, lite olika "cargo" som fienden hade ombord, och/eller träplankor och
   vrakdelar. Plankor och vrakdelar är material som används för att uppgradera och reparera skeppet.
@@ -160,18 +160,18 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 7 – Fiendenivåer och fraktioner 📝 Planerad
-**Mål:** Fiender ska variera i svårighet och tillhöra olika fraktioner, och svårare fiender ska löna sig.
+## Pace 7 – Fiendenivåer och factions 📝 Planerad
+**Mål:** Fiender ska variera i svårighet och tillhöra olika factions, och svårare fiender ska löna sig.
 **Klart när:** Otto kan se skillnad på en level 1- och en level 10-fiende, och den svårare ger bättre byte.
 
 - [ ] Fiender har en level 1–10 som syns ovanför skeppet
 - [ ] Level styr liv, skotthastighet och skeppets storlek/längd (en tydlig skala, lätt att justera i en tabell)
 - [ ] Fiender skjuter mot spelaren, och högre level skjuter oftare
 - [ ] Drops: besegrade fiender släpper saker, och högre level ger bättre/fler drops
-- [ ] Fyra fraktioner med segelfärg: blå, grön, gul, röd – spelarens skepp har vitt segel
-- [ ] Fiender placeras ut med blandade levlar och fraktioner (lättare nära hamnen, svårare längre bort)
-- [ ] Varje fraktion har egna speciella drops (utöver de vanliga), så att det lönar sig att jaga olika fraktioner
-- [ ] Alla fraktioner är fientliga mot spelaren, men fraktioner kan också strida mot varandra när de möts
+- [ ] Fyra factions med segelfärg: blå, grön, gul, röd – spelarens skepp har vitt segel
+- [ ] Fiender placeras ut med blandade levlar och factions (lättare nära hamnen, svårare längre bort)
+- [ ] Varje faction har egna speciella drops (utöver de vanliga), så att det lönar sig att jaga olika factions
+- [ ] Alla factions är fientliga mot spelaren, men factions kan också strida mot varandra när de möts
 
 ---
 
@@ -181,7 +181,7 @@ balansen är lätt att justera.*
 
 - [ ] Minikarta i ett hörn som visar spelaren, hamnen och närmaste omgivning (land och vatten)
 - [ ] Stor karta som öppnas med en tangent (t.ex. M) och visar hela världen
-- [ ] Markörer på kartan: hamnen, och fiender i sin fraktionsfärg när de är nära
+- [ ] Markörer på kartan: hamnen, och fiender i sin faction-färg när de är nära
 - [ ] Sammanhållen HUD-stil: liv, last ombord, förråd och fart samlat på ett ställe, med samma typsnitt och färger
 - [ ] HUD:en är diskret: den visar bara det viktiga och tonar fram när något ändras (t.ex. när man tar skada eller plockar upp något)
 - [ ] Kompass eller pil som pekar mot hamnen
@@ -322,9 +322,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
 - 🔴 Fiender skjuter (Pace 7)
 - 🔴 Drops som blir bättre ju högre level (Pace 7)
-- 🔴 Fyra fraktioner med segelfärg: blå, grön, gul, röd (Pace 7)
-- 🔴 Speciella drops per fraktion (Pace 7)
-- 🔴 Fraktioner strider mot varandra – alla är fientliga mot spelaren (Pace 7)
+- 🔴 Fyra factions med segelfärg: blå, grön, gul, röd (Pace 7)
+- 🔴 Speciella drops per faction (Pace 7)
+- 🔴 Factions strider mot varandra – alla är fientliga mot spelaren (Pace 7)
 - 🟢 Fiendefarkoster som patrullerar och jagar (Pace 4)
 - 🟢 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
@@ -371,7 +371,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Hastighetsmätare i HUD:en
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
-- DualSense-specialare: adaptiva triggers och ljusrampen i fraktionsfärg (stöds inte direkt i Godot – kräver tillägg)
+- DualSense-specialare: adaptiva triggers och ljusrampen i faction-färg (stöds inte direkt i Godot – kräver tillägg)
 - Olika sorters skatter med olika värde (t.ex. skrot, guld, sällsynta kistor)
 - Ljud när man plockar upp och lämnar in skatter
 - Gratis långsam reparation när man ligger i hamnen
@@ -399,8 +399,8 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Vision ifylld, Pace 1–5 planerade, kategorier tillagda.
 - 2026-11-29 – Planering – Farkost beslutad: piratskepp med hjul (amfibieskepp).
 - 2026-11-29 – Planering – Hamnuppgraderingar och NPC-handlare tillagda (Pace 6).
-- 2026-11-29 – Planering – Fiendenivåer 1–10, drops och fyra fraktioner tillagda (Pace 7).
-- 2026-11-29 – Planering – Fraktioner: alla fientliga mot spelaren, strider även mot varandra, egna drops per fraktion.
+- 2026-11-29 – Planering – Fiendenivåer 1–10, drops och fyra factions tillagda (Pace 7).
+- 2026-11-29 – Planering – Factions: alla fientliga mot spelaren, strider även mot varandra, egna drops per faction.
 - 2026-11-29 – Planering – Karta och HUD tillagda (Pace 8).
 - 2026-11-29 – Planering – Biomer och underlag (Pace 9) samt däck, segel och skrov (Pace 10) tillagda.
 - 2026-11-29 – Pace 1 – Amfibieskepp (skrov, mast, segel, fyra hjul) ersätter springfiguren; ö med strand, insjö och hav.
@@ -461,3 +461,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 19 – Ny scripts/vegetation.gd: ca 4 100 saker per biom – lövträd och buskar på gräset, kaktusar och stenblock i öknen, döda träd och vass i träsket, snöiga granar i snön, klippblock och några granar i bergen, svarta lavastenar vid vulkanerna. Slumpad storlek och vridning. Varje sort är en MultiMesh per 128 m-ruta (ca 460 ritanrop), byggs i bakgrunden; träd, kaktusar och stenar har kollision (ca 2 500), buskar och vass kan man köra igenom. Hamnen, ruinerna och skattplatserna hålls fria. Bildrutetiden oförändrad (ca 7 ms här).
 - 2026-11-29 – Pace 9 steg 20 – Ny scripts/settlements.gd: 6 övergivna platser 250–750 m från hamnen (t.ex. Gamla gruvan, Övergivna byn, Fiskeläget) med 2–4 hyddor var (några med rasat tak) och en skylt med namnet. 7 gamla vägar (ca 3,5 km) slingrar sig dit från hamnen och mellan platserna – de syns som jordvägar i marken och är underlaget "Gammal väg" (lite snabbare). Trasiga staket längs delar av vägarna, 8 gamla bryggor längs kusten och en skylt vid hamnen. Träd och ruiner hålls borta från vägarna. Start ca 1 s här (planering av vägarna), bildrutetid oförändrad.
 - 2026-11-29 – Pace 9 – Alla steg utom steg 22 (biomer på kartan) är klara. Steg 22 väntar på kartan i Pace 8, så Pace 9 står kvar som 🔨.
+- 2026-11-29 – Planering – Namnbyte: "fraktioner" heter nu Factions (engelska) överallt.
