@@ -2,7 +2,17 @@
 
 3D-spel i Godot 4.6, byggt med hjälp av Claude Code.
 
-**Styrning:** W/↑ = gas · S/↓ = broms/back · A/D eller ←/→ = sväng · funkar även med handkontroll.
+**Styrning:**
+
+| | Tangentbord | PS5-kontroll |
+|---|---|---|
+| Gas | W / ↑ | R2 |
+| Broms / back | S / ↓ | L2 |
+| Sväng | A D / ← → | Vänster spak |
+| Titta runt | I J K L / höger musknapp | Höger spak |
+| Återställ skeppet | R | △ |
+| Paus | Esc / P | Options |
+| Välj / tillbaka i menyer | Enter / Esc | ✕ / ◯ |
 Skeppet kör på land och seglar på vatten – kör bara ner för stranden.
 
 **Mål:** Samla skattkistorna (de lysande pelarna) och kör tillbaka in i hamnen för att lämna in dem i förrådet.

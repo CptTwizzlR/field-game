@@ -79,6 +79,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_taken = true
 	Game.add_cargo(value)
+	Game.rumble(0.6, 0.0, 0.12)  # kort, lätt surr
 	collected.emit(self)
 	# Krymp och försvinn
 	set_deferred("monitoring", false)

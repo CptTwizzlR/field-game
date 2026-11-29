@@ -285,7 +285,7 @@ func _near_obstacle(x: float, z: float) -> bool:
 
 ## En skatt plockades upp: lägg ut en ny någon annanstans efter en stund.
 func _on_treasure_collected(_treasure: Area3D) -> void:
-	get_tree().create_timer(TREASURE_RESPAWN_SECONDS).timeout.connect(_spawn_treasure)
+	get_tree().create_timer(TREASURE_RESPAWN_SECONDS, false).timeout.connect(_spawn_treasure)
 
 
 func _add_ship() -> RigidBody3D:

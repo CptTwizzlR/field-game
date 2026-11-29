@@ -9,6 +9,9 @@ extends RigidBody3D
 ## - Mellan land och vatten blandas de två mjukt beroende på hur många hjul som
 ##   har markkontakt och hur många flytpunkter som är under vatten.
 ## Alla värden nedan går att justera för att ändra körkänslan.
+##
+## △ på handkontrollen (eller R) återställer skeppet om det har fastnat eller vält.
+## Hårda smällar känns som vibration i handkontrollen.
 
 @export_group("Land")
 @export var land_engine_force := 10000.0   ## Dragkraft på land (N)
@@ -52,6 +55,14 @@ const FLOAT_POINTS := [
 
 var ground_factor := 0.0  ## 0–1: andel hjul med markkontakt
 var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
+
+@export_group("Vibration")
+@export var impact_threshold := 3.5   ## Hastighetsändring (m/s) under ett fysiksteg som räknas som smäll
+@export var impact_cooldown := 0.35   ## Minsta tid mellan två vibrationer
+
+var _prev_velocity := Vector3.ZERO
+var _impact_timer := 0.0
+var _reset_requested := false
 
 var _wheel_pivots: Array[Node3D] = []
 var _wheel_spin: Array[Node3D] = []
@@ -149,7 +160,31 @@ func _add_mesh(mesh: Mesh, pos: Vector3) -> MeshInstance3D:
 
 # --- Fysik ------------------------------------------------------------------
 
+## Ställer skeppet upprätt en bit ovanför där det står, utan fart.
+func reset_upright() -> void:
+	_reset_requested = true
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if not _reset_requested:
+		return
+	_reset_requested = false
+	var fwd := -state.transform.basis.z
+	var yaw := atan2(-fwd.x, -fwd.z)
+	var pos := state.transform.origin + Vector3.UP * 2.5
+	pos.y = maxf(pos.y, 1.5)
+	state.transform = Transform3D(Basis(Vector3.UP, yaw), pos)
+	state.linear_velocity = Vector3.ZERO
+	state.angular_velocity = Vector3.ZERO
+	_prev_velocity = Vector3.ZERO
+	reset_physics_interpolation.call_deferred()
+
+
 func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("reset_ship"):
+		reset_upright()
+	_check_impact(delta)
+
 	var up := global_basis.y
 	var forward := -global_basis.z
 	var right := global_basis.x
@@ -201,6 +236,18 @@ func _physics_process(delta: float) -> void:
 	# Snurra hjulen efter farten
 	for spin in _wheel_spin:
 		spin.rotation.x -= speed / wheel_radius * delta
+
+
+## Känner av smällar (plötslig fartändring, t.ex. in i ett hinder eller en hård
+## landning) och vibrerar handkontrollen lika hårt som smällen.
+func _check_impact(delta: float) -> void:
+	_impact_timer = maxf(_impact_timer - delta, 0.0)
+	var change := (linear_velocity - _prev_velocity).length()
+	_prev_velocity = linear_velocity
+	if change > impact_threshold and _impact_timer == 0.0:
+		var strength := clampf(change / 12.0, 0.25, 1.0)
+		Game.rumble(strength * 0.6, strength, 0.15 + strength * 0.2)
+		_impact_timer = impact_cooldown
 
 
 ## Räknar ut motorkraften utifrån gas/broms och nuvarande fart.

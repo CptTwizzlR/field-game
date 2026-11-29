@@ -77,6 +77,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
 	if Game.deposit_cargo() > 0:
+		Game.rumble(0.4, 0.7, 0.4)  # längre, tyngre vibration som kvitto
 		# Ringen blinkar till som kvitto
 		var tween := create_tween()
 		tween.tween_property(_ring_mat, "albedo_color:a", 0.6, 0.15)

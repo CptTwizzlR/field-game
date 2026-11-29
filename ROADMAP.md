@@ -88,7 +88,7 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 2 – Ut och hem 🔨 Pågår
+## Pace 2 – Ut och hem ✅ Klar
 **Mål:** Grundloopen: åk ut, samla skatter, åk hem och lämna in.
 **Klart när:** Man kan samla skatter och lämna in dem vid dockan.
 
@@ -209,19 +209,19 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 12 – Handkontroll (PS5) 📝 Planerad
+## Pace 12 – Handkontroll (PS5) 🔨 Pågår
 **Mål:** Spelet ska gå att spela helt med en PS5-kontroll (DualSense), både på webben och lokalt.
 **Klart när:** Otto kan köra, plocka skatter, lämna in och använda alla menyer med PS5-kontrollen utan att röra tangentbord eller mus.
 
 *Grundstyrning finns redan sedan Pace 1 (R2 = gas, L2 = broms/back, vänster spak = sväng).*
 
 - [ ] Testa och justera grundstyrningen med en DualSense i webbläsaren (Chrome/Edge) och i Godot lokalt
-- [ ] Höger spak styr kameran (titta runt), och kameran glider tillbaka bakom skeppet när man släpper
-- [ ] Knappar: ✕ = interagera/bekräfta, ◯ = tillbaka, △ = återställ skeppet om det fastnat/vält, Options = paus/meny
-- [ ] Alla menyer (t.ex. uppgraderingar i hamnen) går att navigera med styrkorset/spaken och ✕/◯
-- [ ] Knappsymboler i HUD:en byter automatiskt mellan tangentbord och PS-symboler (✕ ◯ △ ▢ R2 L2) beroende på vad man senast använde
-- [ ] Vibration vid kollision, skada och upplockning (där webbläsaren stödjer det)
-- [ ] Dödzon på spakarna så att skeppet inte kryper när man inte rör dem
+- [x] Höger spak styr kameran (titta runt), och kameran glider tillbaka bakom skeppet när man släpper
+- [x] Knappar: ✕ = interagera/bekräfta, ◯ = tillbaka, △ = återställ skeppet om det fastnat/vält, Options = paus/meny
+- [x] Alla menyer (t.ex. uppgraderingar i hamnen) går att navigera med styrkorset/spaken och ✕/◯
+- [x] Knappsymboler i HUD:en byter automatiskt mellan tangentbord och PS-symboler (✕ ◯ △ ▢ R2 L2) beroende på vad man senast använde
+- [x] Vibration vid kollision, skada och upplockning (där webbläsaren stödjer det)
+- [x] Dödzon på spakarna så att skeppet inte kryper när man inte rör dem
 
 **Från och med nu:** allt nytt som byggs ska gå att styra med handkontroll också.
 
@@ -283,8 +283,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Handkontroll
 - 🟢 Grundstyrning med handkontroll: R2/L2 och vänster spak (Pace 1)
-- 🔴 Full PS5-styrning: kamera, knappar, menyer (Pace 12)
-- 🔴 PS-knappsymboler i HUD:en och vibration (Pace 12)
+- 🟢 Full PS5-styrning: kamera, knappar, menyer (Pace 12)
+- 🟢 PS-knappsymboler i HUD:en och vibration (Pace 12)
 
 ### Karta / HUD
 - 🔴 Minikarta och stor karta med markörer (Pace 8)
@@ -302,9 +302,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ## Idéer (parkerade)
 *Saker vi kanske gör senare. Flyttas in i en Pace när de är beslutade.*
-- Knapp (t.ex. R) som återställer skeppet om det fastnar eller välter
 - Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
-- Titta runt med musen (kameran svänger sedan tillbaka bakom skeppet)
 - Hastighetsmätare i HUD:en
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
@@ -347,3 +345,9 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 2 – HUD-räknare för skatter ombord och i förrådet; inlämning i hamnzonen med meddelande "+N skatter till förrådet!".
 - 2026-11-29 – Pace 2 – Ny skatt dyker upp på en slumpad plats 4 s efter varje upplockning. Alla uppgifter klara och publicerade – väntar på att Otto testar.
 - 2026-11-29 – Planering – Stöd för PS5-handkontroll tillagt (Pace 12).
+- 2026-11-29 – Pace 2 – Satt till ✅ (Otto gick vidare till nästa Pace). Pace 12 påbörjad.
+- 2026-11-29 – Pace 12 – Höger spak (och I/J/K/L eller höger musknapp) styr kameran; den glider tillbaka bakom skeppet efter 0,8 s.
+- 2026-11-29 – Pace 12 – Knappar i Input Map: ✕/E interagera, ◯/Backsteg tillbaka, △/R återställ skeppet, Options/Esc/P paus. Pausmeny styrs med styrkors/spak och ✕/◯.
+- 2026-11-29 – Pace 12 – Knappsymboler (✕ ◯ △ R2 L2 spakar / tangenter) ritas i HUD:en och byter automatiskt efter senast använda styrning.
+- 2026-11-29 – Pace 12 – Vibration vid smällar, upplockning och inlämning (Godot + webbläsarens vibrations-API). Skada finns inte än – kopplas in med Game.rumble() i Pace 4.
+- 2026-11-29 – Pace 12 – Dödzoner per handling (spakar 0,25, avtryckare 0,1). Testat med simulerad handkontroll; första uppgiften (test med riktig DualSense) väntar på Otto.
