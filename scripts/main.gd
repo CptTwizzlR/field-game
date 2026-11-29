@@ -12,6 +12,7 @@ const HarborScript := preload("res://scripts/harbor.gd")
 const PickupScript := preload("res://scripts/pickup.gd")
 const TreasureSiteScript := preload("res://scripts/treasure_site.gd")
 const TreasureHuntScript := preload("res://scripts/treasure_hunt.gd")
+const VegetationScript := preload("res://scripts/vegetation.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
@@ -45,7 +46,8 @@ var _ship: RigidBody3D
 var _obstacles: Array[Vector3] = []  ## Hindrens positioner, så skatter inte hamnar i dem
 var _rng := RandomNumberGenerator.new()
 
-var world: Node3D  ## Öar, terräng och vatten (world.gd)
+var world: Node3D  ## Land, terräng och vatten (world.gd)
+var vegetation: Node3D  ## Träd, buskar och stenar (vegetation.gd)
 var _environment: Environment
 var _sun: DirectionalLight3D
 
@@ -64,6 +66,7 @@ func _ready() -> void:
 	_add_harbor()
 	for i in TREASURE_COUNT:
 		_spawn_treasure()
+	_add_vegetation()
 	var ship := _add_ship()
 	_ship = ship
 	for i in ENEMY_COUNT:
@@ -236,6 +239,24 @@ func _near_obstacle(x: float, z: float, extra: float = 0.0) -> bool:
 ## En skatt plockades upp: lägg ut en ny någon annanstans efter en stund.
 func _on_treasure_collected(_treasure: Node3D) -> void:
 	get_tree().create_timer(TREASURE_RESPAWN_SECONDS, false).timeout.connect(_spawn_treasure)
+
+
+## Träd, buskar och stenar per biom (vegetation.gd). Hamnen, ruinerna och
+## skattplatserna hålls fria.
+func _add_vegetation() -> void:
+	vegetation = VegetationScript.new()
+	vegetation.name = "Vegetation"
+	vegetation.world = world
+	vegetation.home = HARBOR_POS
+	vegetation.is_blocked = func(x: float, z: float) -> bool:
+		if Vector2(x, z).distance_to(HARBOR_POS) < 30.0 or _near_obstacle(x, z):
+			return true
+		for site in get_tree().get_nodes_in_group("treasure_site"):
+			if Vector2(x, z).distance_to(Vector2(site.position.x, site.position.z)) < 5.0:
+				return true
+		return false
+	add_child(vegetation)
+	vegetation.build(250.0)
 
 
 # --- Fiender ---------------------------------------------------------------
