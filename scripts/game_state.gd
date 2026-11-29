@@ -76,6 +76,14 @@ func reset() -> void:
 	upgrades_changed.emit()
 
 
+## Ny omgång (pausmenyn): nollställer allt och skriver över sparfilen. Samma frö ger
+## samma omgång; utan argument behålls det nuvarande fröet.
+func new_game(world_seed: int = SeededRandom.world_seed) -> void:
+	SeededRandom.reset(world_seed)
+	reset()
+	SaveGame.save(self)
+
+
 ## Laddar sparfilen (uppgraderad till nuvarande version) och lägger in den i spelet.
 ## Returnerar false om det inte fanns någon användbar sparfil.
 func load_save() -> bool:

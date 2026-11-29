@@ -71,6 +71,8 @@ var _pause_root: Control
 var _pause_hints: HBoxContainer
 var _seed_label: Label  ## Världsfröet i pausmenyn (Pace 14 steg 5)
 var _resume_button: Button
+var _new_game_button: Button
+var _new_game_armed := false  ## Första trycket på "Ny omgång" frågar, det andra startar
 var _harbor_menu: Control
 var _hunt_box: VBoxContainer
 var _hunt_row: HBoxContainer
@@ -580,7 +582,8 @@ func _build_pause_menu() -> void:
 	box.add_child(_resume_button)
 	box.add_child(_menu_button("Återställ skeppet", _on_reset_ship_pressed))
 	box.add_child(_menu_button("Visa styrningen", _on_show_controls_pressed))
-	box.add_child(_menu_button("Börja om från början", _on_restart_pressed))
+	_new_game_button = _menu_button("Ny omgång", _on_new_game_pressed)
+	box.add_child(_new_game_button)
 
 	_pause_hints = HBoxContainer.new()
 	_pause_hints.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -620,6 +623,7 @@ func _set_paused(paused: bool) -> void:
 	get_tree().paused = paused
 	_pause_root.visible = paused
 	_update_prompt()
+	_disarm_new_game()
 	if paused:
 		_seed_label.text = "Världsfrö: %d" % SeededRandom.world_seed
 		_resume_button.grab_focus()  # så att styrkors/spak och ✕ fungerar direkt
@@ -637,7 +641,18 @@ func _on_show_controls_pressed() -> void:
 	_show_controls(show_seconds)
 
 
-func _on_restart_pressed() -> void:
+## Ny omgång nollställer allt, även sparfilen – därför måste man trycka två gånger.
+func _on_new_game_pressed() -> void:
+	if not _new_game_armed:
+		_new_game_armed = true
+		_new_game_button.text = "Säker? Allt nollställs – tryck igen"
+		return
 	_set_paused(false)
-	Game.reset()
+	Game.new_game()
 	get_tree().reload_current_scene()
+
+
+func _disarm_new_game() -> void:
+	_new_game_armed = false
+	if _new_game_button:
+		_new_game_button.text = "Ny omgång"
