@@ -132,11 +132,8 @@ func _add_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 1.2
 	# Dimma: döljer horisonten och gör världen disig och ödslig
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_enabled = true  # avstånd och färg ställs in av atmosphere.gd
 	env.fog_light_color = Color(0.6, 0.63, 0.64)
-	env.fog_density = 0.002
-	env.fog_sky_affect = 0.7
 	# Lite urblekta färger
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 0.82
