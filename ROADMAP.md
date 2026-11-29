@@ -40,6 +40,7 @@ storlek som förut – så träd, stenar, ruiner och hus känns stora.
 - Factions: Fyra factions ("lag") – heter alltid "Factions" på engelska, även i spelet och koden – som skiljs åt med seglets färg: blå, grön, gul och röd.
   Spelaren har ett vitt segel. Alla factions är fientliga mot spelaren, men de kan också
   strida mot varandra. Varje faction har sina egna speciella drops.
+  Besättningarna kan vara olika djur – varje faction har sin egen djurart, och en av dem är katter.
 - Drops: Det finns skatter utplacerade i världen. När man skjuter sönder en fiende släpper den
   också saker: skatter, lite olika "cargo" som fienden hade ombord, och/eller träplankor och
   vrakdelar. Plankor och vrakdelar är material som används för att uppgradera och reparera skeppet.
@@ -179,6 +180,7 @@ balansen är lätt att justera.*
 - [ ] Fiender placeras ut med blandade levlar och factions (lättare nära hamnen, svårare längre bort)
 - [ ] Varje faction har egna speciella drops (utöver de vanliga), så att det lönar sig att jaga olika factions
 - [ ] Alla factions är fientliga mot spelaren, men factions kan också strida mot varandra när de möts
+- [ ] Varje faction har sin egen djurart som besättning (en faction är katter, de andra andra djur – bestäms senare), med enkla platshållare på däck som kattbesättningen i Pace 13
 
 ---
 
@@ -311,6 +313,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 5 – Skatter, vrak och drops i kattskala: kistor, plankor och vrakdelar ska ha en storlek som passar besättningen.
 - [x] Steg 6 – Fiender och hamn i samma skala: fiendeskeppen krymps likadant, och hamnens brygga och byggnader anpassas så att en kattbåt kan lägga till.
 - [x] Steg 7 – Kontrollera dimman, ritavståndet och prestandan med den nya, lägre kameran.
+- [ ] Steg 8 – Kattfart: toppfarten utan uppgraderingar ska vara ca 10 km/h (ca 2,8 m/s) både på land och vatten (i dag 72 km/h på land och 47 km/h på vatten). Anpassa acceleration, broms och sväng så att det känns kontrollerat i den nya farten, låt fart-uppgraderingarna ge en tydlig ökning därifrån, och sänk fiendernas fart i samma proportion (lätta fiender något långsammare än spelaren). Farten ska ligga i balansfilen när den finns (Pace 14).
 
 ---
 
@@ -322,7 +325,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 - [ ] Steg 1 – Samla alla balanssiffror i en fil (t.ex. `scripts/balance.gd`): uppgraderingskostnader, liv, skada, skotthastighet, omladdning, reparation, drops och fiendernas svårighet efter avstånd. Inga balanssiffror direkt i andra skript. Ingen synlig ändring.
 - [ ] Steg 2 – Förbered fiendenivå 1–10 i balansfilen: en tabell med liv, skotthastighet, skeppsstorlek/längd och drops per nivå, så att Pace 7 bara behöver använda den.
-- [ ] Steg 3 – Datafiler (Godot Resources, `.tres`) i `data/`: en fil per uppgradering, per fiendetyp, per cargo-sort och per Faction (namn, segelfärg, speciella drops). Koden läser filerna i stället för inbyggda listor. Ingen synlig ändring.
+- [ ] Steg 3 – Datafiler (Godot Resources, `.tres`) i `data/`: en fil per uppgradering, per fiendetyp, per cargo-sort och per Faction (namn, segelfärg, djurart, speciella drops). Koden läser filerna i stället för inbyggda listor. Ingen synlig ändring.
 - [ ] Steg 4 – Seedad slump för allt som påverkar spelet: drops, cargo, var nya skatter och fiender dyker upp och patrullvägar. Ett gemensamt världsfrö; ett nytt slags slumpslag får en egen generator så att det inte ändrar det som redan slumpas. Rent utseende (guppande, bubblor, rök) får använda vanlig slump.
 - [ ] Steg 5 – Fröet syns i pausmenyn, och ett automatiskt test visar att samma frö ger samma drops två gånger i rad.
 - [ ] Steg 6 – Sparfil med versionsnummer (`save_version: 1`) i `user://`, så att den fungerar även på webben: förråd, material, uppgraderingar och världsfrö. Autosparning vid inlämning i hamnen.
@@ -355,7 +358,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ### Spelare / Farkost
 - 🔴 Kamera nästan uppifrån (ca 10° från lodrätt), mer utzoomad, med zoom (Pace 15)
 - 🔴 Spelaren är en katt – kapten för en besättning på 3–4 katter (Pace 13)
-- 🔴 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
+- 🟢 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
+- 🔴 Toppfart ca 10 km/h utan uppgraderingar (Pace 13)
 - 🔴 Mindre skepp i förhållande till världen (Pace 9)
 - 🔴 Vitt segel på spelarens skepp (Pace 7)
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
@@ -392,6 +396,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Fiender skjuter (Pace 7)
 - 🔴 Drops som blir bättre ju högre level (Pace 7)
 - 🔴 Fyra factions med segelfärg: blå, grön, gul, röd (Pace 7)
+- 🔴 Varje faction har sin egen djurart som besättning – en faction är katter (Pace 7)
 - 🔴 Speciella drops per faction (Pace 7)
 - 🔴 Factions strider mot varandra – alla är fientliga mot spelaren (Pace 7)
 - 🟢 Fiendefarkoster som patrullerar och jagar (Pace 4)
@@ -564,3 +569,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 15 steg 2 – Provläge: C (tangentbord) eller L3 (tryck på vänster spak) växlar mellan 10°, 25° och 40° från lodrätt med en mjuk övergång, och ett meddelande visar vilken som är vald ("Kameravinkel 25° från lodrätt (2 av 3)"). Väntar på att Otto väljer – då blir den vinkeln standard och provläget tas bort, och steget bockas av.
 - 2026-11-29 – Pace 15 steg 3 – Provläge för vridning: V (tangentbord) eller R3 (tryck på höger spak) växlar mellan "vrider sig med skeppet" (som förut) och "norr alltid uppåt" (kameran står still i väderstreck, som minikartan). Väntar på att Otto väljer – sedan tas växlingen bort och steget bockas av.
 - 2026-11-29 – Pace 15 steg 4 – Zoom: mushjulet, höger spak upp/ned eller I/K zoomar mellan 3 m (skeppet och katterna syns tydligt) och 60 m ovanför skeppet (då syns ca 120 × 70 m, ungefär ett kvarter av minikartan). Start på 8 m. Höger spak åt sidan och J/L vrider som förut. Gränserna och zoomhastigheten ligger i CAMERA-tabellen; styrningsrutan i HUD:en är uppdaterad.
+- 2026-11-29 – Planering – Toppfart utan uppgraderingar ca 10 km/h (Pace 13 steg 8). Factions har var sin djurart som besättning, en är katter (Pace 7).
