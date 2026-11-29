@@ -43,6 +43,7 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
   "vågor" i landskapet (t.ex. stora sanddyner i öknen). En biom är ett område, inte en ö.
 - Skatter på land är nedgrävda och grävs upp genom att hålla in Interagera. Skatter i vattnet ligger i
   sjunkna vrak på botten och fiskas upp genom att hålla in Interagera ovanför vraket.
+- Världen ska kännas "lived in": träd, stenar och spår av människor som har bott här.
 - Biomer: Världen har olika biomer med olika underlag på land – t.ex. gräs, öken, träsk, snö,
   berg och vulkan/lava – och olika "tjockt"/tungt vatten. Underlaget påverkar hur skeppet beter sig.
 - Delar: Olika däck, segel och skrov presterar olika – i fart, svängradie och liknande – och
@@ -143,7 +144,7 @@ balansen är lätt att justera.*
 
 - [ ] Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`)
 - [ ] Dockan/hamnen som Blender-modell
-- [ ] Ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
+- [ ] Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
 
 ---
 
@@ -219,7 +220,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [ ] Steg 11 – Sammanhängande land: byt de runda öarna mot stora, sammanhängande landmassor med oregelbundna kuster – vikar, uddar, sund, floder/kanaler och insjöar. Inga runda eller fyrkantiga öar; havet ska fortfarande finnas mellan landmassorna och runt kanterna.
 - [ ] Steg 12 – Biomer som regioner, inte öar: biomerna läggs ut som stora områden över landet (t.ex. med en brus-karta) med mjuka övergångar, så att man kan köra från gräs till öken till snö utan att lämna land. En landmassa kan ha flera biomer.
 - [ ] Steg 13 – Naturliga vågor i landskapet: varje biom får sin egen form – stora böljande sanddyner i öknen, kullar på gräset, platt och lågt i träsket, höga toppar i bergen och snön, en kon kring vulkanen. Lutningarna ska gå att köra i (inga tvärbranta väggar utom där det är meningen).
-- [ ] Steg 14 – Flytta om hamn, fiender, tjockt vatten och skatter så att de passar det nya landskapet. Kontrollera att webbversionen fortfarande går mjukt.
+- [ ] Steg 14 – Flytta om hamn, fiender, tjockt vatten, ruiner och skatter så att de passar det nya landskapet. Kontrollera att webbversionen fortfarande går mjukt.
 
 **Nedgrävda skatter**
 - [ ] Steg 15 – Skatter på land ligger nedgrävda: de syns som en diskret markering i marken (t.ex. ett kryss eller en glimt) som man ser när man kommer nära.
@@ -230,9 +231,13 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [ ] Steg 17 – Skatterna ute på havet flyter inte längre – de ligger i sjunkna vrak på botten. Vraken syns svagt genom vattnet (t.ex. en mörk siluett och bubblor på ytan) när man kommer nära.
 - [ ] Steg 18 – Fiska upp: lägg skeppet ovanför vraket och håll in Interagera (F/✕) – samma förloppsring som när man gräver. Släpper man avbryts det, och när den är klar hamnar skatten i lasten.
 
-**Stämning (fortsättning)**
-- [x] Steg 19 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
-- [ ] Steg 20 – Biomerna syns på kartan (när kartan från Pace 8 finns).
+**En levande värld ("lived in")**
+- [ ] Steg 19 – Träd, buskar och stenar per biom: lövträd och buskar på gräset, kaktusar och stenblock i öknen, döda träd och vass i träsket, snöiga granar i snön, klippblock i bergen, svarta lavastenar kring vulkanen. Varierad storlek och vridning; stora saker har kollision, små kan man köra igenom. Använd MultiMesh så att webben klarar många.
+- [ ] Steg 20 – Spår av människor: stigar/gamla vägar, staket, övergivna hyddor, bryggor och skyltar – utspridda så att det känns som att någon har bott här.
+- [x] Steg 21 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
+- [ ] Steg 22 – Biomerna syns på kartan (när kartan från Pace 8 finns).
+
+*Allt i steg 19–21 är enkla platshållare som byts mot Blender-modeller i Pace 5.*
 
 ---
 
@@ -331,7 +336,10 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Olika slags vatten, bl.a. tjockt/tungt vatten (Pace 9)
 - 🟢 Fält, himmel, sol och hinder (Pace 0)
 - 🟢 Vatten i världen (Pace 1)
-- 🔴 Ruiner, vrak och rost – platshållare (Pace 9), Blender-modeller (Pace 5)
+- 🔴 Träd, buskar och stenar per biom (Pace 9)
+- 🔴 Spår av människor: stigar, staket, hyddor, bryggor, skyltar (Pace 9)
+- 🟢 Ruiner, vrak och rost – platshållare (Pace 9)
+- 🔴 Ruiner, vrak och rost som Blender-modeller (Pace 5)
 - 🔴 Övergivet ljus och dimma (Pace 9)
 
 ### Vapen
@@ -441,3 +449,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Pace 9: skatter i vattnet ligger i sjunkna vrak och fiskas upp med Interagera (steg 17–18). Ruiner/karta nu steg 19–20.
 - 2026-11-29 – Pace 9 steg 19 (gjordes som "steg 11" innan roadmapen numrerades om) – Ny scripts/ruins.gd med platshållare: raserade stenmurar, rostiga tankar (ibland välta), rostiga containrar, tornruiner och halvt nedsjunkna skeppsvrak. 124 st utspridda på alla öar (inte i hamnen eller lavan), vrak på stränder och i grunt vatten. Ersätter de grå lådorna på startön. Alla går att krocka med. Dämpade också solreflexen i vattnet.
 - 2026-11-29 – Pace 9 steg 20 – Väntar: kartan finns inte än (Pace 8). Biome-data finns redo i world.gd (islands[].biome, biome_at()).
+- 2026-11-29 – Planering – Pace 9: "lived in"-värld med träd, buskar, stenar och spår av människor (nya steg 19–20). Ruinerna (klara) är nu steg 21, kartan steg 22. Ruiner flyttas om i steg 14.
