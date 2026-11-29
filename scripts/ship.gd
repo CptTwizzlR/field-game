@@ -89,6 +89,8 @@ var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
 var is_player := true
 
 const CannonballScript := preload("res://scripts/cannonball.gd")
+const CatCrewScript := preload("res://scripts/cat_crew.gd")
+var crew: Node3D  ## Kattbesättningen på däck (bara spelarens skepp)
 @export_group("Bredsida")
 @export var broadside_cooldown := 1.4   ## Sekunder mellan två salvor per sida
 @export var cannonball_speed := 48.0
@@ -122,6 +124,10 @@ func _ready() -> void:
 	if is_player:
 		Game.upgrades_changed.connect(apply_upgrades)
 		apply_upgrades()
+		crew = CatCrewScript.new()
+		crew.name = "Crew"
+		crew.ship = self
+		add_child(crew)
 
 
 ## Skalar om skeppets mått och fysik efter WorldScale.SHIP_SCALE, så att
@@ -405,6 +411,8 @@ func _check_impact(delta: float) -> void:
 	if change > impact_threshold and _impact_timer == 0.0:
 		var strength := clampf(change / 12.0, 0.25, 1.0)
 		Game.rumble(strength * 0.6, strength, 0.15 + strength * 0.2)
+		if crew:
+			crew.bump(strength)
 		_impact_timer = impact_cooldown
 
 
