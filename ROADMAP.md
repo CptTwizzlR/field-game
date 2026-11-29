@@ -36,6 +36,9 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - Fraktioner: Fyra fraktioner ("lag") som skiljs åt med seglets färg: blå, grön, gul och röd.
   Spelaren har ett vitt segel. Alla fraktioner är fientliga mot spelaren, men de kan också
   strida mot varandra. Varje fraktion har sina egna speciella drops.
+- Drops: Det finns skatter utplacerade i världen. När man skjuter sönder en fiende släpper den
+  också saker: skatter, lite olika "cargo" som fienden hade ombord, och/eller träplankor och
+  vrakdelar. Plankor och vrakdelar är material som används för att uppgradera och reparera skeppet.
 - Biomer: Världen har olika biomer med olika underlag på land – t.ex. gräs, öken, träsk, snö,
   berg och vulkan/lava – och olika "tjockt"/tungt vatten. Underlaget påverkar hur skeppet beter sig.
 - Delar: Olika däck, segel och skrov presterar olika – i fart, svängradie och liknande – och
@@ -46,7 +49,7 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 ## Skeppets delar (inspirerat av Assassin's Creed Black Flag)
 *Skeppet består av delar som var och en kan uppgraderas i nivå 1–4. Uppgraderingar görs vid
-hamnen och kostar skatter (och senare material). Nivåvärdena samlas i en tabell i koden så att
+hamnen och kostar skatter och material (plankor/vrakdelar). Nivåvärdena samlas i en tabell i koden så att
 balansen är lätt att justera.*
 
 | Grupp | Del | Påverkar |
@@ -106,6 +109,7 @@ balansen är lätt att justera.*
 
 - [ ] Uppgraderingsmeny som öppnas vid dockan
 - [ ] Välj mellan 2–3 uppgraderingar som kostar skatter
+- [ ] När material finns (Pace 4) kostar uppgraderingar även plankor/vrakdelar
 - [ ] Första uppgraderingarna: toppfart, acceleration, svängförmåga, lastutrymme
 - [ ] Uppgraderingen påverkar farkosten direkt
 
@@ -120,6 +124,10 @@ balansen är lätt att justera.*
 - [ ] Förlust: man tappar lasten och börjar om vid dockan
 - [ ] Dockan är en säker zon där fiender inte följer efter
 - [ ] Enkel bredsida: spelaren kan skjuta åt vänster och höger sida och sänka fiender
+- [ ] Sänkta fiender släpper drops som flyter/ligger kvar en stund och plockas upp när man kör på dem: skatter, cargo och/eller plankor/vrakdelar
+- [ ] Cargo: några olika sorters last (t.ex. tunnor, lådor, säckar) som slumpas fram per fiende och tas hem till hamnen
+- [ ] Plankor och vrakdelar räknas som material och visas i HUD:en
+- [ ] Reparera skeppet med plankor/vrakdelar
 
 ---
 
@@ -141,7 +149,7 @@ balansen är lätt att justera.*
 - [ ] Hamnuppgraderingar: en egen meny vid dockan där man lägger skatter på hamnen (inte på skeppet)
 - [ ] Hamnnivå som sparas och syns (t.ex. nivå 1–3)
 - [ ] Första NPC-handlaren låses upp vid hamnnivå 2 och står synligt i hamnen
-- [ ] Handel med NPC: köp och sälj varor (t.ex. sälj skrot, köp reservdelar)
+- [ ] Handel med NPC: köp och sälj varor (t.ex. sälj cargo och vrakdelar, köp reservdelar)
 - [ ] Varje handlare har ett eget sortiment, så nya handlare ger nya möjligheter
 
 ---
@@ -240,6 +248,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
+- 🔴 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
+- 🔴 Material (plankor/vrakdelar) för uppgradering och reparation (Pace 4)
 - 🟢 Skatter att plocka upp (Pace 2)
 - 🟢 Räknare för last och förråd (Pace 2)
 - 🟢 Inlämning vid dockan (Pace 2)
@@ -351,3 +361,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 12 – Knappsymboler (✕ ◯ △ R2 L2 spakar / tangenter) ritas i HUD:en och byter automatiskt efter senast använda styrning.
 - 2026-11-29 – Pace 12 – Vibration vid smällar, upplockning och inlämning (Godot + webbläsarens vibrations-API). Skada finns inte än – kopplas in med Game.rumble() i Pace 4.
 - 2026-11-29 – Pace 12 – Dödzoner per handling (spakar 0,25, avtryckare 0,1). Testat med simulerad handkontroll; första uppgiften (test med riktig DualSense) väntar på Otto.
+- 2026-11-29 – Planering – Drops från fiender: skatter, cargo och plankor/vrakdelar (material för uppgradering och reparation) – Pace 4.
