@@ -30,6 +30,7 @@ var _mats := {}
 func _ready() -> void:
 	for info in CREW:
 		_add_cat(info)
+	_finish_parts()
 
 
 func _mat(color: Color) -> StandardMaterial3D:
@@ -41,14 +42,41 @@ func _mat(color: Color) -> StandardMaterial3D:
 	return _mats[color]
 
 
-func _part(parent: Node3D, mesh: PrimitiveMesh, pos: Vector3, color: Color, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	mesh.material = _mat(color)
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.position = pos
-	node.rotation = rot
-	parent.add_child(node)
-	return node
+## Delarna samlas per katt i två SurfaceTools (kropp och huvud) och blir till två
+## modeller – så att varje katt bara kostar två ritanrop i stället för ett per del.
+var _tools := {}  # förälder-nod -> SurfaceTool
+
+
+func _part(parent: Node3D, mesh: PrimitiveMesh, pos: Vector3, color: Color, rot: Vector3 = Vector3.ZERO) -> void:
+	if not _tools.has(parent):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_tools[parent] = st
+	var tool: SurfaceTool = _tools[parent]
+	var arrays := mesh.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var xf := Transform3D(Basis.from_euler(rot), pos)
+	var lin := color.srgb_to_linear()  # punktfärger tolkas som linjära
+	for i in indices:
+		tool.set_color(lin)
+		tool.add_vertex(xf * verts[i])
+
+
+## Gör om de insamlade delarna till en modell per förälder-nod.
+func _finish_parts() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.9
+	for parent in _tools:
+		var tool: SurfaceTool = _tools[parent]
+		tool.generate_normals()
+		var mesh := tool.commit()
+		mesh.surface_set_material(0, mat)
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		parent.add_child(node)
+	_tools.clear()
 
 
 func _sphere(r: float, h: float) -> SphereMesh:

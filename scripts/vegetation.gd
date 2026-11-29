@@ -31,7 +31,7 @@ const CAMERA_ONLY := {"reeds": [0.4, 1.6]}
 const COLLIDERS := {
 	"tree": [0.35, 3.0], "cactus": [0.35, 2.6], "dead_tree": [0.3, 3.0], "pine": [0.4, 3.5],
 	"desert_rock": [1.0, 1.4], "boulder": [1.6, 2.4], "lava_rock": [0.9, 1.2],
-	"bush": [0.75, 0.9], "pebble": [0.28, 0.35],
+	"bush": [0.75, 0.9],
 }
 
 var world: Node
@@ -94,6 +94,10 @@ func _build_tile(origin: Vector2) -> void:
 			if kind == "" or world.is_lava(x, z) or world.slope_at(x, z) > MAX_SLOPE or is_blocked.call(x, z):
 				continue
 			var s := rng.randf_range(0.7, 1.3)
+			if kind == "pebble":
+				# Småsten = ett litet exemplar av biomens stenblock (samma modell, färre ritanrop)
+				kind = "desert_rock" if biome == "desert" else "boulder"
+				s = rng.randf_range(0.16, 0.24) * (1.4 if kind == "desert_rock" else 1.0)
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
 			if kind == "dead_tree":
 				basis = basis.rotated(Vector3(1, 0, 0), rng.randf_range(-0.15, 0.15))  # lutar lite
@@ -162,9 +166,6 @@ func _mesh(kind: String) -> Mesh:
 			_add(st, _cyl(0.18, 0.18, 0.5), Vector3(0.3, 1.2, 0), green, Vector3(0, 0, PI / 2))
 			_add(st, _cyl(0.16, 0.16, 0.8), Vector3(-0.45, 1.9, 0), green)
 			_add(st, _cyl(0.16, 0.16, 0.45), Vector3(-0.25, 1.55, 0), green, Vector3(0, 0, PI / 2))
-		"pebble":
-			# Liten sten – stor nog att stoppa en kattbåt
-			_add(st, _sphere(0.32, 0.4, 6, 3), Vector3(0, 0.1, 0), Color(0.5, 0.48, 0.45))
 		"desert_rock":
 			_add(st, _sphere(1.2, 1.4, 6, 3), Vector3(0, 0.4, 0), Color(0.6, 0.47, 0.32))
 		"dead_tree":
