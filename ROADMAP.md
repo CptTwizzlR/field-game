@@ -242,7 +242,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 **Dimma och sikt (som i Valheim)** *(Ottos önskemål: dimma + oskärpa på avstånd – både för prestanda och för mystiken)*
 *Utgångsläge: exponentiell dimma med låg täthet (0,002–0,009 per biom i atmosphere.gd). Ritavstånd: terräng 650 m, vegetation 450 m, ruiner/bosättningar 350 m.*
 - [x] Steg 23 – Avståndsdimma: klar sikt närmast skeppet, sedan tätnar dimman tydligt så att det långt bort försvinner i ett ljust dis (t.ex. Godots djupdimma med start ca 120 m och helt tät vid ca 350 m – värdena i en tabell så att de är lätta att justera). Himlen tonas också in mot horisonten.
-- [ ] Steg 24 – Oskärpa på avstånd: det som är långt bort blir mjukt suddigt (depth of field på kameran). Om GL Compatibility inte stöder det – skriv det i loggen och föreslå en billig ersättning i stället för att bygga något tungt.
+- [x] Steg 24 – Oskärpa på avstånd: det som är långt bort blir mjukt suddigt (depth of field på kameran). Om GL Compatibility inte stöder det – skriv det i loggen och föreslå en billig ersättning i stället för att bygga något tungt.
 - [ ] Steg 25 – Koppla ritavståndet till dimman: allt (terräng, vegetation, ruiner, bosättningar) slutar ritas precis där dimman blir helt tät, styrt av en gemensam konstant. Kontrollera att webbversionen går mjukare än innan.
 - [ ] Steg 26 – Levande dimma per biom: tätare i träsket och snön, lättare på havet och i öknen, med mjuka övergångar när man kör mellan biomer (bygg vidare på atmosphere.gd).
 
@@ -377,6 +377,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ## Idéer (parkerade)
 *Saker vi kanske gör senare. Flyttas in i en Pace när de är beslutade.*
+- Riktig oskärpa på avstånd (depth of field) om spelet någon gång byter till Forward+/Mobile-renderaren (fungerar inte på webben i GL Compatibility). Alternativ i Compatibility: en egen helskärms-oskärpa med djupbuffert – men den kostar två extra renderingspass och är troligen för tung för webben.
 - Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
@@ -477,3 +478,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 8 – Samlad statuspanel nere till vänster med samma typsnitt och färger: skrov (mätare), fart i km/h + underlag, last (guld), förråd, material och kanoner. Panelen tonas ned till 45 % efter 4 s utan ändringar och fram igen när något händer (skada, reparation, upplockning, inlämning, skott); vid lågt skrov (under 30 %) syns den hela tiden. Rutan uppe till höger är borta. Hamnskylten har fast storlek på skärmen så att den inte täcker kompassen. Alla uppgifter i Pace 8 klara – väntar på att Otto testar.
 - 2026-11-29 – Planering – Pace 9: dimma och oskärpa på avstånd som i Valheim, kopplat till ritavståndet (steg 23–26).
 - 2026-11-29 – Pace 9 steg 23 – Avståndsdimma (djupdimma) i stället för den jämna dimman: klar sikt fram till 120 m, sedan tätnar den och är helt tät vid 350 m. Himlen tonas in mot dimman vid horisonten. Värdena ligger i tabellen FOG överst i scripts/atmosphere.gd (begin, end, curve, sky_affect). Dimmans färg följer fortfarande biomen.
+- 2026-11-29 – Pace 9 steg 24 – Testat: oskärpa på avstånd (depth of field) stöds INTE i GL Compatibility – Godot varnar "Depth of field blur is only available when using the Forward+ or Mobile renderer" och bilderna med/utan blev identiska. Billig ersättning i stället: avståndsdimman (steg 23) gör redan allt långt bort mjukt och lågkontrastigt, och i steg 25 tonar saker ut mjukt vid ritavståndet i stället för att poppa bort. Ingen kod för oskärpa; idé om riktig oskärpa parkerad.
