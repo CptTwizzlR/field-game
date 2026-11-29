@@ -229,7 +229,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 **Skatter i sjunkna vrak**
 - [x] Steg 17 – Skatterna ute på havet flyter inte längre – de ligger i sjunkna vrak på botten. Vraken syns svagt genom vattnet (t.ex. en mörk siluett och bubblor på ytan) när man kommer nära.
-- [ ] Steg 18 – Fiska upp: lägg skeppet ovanför vraket och håll in Interagera (F/✕) – samma förloppsring som när man gräver. Släpper man avbryts det, och när den är klar hamnar skatten i lasten.
+- [x] Steg 18 – Fiska upp: lägg skeppet ovanför vraket och håll in Interagera (F/✕) – samma förloppsring som när man gräver. Släpper man avbryts det, och när den är klar hamnar skatten i lasten.
 
 **En levande värld ("lived in")**
 - [ ] Steg 19 – Träd, buskar och stenar per biom: lövträd och buskar på gräset, kaktusar och stenblock i öknen, döda träd och vass i träsket, snöiga granar i snön, klippblock i bergen, svarta lavastenar kring vulkanen. Varierad storlek och vridning; stora saker har kollision, små kan man köra igenom. Använd MultiMesh så att webben klarar många.
@@ -297,7 +297,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Mål / Samla
 - 🟢 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
-- 🔴 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
+- 🟢 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
 - 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
 - 🟢 Material (plankor/vrakdelar) för uppgradering och reparation (Pace 4)
 - 🟢 Skatter att plocka upp (Pace 2)
@@ -457,3 +457,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 15 – Skatterna på land ligger nedgrävda (ny scripts/treasure_site.gd): ett rött kryss i marken, en liten jordhög och en pulserande gyllene glimt som dyker upp när man är inom 35 m. Grävandet kommer i steg 16 – tills dess går de inte att ta upp.
 - 2026-11-29 – Pace 9 steg 16 – Gräva (ny scripts/treasure_hunt.gd): kör fram till krysset och stanna, så visas "Håll F / ✕ – gräv upp skatten". Håll in i 2,5 s medan en guldring fylls (lätt vibration) – släpper man avbryts det. Skatten hamnar i lasten; är lastrummet fullt ligger den kvar. Kör man visas "Stanna för att gräva". En ny nedgrävd skatt dyker upp någon annanstans efter en stund.
 - 2026-11-29 – Pace 9 steg 17 – Skatterna i vattnet flyter inte längre: hälften av de 60 skatterna ligger i små sjunkna vrak på botten (minst 2,6 m djupt). Inom 35 m syns en mörk siluett genom vattnet och en skumfläck med bubblor på ytan. Vattnet är lite mer genomskinligt så att botten syns svagt. Fiskandet kommer i steg 18.
+- 2026-11-29 – Pace 9 steg 18 – Fiska: lägg skeppet ovanför vraket (bubblorna) och stanna, så visas "Håll F / ✕ – fiska upp skatten" och samma guldring som när man gräver (3 s). Släpper man avbryts det; när ringen är full hamnar skatten i lasten. Står man på land vid ett vrak, eller i vattnet vid ett kryss, får man en uppmaning om vad man ska göra.
