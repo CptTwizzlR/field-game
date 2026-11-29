@@ -45,10 +45,11 @@ func _init() -> void:
 	sail_color = Color(0.22, 0.2, 0.2)    # mörkt, slitet segel
 	hull_color = Color(0.3, 0.24, 0.2)
 	# Lite långsammare än spelaren, så att man kan komma undan
-	land_max_speed = 15.0
-	water_max_speed = 10.0
-	land_engine_force = 8500.0
-	water_engine_force = 5500.0
+	# Kattfart: lätta fiender (×0,85) ca 8 km/h, de svåraste (×1,05) strax under spelarens 10 km/h
+	land_max_speed = 2.6
+	water_max_speed = 2.6
+	land_engine_force = 1400.0
+	water_engine_force = 1650.0
 
 
 ## Ställer in hur svår fienden är (0 = lätt, 1 = svår). Anropas innan den läggs i världen.

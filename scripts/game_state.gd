@@ -34,7 +34,7 @@ const MATERIAL_NAMES := {
 
 ## Uppgraderingar: bonus per nivå och beskrivning. Max MAX_LEVEL nivåer.
 const UPGRADES := {
-	"top_speed": {"name": "Toppfart", "bonus": 0.12, "desc": "+12 % toppfart på land och vatten"},
+	"top_speed": {"name": "Toppfart", "bonus": 0.2, "desc": "+20 % toppfart på land och vatten"},
 	"acceleration": {"name": "Acceleration", "bonus": 0.15, "desc": "+15 % dragkraft"},
 	"turning": {"name": "Svängförmåga", "bonus": 0.12, "desc": "+12 % svänghastighet och grepp"},
 	"cargo": {"name": "Lastutrymme", "bonus": 3, "desc": "+3 platser i lastrummet"},

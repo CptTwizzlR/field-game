@@ -17,21 +17,25 @@ extends RigidBody3D
 ## _read_controls() mot en egen "hjärna" i stället för spelarens knappar.
 
 @export_group("Land")
-@export var land_engine_force := 10000.0   ## Dragkraft på land (N)
-@export var land_max_speed := 20.0         ## Toppfart framåt på land (m/s)
+## Kattfart (Pace 13 steg 8): toppfart ca 10 km/h utan uppgraderingar. Flyttas till
+## balansfilen när den finns (Pace 14).
+@export var land_engine_force := 1500.0    ## Dragkraft på land (N) – ca 2 s upp till toppfart
+@export var land_max_speed := 2.8          ## Toppfart framåt på land (m/s) ≈ 10 km/h
 @export var land_grip := 3.0               ## Hur snabbt sidledsglid försvinner (lägre = mer drift)
-@export var land_turn_rate := 1.7          ## Svänghastighet vid full fart (rad/s)
+var _ground_normal := Vector3.UP  ## Markens normal under hjulen (medel)
+const CLIMB_ASSIST := 1.1  ## Andel av tyngdkraften uppför som motorn tar ut (se _physics_process)
+@export var land_turn_rate := 1.6          ## Svänghastighet vid full fart (rad/s)
 @export var land_turn_strength := 12000.0  ## Hur snabbt skeppet når önskad svänghastighet
-@export var brake_force := 16000.0         ## Bromskraft på land (N)
+@export var brake_force := 2500.0          ## Bromskraft på land (N)
 @export var rolling_drag := 0.12           ## Rullmotstånd
 
 @export_group("Vatten")
-@export var water_engine_force := 6500.0
-@export var water_max_speed := 13.0
+@export var water_engine_force := 1800.0
+@export var water_max_speed := 2.8
 @export var water_grip := 0.7              ## Låg = skeppet glider mycket i svängar
-@export var water_turn_rate := 1.0
+@export var water_turn_rate := 1.1
 @export var water_turn_strength := 6000.0
-@export var water_drag := 0.15
+@export var water_drag := 0.05
 
 @export_group("Fjädring")
 @export var suspension_rest := 0.55
@@ -78,7 +82,7 @@ var ground_factor := 0.0  ## 0–1: andel hjul med markkontakt
 var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
 
 @export_group("Vibration")
-@export var impact_threshold := 3.5   ## Hastighetsändring (m/s) under ett fysiksteg som räknas som smäll
+@export var impact_threshold := 0.8   ## Hastighetsändring (m/s) under ett fysiksteg som räknas som smäll
 @export var impact_cooldown := 0.35   ## Minsta tid mellan två vibrationer
 
 @export_group("Utseende")
@@ -339,6 +343,14 @@ func _physics_process(delta: float) -> void:
 	if ground_factor > 0.0:
 		apply_central_force(forward * _drive_force(throttle, speed, land_engine_force * speed_mult,
 				land_max_speed * speed_mult, brake_force) * ground_factor)
+		# Klätterhjälp: motorn tar ut tyngdkraften uppför, så att kattfarten räcker
+		# för att ta sig upp för branta stränder och flodbankar
+		if throttle > 0.0 and speed < land_max_speed * speed_mult:
+			# Lutningen framåt: skrovets egen lutning, eller markens under hjulen (när
+			# skeppet ännu flyter plant men framhjulen tar i en bank)
+			var slope := maxf(forward.y, -_ground_normal.dot(forward))
+			var climb := maxf(slope, 0.0) * mass * 9.8 * CLIMB_ASSIST
+			apply_central_force(forward * climb * throttle * ground_factor)
 	if sea > 0.0:
 		apply_central_force(forward * _drive_force(throttle, speed, water_engine_force * w_speed,
 				water_max_speed * w_speed, water_engine_force) * sea)
@@ -356,8 +368,9 @@ func _physics_process(delta: float) -> void:
 	apply_central_force(-flat_vel * mass * water_drag * w_drag * sea)
 
 	# Styrning: svänga kräver fart (precis som en bil eller båt)
-	var land_speed_factor := clampf(speed / 5.0, -1.0, 1.0)
-	var water_speed_factor := clampf(speed / 4.0, -1.0, 1.0)
+	# Full svängförmåga redan i låg fart (kattfarten är bara ca 2,8 m/s)
+	var land_speed_factor := clampf(speed / 1.5, -1.0, 1.0)
+	var water_speed_factor := clampf(speed / 1.2, -1.0, 1.0)
 	if absf(water_speed_factor) < 0.3:
 		water_speed_factor = 0.3 * (signf(speed) if speed != 0.0 else 1.0)
 	var target_yaw := steer * (land_turn_rate * turn_mult * land_speed_factor * ground_factor
@@ -409,7 +422,7 @@ func _check_impact(delta: float) -> void:
 	var change := (linear_velocity - _prev_velocity).length()
 	_prev_velocity = linear_velocity
 	if change > impact_threshold and _impact_timer == 0.0:
-		var strength := clampf(change / 12.0, 0.25, 1.0)
+		var strength := clampf(change / 4.0, 0.25, 1.0)  # skalat efter kattfarten
 		Game.rumble(strength * 0.6, strength, 0.15 + strength * 0.2)
 		if crew:
 			crew.bump(strength)
@@ -453,7 +466,9 @@ func _drive_force(throttle: float, speed: float, engine: float, max_speed: float
 		return throttle * brake
 	# Back går långsammare än framåt
 	var limit := max_speed if throttle > 0.0 else max_speed * 0.4
-	var headroom := clampf(1.0 - absf(speed) / limit, 0.0, 1.0)
+	# Full kraft upp till ca 75 % av toppfarten, sedan avtar den – så att toppfarten
+	# faktiskt nås trots motståndet (viktigt i den låga kattfarten)
+	var headroom := clampf((1.0 - absf(speed) / limit) * 4.0, 0.0, 1.0)
 	return throttle * engine * headroom
 
 
@@ -461,6 +476,7 @@ func _drive_force(throttle: float, speed: float, engine: float, max_speed: float
 func _apply_suspension(up: Vector3, _delta: float) -> float:
 	var space := get_world_3d().direct_space_state
 	var grounded := 0
+	var normal_sum := Vector3.ZERO
 	for i in _wheel_mounts.size():
 		var mount: Vector3 = _wheel_mounts[i]
 		var origin := global_transform * mount
@@ -472,6 +488,8 @@ func _apply_suspension(up: Vector3, _delta: float) -> float:
 		query.exclude = [get_rid()]
 		var hit := space.intersect_ray(query)
 		var length := suspension_rest
+		if hit:
+			normal_sum += hit.normal
 		if hit and origin.distance_to(hit.position) > reach:
 			grounded += 1  # fäste men ingen fjäderkraft
 		elif hit:
@@ -484,6 +502,7 @@ func _apply_suspension(up: Vector3, _delta: float) -> float:
 			apply_force(up * maxf(force, 0.0), offset)
 		# Flytta hjulet visuellt till där det möter marken
 		_wheel_pivots[i].position.y = mount.y - length
+	_ground_normal = normal_sum.normalized() if grounded > 0 else Vector3.UP
 	return grounded / float(_wheel_mounts.size())
 
 
