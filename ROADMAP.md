@@ -58,13 +58,9 @@ balansen är lätt att justera.*
 | Rörelse | **Roder** | Svängradie |
 | Försvar | **Pansar** | Mer liv och mindre skada |
 | Försvar | **Ramm** | Skada på fiender vid kollision, mindre egen skada när man rammar |
-| Vapen | **Bredsideskanoner** | Huvudvapnet – skjuter åt vänster/höger sida |
-| Vapen | **Tunga kulor** | Extra kraftig bredsida med längre omladdning |
-| Vapen | **Framkanoner** | Skjuter rakt fram – bra när man jagar någon |
-| Vapen | **Svängbara kanoner** | Små, snabba kanoner man siktar med musen |
-| Vapen | **Mortel** | Skjuter i båge mot fiender långt bort |
-| Vapen | **Brandtunnor/oljefat** | Släpps bakom skeppet – bra när man blir jagad |
 | Övrigt | **Lastrum** | Hur mycket skatter/last man kan bära |
+
+*Vapen: görs om och bestäms senare. Tills dess har skeppet bara en enkel bredsida (Pace 4).*
 
 ---
 
@@ -206,17 +202,10 @@ balansen är lätt att justera.*
 ---
 
 ## Pace 11 – Skeppets vapen 📝 Planerad
-**Mål:** Strider ska kännas varierade, med olika vapen för olika lägen – som i Black Flag.
-**Klart när:** Otto kan använda minst fyra olika vapen, uppgradera dem och märka skillnad.
+**Mål:** Strider ska kännas varierade, med olika vapen för olika lägen.
+**Klart när:** Bestäms när vapnen är planerade.
 
-- [ ] Bredsideskanoner kan uppgraderas i nivå 1–4 (fler kanoner, mer skada, snabbare omladdning)
-- [ ] Tunga kulor: en extra kraftig bredsida med längre omladdning
-- [ ] Framkanoner som skjuter rakt fram
-- [ ] Svängbara kanoner som siktas med musen
-- [ ] Mortel som skjuter i båge mot fiender långt bort
-- [ ] Brandtunnor/oljefat som släpps bakom skeppet
-- [ ] Vapnen syns i HUD:en med omladdningstid
-- [ ] Vapnen uppgraderas i samma hamnmeny som övriga delar
+*Vapnen görs om – Otto och Claude (chatten) planerar dem senare. Claude Code: bygg inget här ännu.*
 
 ---
 
@@ -272,9 +261,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Vapen
 - 🔴 Enkel bredsida (Pace 4)
-- 🔴 Uppgraderingsbara bredsideskanoner och tunga kulor (Pace 11)
-- 🔴 Framkanoner, svängbara kanoner och mortel (Pace 11)
-- 🔴 Brandtunnor/oljefat bakom skeppet (Pace 11)
+- 🔴 Fler vapen – görs om och bestäms senare (Pace 11)
 
 ### Karta / HUD
 - 🔴 Minikarta och stor karta med markörer (Pace 8)
@@ -327,3 +314,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 1 – Följekamera bakifrån (SpringArm, klipper inte genom hinder) och HUD med styrning som tonar bort.
 - 2026-11-29 – Pace 1 – Alla uppgifter klara och publicerade – väntar på att Otto testar och godkänner körkänslan.
 - 2026-11-29 – Planering – Skeppets delar (Black Flag-inspirerat): Pace 10 utökad, vapen i Pace 11, enkel bredsida i Pace 4.
+- 2026-11-29 – Planering – Vapnen görs om senare: vapenlistan borttagen, Pace 11 väntar på planering. Enkel bredsida kvar i Pace 4.
