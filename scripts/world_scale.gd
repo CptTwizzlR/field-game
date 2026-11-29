@@ -13,7 +13,7 @@ const WORLD_SIZE := 220.0
 const ISLAND_COUNT := 1
 
 ## Avstånd i meter mellan terrängens punkter (lägre = finare, men tyngre för webben).
-const TERRAIN_SPACING := 1.0
+const TERRAIN_SPACING := 2.0
 
 
 static func world_limit() -> float:

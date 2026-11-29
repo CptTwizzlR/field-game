@@ -1,5 +1,5 @@
 extends Node3D
-## Bygger världen i kod: himmel, ljus, en ö med strand och insjö, hav runt om,
+## Bygger spelet i kod: himmel, ljus, världen (world.gd: öar, terräng, vatten),
 ## några hinder, hamnen, skatter, fiender, amfibieskeppet, kameran och HUD:en.
 ## Här hanteras också vad som händer när fiender sjunker (drops) och när spelarens
 ## skepp sjunker (lasten försvinner och man börjar om i hamnen).
@@ -11,13 +11,9 @@ const HudScript := preload("res://scripts/hud.gd")
 const HarborScript := preload("res://scripts/harbor.gd")
 const PickupScript := preload("res://scripts/pickup.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
+const WorldScript := preload("res://scripts/world.gd")
 
 const WATER_LEVEL := 0.0
-const TERRAIN_SIZE := 160    ## Terrängens storlek i meter (avstånd mellan punkter: WorldScale.TERRAIN_SPACING)
-const LAND_HEIGHT := 1.0     ## Höjden på ön
-const SEABED := -4.0         ## Havsbottnens djup
-const COAST_RADIUS := 42.0   ## Ungefärligt avstånd från mitten till strandlinjen
-var WORLD_LIMIT := WorldScale.world_limit()  ## Osynliga väggar så man inte seglar ut ur världen
 const HARBOR_POS := Vector2(0, -38)  ## Hamnen ligger vid stranden (x, z), havet åt -Z
 const SHIP_START := Vector2(0, -32)  ## Startplats i hamnen, skeppet tittar mot havet (-Z)
 const TREASURE_COUNT := 12           ## Så många skatter finns ute i världen samtidigt
@@ -36,18 +32,16 @@ var _ship: RigidBody3D
 var _obstacles: Array[Vector3] = []  ## Hindrens positioner, så skatter inte hamnar i dem
 var _rng := RandomNumberGenerator.new()
 
-var _noise := FastNoiseLite.new()
+var world: Node3D  ## Öar, terräng och vatten (world.gd)
 
 
 func _ready() -> void:
 	_rng.seed = 2026
-	_noise.seed = 7
-	_noise.frequency = 0.02
 	_add_environment()
 	_add_sun()
-	_add_terrain()
-	_add_water()
-	_add_bounds()
+	world = WorldScript.new()
+	world.name = "World"
+	add_child(world)
 	_add_obstacles()
 	_add_harbor()
 	for i in TREASURE_COUNT:
@@ -61,18 +55,9 @@ func _ready() -> void:
 	Game.ship_sunk.connect(_on_player_sunk)
 
 
-## Markens höjd i en punkt: en ö med mjuk strand ner till havsbotten och en liten insjö.
+## Markens höjd i en punkt (frågar världen).
 func height_at(x: float, z: float) -> float:
-	var r := Vector2(x, z).length()
-	var coast := COAST_RADIUS + _noise.get_noise_2d(x, z) * 10.0  # ojämn kustlinje
-	var sea_t := smoothstep(coast - 6.0, coast + 10.0, r)  # 0 = land, 1 = hav
-	var h := lerpf(LAND_HEIGHT, SEABED, sea_t)
-	# Insjö på ön, så att man kan testa vatten utan att åka ut till havet
-	var lake_t := 1.0 - smoothstep(5.0, 13.0, Vector2(x + 18.0, z - 12.0).length())
-	h = lerpf(h, -2.5, lake_t)
-	# Små gupp på land
-	h += _noise.get_noise_2d(x * 4.0, z * 4.0) * 0.2 * (1.0 - sea_t) * (1.0 - lake_t)
-	return h
+	return world.height_at(x, z)
 
 
 func _add_environment() -> void:
@@ -95,123 +80,6 @@ func _add_sun() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
 	add_child(sun)
-
-
-func _add_terrain() -> void:
-	var n := TERRAIN_SIZE + 1
-	var half := TERRAIN_SIZE / 2.0
-	var heights := PackedFloat32Array()
-	heights.resize(n * n)
-	for zi in n:
-		for xi in n:
-			heights[zi * n + xi] = height_at(xi - half, zi - half)
-
-	var ground := StaticBody3D.new()
-	ground.name = "Terrain"
-
-	# Kollision: höjdkarta med samma punkter som det synliga nätet
-	var shape := HeightMapShape3D.new()
-	shape.map_width = n
-	shape.map_depth = n
-	shape.map_data = heights
-	var collision := CollisionShape3D.new()
-	collision.shape = shape
-	ground.add_child(collision)
-
-	# Synligt nät, färgat efter höjd: gräs, sand och havsbotten
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-	verts.resize(n * n)
-	normals.resize(n * n)
-	colors.resize(n * n)
-	for zi in n:
-		for xi in n:
-			var i := zi * n + xi
-			var h := heights[i]
-			verts[i] = Vector3(xi - half, h, zi - half)
-			var hl := heights[zi * n + maxi(xi - 1, 0)]
-			var hr := heights[zi * n + mini(xi + 1, n - 1)]
-			var hd := heights[maxi(zi - 1, 0) * n + xi]
-			var hu := heights[mini(zi + 1, n - 1) * n + xi]
-			normals[i] = Vector3(hl - hr, 2.0, hd - hu).normalized()
-			colors[i] = _ground_color(h)
-	for zi in n - 1:
-		for xi in n - 1:
-			var i := zi * n + xi
-			indices.append_array([i, i + 1, i + n, i + 1, i + n + 1, i + n])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.95
-	mesh.surface_set_material(0, mat)
-	var mesh_node := MeshInstance3D.new()
-	mesh_node.mesh = mesh
-	ground.add_child(mesh_node)
-	add_child(ground)
-
-	# Platt havsbotten utanför terrängen
-	var floor_body := StaticBody3D.new()
-	floor_body.position = Vector3(0, SEABED - 1.0, 0)
-	var floor_shape := CollisionShape3D.new()
-	var floor_box := BoxShape3D.new()
-	floor_box.size = Vector3(600, 2, 600)
-	floor_shape.shape = floor_box
-	floor_body.add_child(floor_shape)
-	var floor_mesh := MeshInstance3D.new()
-	var floor_plane := PlaneMesh.new()
-	floor_plane.size = Vector2(600, 600)
-	floor_plane.material = _flat_material(_ground_color(SEABED))
-	floor_mesh.mesh = floor_plane
-	floor_mesh.position = Vector3(0, 0.98, 0)
-	floor_body.add_child(floor_mesh)
-	add_child(floor_body)
-
-
-func _ground_color(h: float) -> Color:
-	if h > 0.6:
-		return Color(0.35, 0.55, 0.25)  # gräs
-	if h > -0.6:
-		return Color(0.78, 0.7, 0.5)    # sand
-	return Color(0.42, 0.4, 0.32).lerp(Color(0.25, 0.27, 0.25), clampf(-h / 4.0, 0.0, 1.0))
-
-
-func _add_water() -> void:
-	var water := MeshInstance3D.new()
-	water.name = "Water"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(600, 600)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.35, 0.5, 0.72)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.1
-	mat.metallic = 0.2
-	plane.material = mat
-	water.mesh = plane
-	water.position = Vector3(0, WATER_LEVEL, 0)
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(water)
-
-
-func _add_bounds() -> void:
-	for side: Vector3 in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
-		var wall := StaticBody3D.new()
-		wall.position = side * WORLD_LIMIT + Vector3(0, 5, 0)
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(1, 20, WORLD_LIMIT * 2) if side.x != 0 else Vector3(WORLD_LIMIT * 2, 20, 1)
-		shape.shape = box
-		wall.add_child(shape)
-		add_child(wall)
 
 
 func _add_obstacles() -> void:

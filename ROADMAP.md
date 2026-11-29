@@ -196,7 +196,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 **Skala**
 - [x] Steg 1 – Samla alla skalvärden som konstanter överst i koden (skeppsskala, världsstorlek, antal öar). Ingen synlig ändring.
 - [x] Steg 2 – Mindre skepp: skalfaktor ca 0,5 på modell, hjul, flytpunkter och kollision. Justera krafter/fart så att körkänslan från Pace 1 behålls, och flytta kameran så att skeppet känns litet men syns tydligt.
-- [ ] Steg 3 – Terrängen byggs i bitar (chunks) med glesare upplösning. Samma ö som nu, men redo för en stor värld – kontrollera att webbversionen går mjukt.
+- [x] Steg 3 – Terrängen byggs i bitar (chunks) med glesare upplösning. Samma ö som nu, men redo för en stor värld – kontrollera att webbversionen går mjukt.
 
 **Skärgården**
 - [ ] Steg 4 – Större värld, ca 2 × 2 km: byt den enda ön mot en skärgård med flera öar i olika storlekar och hav emellan. Flytta världskanterna utåt.
@@ -401,3 +401,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Planering – Allt om världen samlat i Pace 9 – Världen (skala, skärgård, biomer, vatten, stämning) i 12 små steg. Pace 13 borttagen, Pace 5 = Blender-modeller.
 - 2026-11-29 – Pace 9 steg 1 – Skalvärden samlade i scripts/world_scale.gd (SHIP_SCALE, WORLD_SIZE, ISLAND_COUNT, TERRAIN_SPACING). Skeppets mått och fysik räknas om efter SHIP_SCALE. Ingen synlig ändring.
 - 2026-11-29 – Pace 9 steg 2 – Skeppet halverat (SHIP_SCALE 0,5, ca 1,2 × 3,2 m). Fjädring, flytkraft och svängkraft omräknade – samma toppfart (land ca 13 m/s i test, vatten 9 m/s), samma glid och övergång land/vatten som i Pace 1. Kameran kommer närmare (ca 6,8 m bakom).
+- 2026-11-29 – Pace 9 steg 3 – Ny scripts/world.gd: terrängen byggs i bitar om 64 × 64 m med 2 m mellan punkterna, bara där det finns land (öppet hav = platt botten). Samma ö som förut; 4 bitar, byggs på under 0,1 s. Kollisionen följer marken (max 0,2 m avvikelse).
