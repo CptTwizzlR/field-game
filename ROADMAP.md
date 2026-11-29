@@ -235,11 +235,29 @@ balansen är lätt att justera.*
 
 ---
 
+## Pace 13 – Större värld, mindre skepp 📝 Planerad
+**Mål:** Världen ska kännas stor och skeppet litet i den – det ska ta tid att resa och kännas som ett äventyr.
+**Klart när:** Otto tycker att skalan känns rätt när han kör runt: skeppet känns litet och en resa över världen tar några minuter.
+
+*Utgångsläge (från koden): ön har ca 42 m radie och världen är ca 220 × 220 m. Med toppfart 20 m/s
+korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
+
+- [ ] Gör skeppet mindre: en skalfaktor (startvärde ca 0,5) som påverkar modell, hjul, flytpunkter och kollision, och justera fart/krafter så att körkänslan från Pace 1 behålls
+- [ ] Justera följekameran (avstånd/höjd) så att skeppet känns litet men fortfarande syns tydligt
+- [ ] Gör världen mycket större: startvärde ca 2 × 2 km, så att en resa över hela världen tar ca 2–3 minuter på vatten
+- [ ] Byt den enda ön mot en skärgård: flera öar i olika storlekar med hav emellan (grund för biomerna i Pace 9)
+- [ ] Flytta världskanterna utåt och flytta/sprid ut hamn och skatter så att de passar den nya skalan
+- [ ] Prestanda på webben: terrängen byggs i bitar (chunks) eller med glesare upplösning så att spelet fortfarande går mjukt i webbläsaren
+- [ ] Alla skalvärden (skeppsskala, världsstorlek, antal öar) samlas som konstanter överst i koden så att Otto kan be om justeringar
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Spelare / Farkost
+- 🔴 Mindre skepp i förhållande till världen (Pace 13)
 - 🔴 Vitt segel på spelarens skepp (Pace 7)
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
 - 🟢 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
@@ -279,6 +297,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Förlust: tappa lasten, börja om vid dockan (Pace 4)
 
 ### Värld
+- 🔴 Större värld (ca 2 × 2 km) med skärgård av flera öar (Pace 13)
 - 🔴 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
 - 🔴 Underlag som påverkar grepp, fart och svängradie (Pace 9)
 - 🔴 Olika slags vatten, bl.a. tjockt/tungt vatten (Pace 9)
@@ -365,6 +384,7 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 12 – Vibration vid smällar, upplockning och inlämning (Godot + webbläsarens vibrations-API). Skada finns inte än – kopplas in med Game.rumble() i Pace 4.
 - 2026-11-29 – Pace 12 – Dödzoner per handling (spakar 0,25, avtryckare 0,1). Testat med simulerad handkontroll; första uppgiften (test med riktig DualSense) väntar på Otto.
 - 2026-11-29 – Planering – Drops från fiender: skatter, cargo och plankor/vrakdelar (material för uppgradering och reparation) – Pace 4.
+- 2026-11-29 – Planering – Större värld och mindre skepp tillagt (Pace 13).
 - 2026-11-29 – Pace 3+4 – Otto bad om båda samtidigt; Pace 12 står kvar som 🔨 tills DualSense-testet är gjort.
 - 2026-11-29 – Pace 3 – Hamnmeny (✕ / F i hamnen) som pausar spelet och erbjuder 3 uppgraderingar; den köpta byts mot en annan. Styrs med styrkors/spak + ✕/◯ eller tangentbord/mus.
 - 2026-11-29 – Pace 3 – Toppfart (+12 %/nivå), acceleration (+15 %), svängförmåga (+12 % sväng och grepp), lastutrymme (5 platser +3/nivå). Max nivå 5, kostar skatter från förrådet och från nivå 2 även plankor/vrakdelar.
