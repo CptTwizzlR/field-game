@@ -386,6 +386,23 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
+## Pace 18 – Fart och zoomkamera 🔨 Pågår
+**Mål:** Skeppet går lite snabbare från start, och kameran följer det man gör: inzoomat ser man framåt för närstrid, utzoomat ser man långt uppifrån när man reser.
+**Klart när:** Otto kan zooma från en låg vy bakom skeppet i strid till en hög vy rakt uppifrån där han ser långt, och tycker att 15 km/h känns rätt som startfart.
+
+*Utgångsläge: toppfart 2,8 m/s (≈10 km/h) i `scripts/balance.gd`; fienderna 2,6 m/s × ENEMY_SPEED_MULT. Kameran: zoom_max 60 m höjd, tilt 0–60°, dimman följer kamerans avstånd men högst 350 m (WorldScale.FOG_END).*
+
+> **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Alla värden i balansfilen respektive CAMERA-tabellen i follow_camera.gd.
+
+- [ ] Steg 1 – Toppfart 15 km/h: PLAYER_LAND_MAX_SPEED och PLAYER_WATER_MAX_SPEED till ca 4,2 m/s. Höj fiendernas grundfart i samma proportion (×1,5) så att lätta fiender fortfarande är lite långsammare än spelaren. Justera acceleration/broms/sväng om det behövs så att det känns kontrollerat. Fart-uppgraderingarna bygger vidare därifrån.
+- [ ] Steg 2 – Zoom styr vinkeln: en kurva i CAMERA-tabellen – helt inzoomat ligger kameran lågt och snett bakifrån (start ca 45–55° från lodrätt), helt utzoomat nästan rakt uppifrån (ca 5°). Mjuk övergång däremellan. Tilten finns kvar och lägger till/drar ifrån vinkeln som zoomen ger, inom rimliga gränser.
+- [ ] Steg 3 – Inzoomat ser man framåt: hur långt ned i bilden skeppet ligger (ship_screen_y/lead) följer också zoomen – inzoomat ligger skeppet lägre och man ser mer framför, utzoomat ligger det närmare mitten.
+- [ ] Steg 4 – Zooma ut mycket mer: zoom_max till ca 180 m höjd (värdet i tabellen så att Otto kan be om justering).
+- [ ] Steg 5 – Dimman och ritavståndet växer med zoomen: när kameran är högt upp ska man se långt – höj taket för dimman/ritavståndet (i dag 350 m) så att det följer kamerahöjden, och låt terrängbitarna laddas längre ut.
+- [ ] Steg 6 – Prestanda utzoomat: små detaljer (vegetation, småsten, små rekvisita) ritas bara nära kameran, och stora saker förenklas långt bort. Kontrollera att webbversionen går mjukt både helt inzoomat och helt utzoomat.
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -395,7 +412,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Kamera nästan uppifrån (ca 10° från lodrätt), mer utzoomad, med zoom (Pace 15)
 - 🔴 Spelaren är en katt – kapten för en besättning på 3–4 katter (Pace 13)
 - 🟢 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
-- 🔴 Toppfart ca 10 km/h utan uppgraderingar (Pace 13)
+- 🟢 Toppfart ca 10 km/h utan uppgraderingar (Pace 13)
+- 🔴 Toppfart 15 km/h som start (Pace 18)
 - 🔴 Mindre skepp i förhållande till världen (Pace 9)
 - 🔴 Vitt segel på spelarens skepp (Pace 7)
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
@@ -466,6 +484,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 PS-knappsymboler i HUD:en och vibration (Pace 12)
 
 ### Kamera
+- 🔴 Zoomkamera: inzoomat snett bakifrån och framåt, utzoomat rakt uppifrån och långt ut (Pace 18)
 - 🔴 Skeppet lägre ned i bilden och kameran går att tilta (Pace 15)
 
 ### Karta / HUD
@@ -631,3 +650,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 14 steg 6 – Sparfil user://save.json (scripts/save_game.gd, klassen SaveGame) med save_version: 1, världsfrö, hamnens förråd, material och uppgraderingar. På webben hamnar den i webbläsarens lagring. Spelet sparar automatiskt när lasten lämnas in i hamnen, och även direkt efter ett uppgraderingsköp så att köpet inte går förlorat. Spelet läser inte sparfilen ännu – det kommer i steg 7. Nytt test tests/test_save.gd (använder en egen testfil, så att den riktiga sparfilen inte rörs).
 - 2026-11-29 – Pace 14 steg 7 – Spelet laddar sparfilen vid start: förråd, material, uppgraderingar (skeppet får dem direkt) och världsfrö, så man fortsätter där man slutade. SaveGame.migrate uppgraderar en äldre fil steg för steg (MIGRATIONS i save_game.gd; version 1 är den första, så listan är tom än så länge, och kommentaren beskriver hur en ny version läggs till). En fil från en nyare version eller utan versionsnummer ger en ny omgång i stället för krasch, och okända sorter hoppas över. Exempelfil tests/saves/save_v1.json; tests/test_save.gd laddar alla exempelfiler och kontrollerar att allt hamnar rätt i spelet. Testerna startar med "-- --no-save" för en ren omgång. "Börja om från början" nollställer ännu inte sparfilen – det kommer i steg 8.
 - 2026-11-29 – Pace 14 steg 8 – "Ny omgång" i pausmenyn (ersätter "Börja om från början"): första trycket frågar "Säker? Allt nollställs – tryck igen", andra trycket nollställer förråd, material, uppgraderingar och liv, skriver över sparfilen och startar om världen med samma frö. Nytt test tests/test_new_game.gd: spelar lite (lämnar in, köper, sänker fiender), startar två nya omgångar med samma frö och kontrollerar att start, skatter, fiender med patrullmål, erbjudanden och drops blir likadana, och att ett annat frö ger andra skatter. Hur testerna körs står i tests/README.md. Alla steg i Pace 14 är klara – väntar på Ottos test.
+- 2026-11-29 – Planering – Släppt från Väntande: toppfart 15 km/h och zoomkamera (inzoomat framåt, utzoomat uppifrån, zooma ut till ca 180 m) – Pace 18.
