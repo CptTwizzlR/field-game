@@ -483,6 +483,7 @@ func _build_chunk(origin: Vector2) -> void:
 
 	var body := StaticBody3D.new()
 	body.name = "Chunk_%d_%d" % [int(origin.x), int(origin.y)]
+	body.collision_layer = WorldScale.LAYER_SOLID | (1 << (WorldScale.LAYER_GROUND - 1))  # fast + mark
 	body.position = Vector3(origin.x, 0, origin.y)
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.mesh = mesh
@@ -561,6 +562,7 @@ func _add_seabed() -> void:
 	var size := WorldScale.WORLD_SIZE + 400.0
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "Seabed"
+	floor_body.collision_layer = WorldScale.LAYER_SOLID | (1 << (WorldScale.LAYER_GROUND - 1))
 	floor_body.position = Vector3(0, SEABED - 1.0, 0)
 	var floor_shape := CollisionShape3D.new()
 	var floor_box := BoxShape3D.new()

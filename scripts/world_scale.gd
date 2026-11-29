@@ -20,6 +20,9 @@ const ITEM_SCALE := 0.35
 ## (buskar, vass och annat man kör igenom, men som kameran inte ska klippa igenom).
 const LAYER_SOLID := 1
 const LAYER_CAMERA_ONLY := 2
+## Lager 3 = marken (terräng och havsbotten). Kameran krockar bara med marken, så att
+## den inte dras ned i trädkronor och tak (Pace 15).
+const LAYER_GROUND := 3
 
 ## Siktavstånd: där avståndsdimman blir helt tät. Allt (terräng, växtlighet, ruiner,
 ## bosättningar) slutar ritas här, så att webben inte ritar sådant som ändå inte syns.

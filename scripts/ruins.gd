@@ -15,7 +15,7 @@ const VIEW_DISTANCE := WorldScale.FOG_END  ## Ritas till dimman är helt tät
 static var _mats := {}
 
 
-static func _mat(key: String) -> StandardMaterial3D:
+static func _mat(key: String) -> Material:
 	if _mats.has(key):
 		return _mats[key]
 	var colors := {
@@ -24,11 +24,8 @@ static func _mat(key: String) -> StandardMaterial3D:
 		"rust_light": Color(0.48, 0.28, 0.15), "old_wood": Color(0.3, 0.24, 0.18),
 		"rot_wood": Color(0.22, 0.2, 0.17),
 	}
-	var m := StandardMaterial3D.new()
-	m.albedo_color = colors[key]
-	m.roughness = 0.95
-	if key.contains("rust"):
-		m.metallic = 0.25
+	# Blir genomskinligt när det skymmer skeppet (Pace 15)
+	var m := PropMaterial.colored(colors[key], 0.95, 0.25 if key.contains("rust") else 0.0)
 	_mats[key] = m
 	return m
 

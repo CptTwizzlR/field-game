@@ -135,13 +135,8 @@ func build() -> void:
 			"Vägen inåt landet")
 
 
-func _mat(color: Color) -> StandardMaterial3D:
-	if not _mats.has(color):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = color
-		m.roughness = 0.95
-		_mats[color] = m
-	return _mats[color]
+func _mat(color: Color) -> Material:
+	return PropMaterial.colored(color)  # blir genomskinligt när det skymmer skeppet
 
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, rot: Vector3, color: Color, collide := false) -> void:

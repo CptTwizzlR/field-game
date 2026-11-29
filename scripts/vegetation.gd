@@ -41,14 +41,12 @@ var home := Vector2.ZERO
 var count := 0  ## Antal utlagda saker
 
 var _meshes := {}
-var _material: StandardMaterial3D
+var _material: Material
 var _queue: Array[Vector2] = []
 
 
 func build(near_radius: float) -> void:
-	_material = StandardMaterial3D.new()
-	_material.vertex_color_use_as_albedo = true
-	_material.roughness = 0.9
+	_material = PropMaterial.vertex_colored(0.9)  # blir genomskinligt när det skymmer skeppet
 	var n := int(ceil(WorldScale.WORLD_SIZE / TILE_SIZE))
 	var start := -n * TILE_SIZE / 2.0
 	for tz in n:

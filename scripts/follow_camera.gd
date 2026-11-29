@@ -24,6 +24,7 @@ const CAMERA := {
 	"zoom_max": 60.0,
 	"zoom_step": 0.12,
 	"zoom_speed": 1.2,
+	"see_through": 1.4,   # bredd (m) på området runt skeppet där det som skymmer blir genomskinligt
 	"follow": 8.0,
 	"turn": 2.5,
 }
@@ -59,8 +60,10 @@ func _ready() -> void:
 	top_level = true  # rör sig fritt, inte låst till föräldern
 	_arm = SpringArm3D.new()
 	_arm.margin = 0.12
-	# Kameran krockar med allt fast, och dessutom med buskar/vass som skeppet kör igenom
-	_arm.collision_mask = WorldScale.LAYER_SOLID | (1 << (WorldScale.LAYER_CAMERA_ONLY - 1))
+	# Kameran krockar bara med marken – träd, tak och ruiner som skymmer blir i stället
+	# genomskinliga (shaders/see_through_prop.gdshader), så att kameran inte dras ned.
+	_arm.collision_mask = 1 << (WorldScale.LAYER_GROUND - 1)
+	_setup_see_through()
 	var sphere := SphereShape3D.new()
 	sphere.radius = 0.15
 	_arm.shape = sphere
@@ -78,6 +81,14 @@ func _ready() -> void:
 		_base_yaw = _yaw_of(target)
 		rotation.y = _base_yaw
 	_camera.make_current()
+
+
+## Globala shader-värden för genomsikten: var skeppet är och hur bred cylindern är.
+func _setup_see_through() -> void:
+	for p in [["see_through_target", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3.ZERO],
+			["see_through_radius", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0]]:
+		if not RenderingServer.global_shader_parameter_get_list().has(p[0]):
+			RenderingServer.global_shader_parameter_add(p[0], p[1], p[2])
 
 
 ## Ställer armen så att kameran hamnar `height` meter ovanför skeppet, `tilt_deg`
@@ -127,6 +138,10 @@ func _physics_process(delta: float) -> void:
 		if _idle_time > return_delay:
 			_look_yaw = lerp_angle(_look_yaw, 0.0, 1.0 - exp(-return_speed * delta))
 	rotation.y = _base_yaw + _look_yaw
+
+	# Genomsikt: allt mellan kameran och skeppet blir genomskinligt (bredare när man zoomar ut)
+	RenderingServer.global_shader_parameter_set("see_through_target", target.global_position + Vector3.UP * 0.2)
+	RenderingServer.global_shader_parameter_set("see_through_radius", CAMERA.see_through + _height * 0.06)
 
 	# Zooma med höger spak upp/ned eller I/K (upp = in, ned = ut)
 	var zoom := Input.get_axis("camera_up", "camera_down")

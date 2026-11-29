@@ -102,10 +102,8 @@ func _on_body_exited(body: Node3D) -> void:
 		Game.set_in_harbor(false)
 
 
-func _mat(color: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	return m
+func _mat(color: Color) -> Material:
+	return PropMaterial.colored(color, 0.9)  # blir genomskinligt när det skymmer skeppet
 
 
 func _add_box(size: Vector3, pos: Vector3, mat: Material) -> void:
