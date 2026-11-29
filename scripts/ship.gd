@@ -56,6 +56,12 @@ const FLOAT_POINTS := [
 	Vector3(0.0, -0.3, 0.0),
 ]
 
+## Skalade kopior av punkterna ovan (se WorldScale.SHIP_SCALE).
+var _wheel_mounts: Array[Vector3] = []
+var _float_points: Array[Vector3] = []
+var _s := 1.0              # skeppets skala
+var _righting_torque := 4000.0
+
 var ground_factor := 0.0  ## 0–1: andel hjul med markkontakt
 var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
 
@@ -84,6 +90,7 @@ var _prev_velocity := Vector3.ZERO
 var _impact_timer := 0.0
 var _reset_requested := false
 
+var _model: Node3D
 var _wheel_pivots: Array[Node3D] = []
 var _wheel_spin: Array[Node3D] = []
 
@@ -93,7 +100,8 @@ func _ready() -> void:
 	can_sleep = false
 	angular_damp = 1.5
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0, -0.5, 0)  # lågt tyngdpunkt så skeppet inte välter
+	_apply_ship_scale()
+	center_of_mass = Vector3(0, -0.5, 0) * _s  # låg tyngdpunkt så skeppet inte välter
 	_build_model()
 	for key in ["land_engine_force", "land_max_speed", "land_turn_rate", "land_grip",
 			"water_engine_force", "water_max_speed", "water_turn_rate", "water_grip"]:
@@ -101,6 +109,28 @@ func _ready() -> void:
 	if is_player:
 		Game.upgrades_changed.connect(apply_upgrades)
 		apply_upgrades()
+
+
+## Skalar om skeppets mått och fysik efter WorldScale.SHIP_SCALE, så att
+## körkänslan blir densamma oavsett storlek: samma massa och fart, men fjädring,
+## flytkraft och svängkraft anpassas efter de nya måtten.
+func _apply_ship_scale() -> void:
+	_s = WorldScale.SHIP_SCALE
+	_wheel_mounts.clear()
+	_float_points.clear()
+	for m: Vector3 in WHEEL_MOUNTS:
+		_wheel_mounts.append(m * _s)
+	for p: Vector3 in FLOAT_POINTS:
+		_float_points.append(p * _s)
+	suspension_rest *= _s
+	wheel_radius *= _s
+	spring_strength /= _s              # samma vikt bärs upp av kortare fjädring
+	spring_damping /= sqrt(_s)
+	buoyancy /= _s                     # samma lyftkraft vid grundare djupgående
+	buoyancy_damping /= sqrt(_s)
+	land_turn_strength *= _s * _s      # mindre skepp = mindre tröghetsmoment
+	water_turn_strength *= _s * _s
+	_righting_torque *= _s * _s
 
 
 ## Räknar om skeppets värden utifrån köpta uppgraderingar (se Game.UPGRADES).
@@ -129,10 +159,15 @@ func _build_model() -> void:
 	# Kollision för skrovet
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2.4, 1.0, 6.4)
+	box.size = Vector3(2.4, 1.0, 6.4) * _s
 	shape.shape = box
-	shape.position = Vector3(0, 0.2, -0.5)
+	shape.position = Vector3(0, 0.2, -0.5) * _s
 	add_child(shape)
+
+	# Alla synliga delar läggs i en nod som skalas med skeppet
+	_model = Node3D.new()
+	_model.scale = Vector3.ONE * _s
+	add_child(_model)
 
 	# Skrov
 	_add_mesh(_box_mesh(Vector3(2.4, 1.0, 5.0), wood), Vector3(0, 0.2, 0))
@@ -155,15 +190,16 @@ func _build_model() -> void:
 	_add_mesh(_box_mesh(Vector3(2.8, 2.6, 0.05), sail_cloth), Vector3(0, 3.6, -0.3))
 
 	# Hjul: pivot (fjädring + rullning) med ett liggande cylindernät i
-	for mount: Vector3 in WHEEL_MOUNTS:
+	for mount: Vector3 in _wheel_mounts:
 		var pivot := Node3D.new()
 		pivot.position = Vector3(mount.x * 1.25, mount.y - suspension_rest, mount.z)
+		pivot.scale = Vector3.ONE * _s
 		add_child(pivot)
 		var spin := Node3D.new()
 		pivot.add_child(spin)
 		var wheel := CylinderMesh.new()
-		wheel.top_radius = wheel_radius
-		wheel.bottom_radius = wheel_radius
+		wheel.top_radius = wheel_radius / _s  # pivoten är redan skalad
+		wheel.bottom_radius = wheel_radius / _s
 		wheel.height = 0.3
 		wheel.material = rubber
 		var wheel_node := MeshInstance3D.new()
@@ -195,7 +231,7 @@ func _add_mesh(mesh: Mesh, pos: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = pos
-	add_child(node)
+	_model.add_child(node)
 	return node
 
 
@@ -300,7 +336,7 @@ func _physics_process(delta: float) -> void:
 	apply_torque(up * (target_yaw - yaw_rate) * turn_strength)
 
 	# Vill alltid stå upprätt (hjälper om den lutar mycket)
-	apply_torque(up.cross(Vector3.UP) * 4000.0)
+	apply_torque(up.cross(Vector3.UP) * _righting_torque)
 
 	# Snurra hjulen efter farten
 	for spin in _wheel_spin:
@@ -315,7 +351,7 @@ func fire_broadside(side: int) -> bool:
 	_broadside_timer[side] = broadside_cooldown
 	var right := global_basis.x
 	for i in 3:
-		var local := Vector3(side * 1.35, 0.55, -1.4 + i * 1.4)
+		var local := Vector3(side * 1.35, 0.55, -1.4 + i * 1.4) * _s
 		var ball := Node3D.new()
 		ball.set_script(CannonballScript)
 		ball.shooter = self
@@ -364,8 +400,8 @@ func _drive_force(throttle: float, speed: float, engine: float, max_speed: float
 func _apply_suspension(up: Vector3, _delta: float) -> float:
 	var space := get_world_3d().direct_space_state
 	var grounded := 0
-	for i in WHEEL_MOUNTS.size():
-		var mount: Vector3 = WHEEL_MOUNTS[i]
+	for i in _wheel_mounts.size():
+		var mount: Vector3 = _wheel_mounts[i]
 		var origin := global_transform * mount
 		var reach := suspension_rest + wheel_radius
 		var query := PhysicsRayQueryParameters3D.create(origin, origin - up * reach)
@@ -382,13 +418,13 @@ func _apply_suspension(up: Vector3, _delta: float) -> float:
 			apply_force(up * maxf(force, 0.0), offset)
 		# Flytta hjulet visuellt till där det möter marken
 		_wheel_pivots[i].position.y = mount.y - length
-	return grounded / float(WHEEL_MOUNTS.size())
+	return grounded / float(_wheel_mounts.size())
 
 
 ## Flytkraft från punkterna under vattenytan. Returnerar hur mycket skeppet flyter (0–1).
 func _apply_buoyancy() -> float:
 	var submerged := 0.0
-	for point: Vector3 in FLOAT_POINTS:
+	for point: Vector3 in _float_points:
 		var p := global_transform * point
 		var depth := water_level - p.y
 		if depth <= 0.0:
@@ -396,6 +432,6 @@ func _apply_buoyancy() -> float:
 		submerged += 1.0
 		var offset := p - global_position
 		var point_vel := linear_velocity + angular_velocity.cross(offset)
-		var force := buoyancy * minf(depth, 1.2) - buoyancy_damping * point_vel.y
+		var force := buoyancy * minf(depth, 1.2 * _s) - buoyancy_damping * point_vel.y
 		apply_force(Vector3.UP * maxf(force, 0.0), offset)
 	return clampf(submerged / 3.0, 0.0, 1.0)

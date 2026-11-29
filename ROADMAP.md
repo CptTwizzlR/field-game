@@ -183,7 +183,7 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 9 – Världen 📝 Planerad
+## Pace 9 – Världen 🔨 Pågår
 **Mål:** En stor, varierad och övergiven värld där skeppet känns litet – skala, skärgård, biomer, olika vatten och stämning samlat på ett ställe.
 **Klart när:** Skeppet känns litet, en resa över världen tar några minuter, och Otto märker skillnad mellan biomer och olika slags vatten.
 
@@ -194,7 +194,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 > testa på webben innan nästa påbörjas. Bocka av och skriv i loggen efter varje steg.
 
 **Skala**
-- [ ] Steg 1 – Samla alla skalvärden som konstanter överst i koden (skeppsskala, världsstorlek, antal öar). Ingen synlig ändring.
+- [x] Steg 1 – Samla alla skalvärden som konstanter överst i koden (skeppsskala, världsstorlek, antal öar). Ingen synlig ändring.
 - [ ] Steg 2 – Mindre skepp: skalfaktor ca 0,5 på modell, hjul, flytpunkter och kollision. Justera krafter/fart så att körkänslan från Pace 1 behålls, och flytta kameran så att skeppet känns litet men syns tydligt.
 - [ ] Steg 3 – Terrängen byggs i bitar (chunks) med glesare upplösning. Samma ö som nu, men redo för en stor värld – kontrollera att webbversionen går mjukt.
 
@@ -399,3 +399,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 4 – Material visas i HUD:en; T eller ▢ lagar skrovet (planka +20, vrakdel +35). Interagera flyttad från E till F (E = bredsida höger).
 - 2026-11-29 – Pace 3+4 – Alla uppgifter klara och publicerade, 34 automatiska kontroller gröna – väntar på att Otto testar.
 - 2026-11-29 – Planering – Allt om världen samlat i Pace 9 – Världen (skala, skärgård, biomer, vatten, stämning) i 12 små steg. Pace 13 borttagen, Pace 5 = Blender-modeller.
+- 2026-11-29 – Pace 9 steg 1 – Skalvärden samlade i scripts/world_scale.gd (SHIP_SCALE, WORLD_SIZE, ISLAND_COUNT, TERRAIN_SPACING). Skeppets mått och fysik räknas om efter SHIP_SCALE. Ingen synlig ändring.

@@ -13,11 +13,11 @@ const PickupScript := preload("res://scripts/pickup.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 
 const WATER_LEVEL := 0.0
-const TERRAIN_SIZE := 160    ## Terrängens storlek i meter (1 m mellan punkterna)
+const TERRAIN_SIZE := 160    ## Terrängens storlek i meter (avstånd mellan punkter: WorldScale.TERRAIN_SPACING)
 const LAND_HEIGHT := 1.0     ## Höjden på ön
 const SEABED := -4.0         ## Havsbottnens djup
 const COAST_RADIUS := 42.0   ## Ungefärligt avstånd från mitten till strandlinjen
-const WORLD_LIMIT := 110.0   ## Osynliga väggar så man inte seglar ut ur världen
+var WORLD_LIMIT := WorldScale.world_limit()  ## Osynliga väggar så man inte seglar ut ur världen
 const HARBOR_POS := Vector2(0, -38)  ## Hamnen ligger vid stranden (x, z), havet åt -Z
 const SHIP_START := Vector2(0, -32)  ## Startplats i hamnen, skeppet tittar mot havet (-Z)
 const TREASURE_COUNT := 12           ## Så många skatter finns ute i världen samtidigt
