@@ -24,24 +24,14 @@ const WATER_LEVEL := 0.0
 ## havet åt -Z. Skeppet startar en bit upp på land i hamnen.
 var HARBOR_POS := Vector2(0, -38)
 var SHIP_START := Vector2(0, -32)
-const TREASURE_COUNT := 60           ## Så många skatter finns ute i världen samtidigt
-const TREASURE_RESPAWN_SECONDS := 4.0
 const TREASURE_MIN_DIST_HARBOR := 22.0
 const WRECK_MIN_DEPTH := 2.6         ## Sjunkna vrak med skatter ligger minst så här djupt
-const ENEMY_COUNT := 16
-const ENEMY_RESPAWN_SECONDS := 20.0
 const ENEMY_MIN_DIST_HARBOR := 110.0  ## Fiender dyker upp en bit från hamnen
 const ENEMY_MIN_DIST_PLAYER := 120.0  ## … och inte precis bredvid spelaren
-## Fiendernas svårighet växer med avståndet från hamnen: 0 vid EASY_RADIUS, 1 vid HARD_RADIUS.
-const ENEMY_EASY_RADIUS := 150.0
-const ENEMY_HARD_RADIUS := 850.0
 const SPAWN_EDGE_MARGIN := 60.0       ## Håll saker en bit från världskanten
 const RUIN_COUNT := 110             ## Ruiner på land (murar, tankar, containrar, torn)
 const WRECK_COUNT := 20             ## Skeppsvrak på stränderna
-const NEAR_ENEMY_COUNT := 4           ## Så många fiender startar nära hamnen …
-const NEAR_ENEMY_RADIUS := 400.0      ## … inom det här avståndet
-const DROP_LIFETIME := 45.0           ## Sekunder som drops ligger kvar
-const CARGO_KINDS := ["barrel", "crate", "sack"]
+## Antal, svårighet och drops ligger i balansfilen (scripts/balance.gd).
 
 var _ship: RigidBody3D
 
@@ -79,14 +69,14 @@ func _ready() -> void:
 	settlements.on_placed = func(x: float, z: float, size: float) -> void:
 		_obstacles.append(Vector3(x, size, z))
 	settlements.build()
-	for i in TREASURE_COUNT:
+	for i in Balance.TREASURE_COUNT:
 		_spawn_treasure()
 	_add_vegetation()
 	var ship := _add_ship()
 	_ship = ship
-	for i in ENEMY_COUNT:
+	for i in Balance.ENEMY_COUNT:
 		# Några lätta fiender nära hamnen, resten utspridda (svårare längre ut)
-		_spawn_enemy(NEAR_ENEMY_RADIUS if i < NEAR_ENEMY_COUNT else INF)
+		_spawn_enemy(Balance.ENEMY_NEAR_RADIUS if i < Balance.ENEMY_NEAR_COUNT else INF)
 	_add_camera(ship)
 	_add_atmosphere()
 	var hunt := TreasureHuntScript.new()
@@ -222,7 +212,7 @@ func _add_harbor() -> void:
 func _spawn_treasure() -> void:
 	var pos := Vector3.ZERO
 	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
-	var on_land := _rng.randf() < 0.5  # hälften nedgrävda på land, hälften i vrak i vattnet
+	var on_land := _rng.randf() < Balance.TREASURE_ON_LAND_CHANCE  # nedgrävd på land, annars i ett vrak i vattnet
 	for attempt in 200:
 		var x := _rng.randf_range(-limit, limit)
 		var z := _rng.randf_range(-limit, limit)
@@ -260,7 +250,7 @@ func _near_obstacle(x: float, z: float, extra: float = 0.0) -> bool:
 
 ## En skatt plockades upp: lägg ut en ny någon annanstans efter en stund.
 func _on_treasure_collected(_treasure: Node3D) -> void:
-	get_tree().create_timer(TREASURE_RESPAWN_SECONDS, false).timeout.connect(_spawn_treasure)
+	get_tree().create_timer(Balance.TREASURE_RESPAWN_SECONDS, false).timeout.connect(_spawn_treasure)
 
 
 ## Träd, buskar och stenar per biom (vegetation.gd). Hamnen, ruinerna och
@@ -311,7 +301,7 @@ func _spawn_enemy(max_dist: float = INF) -> void:
 	enemy.player = _ship
 	# Lättare fiender nära hamnen, svårare längre ut
 	var dist_harbor := Vector2(pos.x, pos.z).distance_to(HARBOR_POS)
-	enemy.set_difficulty(clampf(inverse_lerp(ENEMY_EASY_RADIUS, ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0))
+	enemy.set_difficulty(clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0))
 	enemy.sunk.connect(_on_enemy_sunk)
 	add_child(enemy, true)
 
@@ -320,20 +310,20 @@ func _spawn_enemy(max_dist: float = INF) -> void:
 func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 	var at := enemy.global_position
 	var drops: Array[String] = []
-	for i in _rng.randi_range(1, 3):
+	for i in _rng.randi_range(Balance.DROP_TREASURE.x, Balance.DROP_TREASURE.y):
 		drops.append("treasure")
-	for i in _rng.randi_range(0, 2):
-		drops.append(CARGO_KINDS[_rng.randi() % CARGO_KINDS.size()])
-	for i in _rng.randi_range(1, 3):
+	for i in _rng.randi_range(Balance.DROP_CARGO.x, Balance.DROP_CARGO.y):
+		drops.append(Balance.CARGO_KINDS[_rng.randi() % Balance.CARGO_KINDS.size()])
+	for i in _rng.randi_range(Balance.DROP_PLANK.x, Balance.DROP_PLANK.y):
 		drops.append("plank")
-	if _rng.randf() < 0.5:
+	if _rng.randf() < Balance.DROP_WRECK_CHANCE:
 		drops.append("wreck")
 	for i in drops.size():
 		var angle := TAU * i / drops.size() + _rng.randf() * 0.5
 		var offset := Vector3(cos(angle), 0, sin(angle)) * _rng.randf_range(0.6, 2.0)  # kattskala
 		_spawn_drop(drops[i], at + offset)
 	Game.message.emit("Fienden sjönk!")
-	get_tree().create_timer(ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
+	get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
 
 
 ## En drop flyter på vattnet eller ligger på marken, och försvinner efter en stund.
@@ -342,7 +332,7 @@ func _spawn_drop(kind: String, at: Vector3) -> void:
 	var drop := Area3D.new()
 	drop.set_script(PickupScript)
 	drop.kind = kind
-	drop.lifetime = DROP_LIFETIME
+	drop.lifetime = Balance.DROP_LIFETIME
 	drop.position = Vector3(at.x, h + 0.1 if h > WATER_LEVEL else WATER_LEVEL - 0.15, at.z)
 	add_child.call_deferred(drop)
 

@@ -4,7 +4,7 @@ extends Node3D
 ## måste pricka exakt). Träffar den ett skepp som
 ## kan ta skada (take_damage) så skadas det. I vattnet blir det ett plask.
 
-@export var damage := 20.0
+@export var damage := Balance.CANNONBALL_DAMAGE  ## Sätts av skeppet som skjuter
 @export var gravity := 9.8
 @export var max_lifetime := 4.0
 @export var water_level := 0.0

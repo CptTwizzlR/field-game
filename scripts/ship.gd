@@ -17,23 +17,22 @@ extends RigidBody3D
 ## _read_controls() mot en egen "hjärna" i stället för spelarens knappar.
 
 @export_group("Land")
-## Kattfart (Pace 13 steg 8): toppfart ca 10 km/h utan uppgraderingar. Flyttas till
-## balansfilen när den finns (Pace 14).
-@export var land_engine_force := 1500.0    ## Dragkraft på land (N) – ca 2 s upp till toppfart
-@export var land_max_speed := 2.8          ## Toppfart framåt på land (m/s) ≈ 10 km/h
+## Fart, sväng och broms kommer från balansfilen (scripts/balance.gd).
+@export var land_engine_force := Balance.PLAYER_LAND_ENGINE_FORCE  ## Dragkraft på land (N)
+@export var land_max_speed := Balance.PLAYER_LAND_MAX_SPEED        ## Toppfart framåt på land (m/s)
 @export var land_grip := 3.0               ## Hur snabbt sidledsglid försvinner (lägre = mer drift)
 var _ground_normal := Vector3.UP  ## Markens normal under hjulen (medel)
 const CLIMB_ASSIST := 1.1  ## Andel av tyngdkraften uppför som motorn tar ut (se _physics_process)
-@export var land_turn_rate := 1.6          ## Svänghastighet vid full fart (rad/s)
+@export var land_turn_rate := Balance.PLAYER_LAND_TURN_RATE  ## Svänghastighet vid full fart (rad/s)
 @export var land_turn_strength := 12000.0  ## Hur snabbt skeppet når önskad svänghastighet
-@export var brake_force := 2500.0          ## Bromskraft på land (N)
+@export var brake_force := Balance.PLAYER_BRAKE_FORCE  ## Bromskraft på land (N)
 @export var rolling_drag := 0.12           ## Rullmotstånd
 
 @export_group("Vatten")
-@export var water_engine_force := 1800.0
-@export var water_max_speed := 2.8
+@export var water_engine_force := Balance.PLAYER_WATER_ENGINE_FORCE
+@export var water_max_speed := Balance.PLAYER_WATER_MAX_SPEED
 @export var water_grip := 0.7              ## Låg = skeppet glider mycket i svängar
-@export var water_turn_rate := 1.1
+@export var water_turn_rate := Balance.PLAYER_WATER_TURN_RATE
 @export var water_turn_strength := 6000.0
 @export var water_drag := 0.05
 
@@ -72,7 +71,7 @@ var surface := "grass"   ## Underlaget skeppet kör på (se World.SURFACES)
 var _surface: Dictionary = {}
 var water_type := "light"  ## Vattnet skeppet flyter i (se World.WATER_TYPES)
 var on_lava := false       ## true när hjulen står i en vulkans lavakrater
-@export var lava_dps := 25.0  ## Skada per sekund i lava
+@export var lava_dps := Balance.LAVA_DPS  ## Skada per sekund i lava
 var _lava_warn_timer := 0.0
 var _water: Dictionary = {}
 var _surface_timer := 0.0
@@ -96,9 +95,9 @@ const CannonballScript := preload("res://scripts/cannonball.gd")
 const CatCrewScript := preload("res://scripts/cat_crew.gd")
 var crew: Node3D  ## Kattbesättningen på däck (bara spelarens skepp)
 @export_group("Bredsida")
-@export var broadside_cooldown := 1.4   ## Sekunder mellan två salvor per sida
-@export var cannonball_speed := 48.0
-@export var cannonball_damage := 20.0
+@export var broadside_cooldown := Balance.BROADSIDE_COOLDOWN  ## Sekunder mellan två salvor per sida
+@export var cannonball_speed := Balance.CANNONBALL_SPEED
+@export var cannonball_damage := Balance.CANNONBALL_DAMAGE
 var _broadside_timer := {-1: 0.0, 1: 0.0}  # -1 = vänster, 1 = höger
 
 var _base_stats := {}          # värdena innan uppgraderingar

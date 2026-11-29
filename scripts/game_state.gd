@@ -32,24 +32,10 @@ const MATERIAL_NAMES := {
 	"wreck": ["vrakdel", "vrakdelar"],
 }
 
-## Uppgraderingar: bonus per nivå och beskrivning. Max MAX_LEVEL nivåer.
-const UPGRADES := {
-	"top_speed": {"name": "Toppfart", "bonus": 0.2, "desc": "+20 % toppfart på land och vatten"},
-	"acceleration": {"name": "Acceleration", "bonus": 0.15, "desc": "+15 % dragkraft"},
-	"turning": {"name": "Svängförmåga", "bonus": 0.12, "desc": "+12 % svänghastighet och grepp"},
-	"cargo": {"name": "Lastutrymme", "bonus": 3, "desc": "+3 platser i lastrummet"},
-}
-const MAX_LEVEL := 5
-## Kostnad för att köpa nivå 1, 2, 3 … (index = nuvarande nivå).
-const COST_TREASURE := [3, 5, 8, 12, 16]
-const COST_PLANK := [0, 1, 2, 3, 5]
-const COST_WRECK := [0, 0, 1, 1, 2]
-const OFFER_COUNT := 3   ## Hur många uppgraderingar hamnen erbjuder åt gången
-const BASE_CAPACITY := 5 ## Platser i lastrummet utan uppgradering
-
-const MAX_HP := 100.0
-const REPAIR_PLANK := 20.0  ## Liv som en planka lagar
-const REPAIR_WRECK := 35.0  ## Liv som en vrakdel lagar
+## Balanssiffrorna ligger i Balance (scripts/balance.gd); de här är bara genvägar.
+const UPGRADES := Balance.UPGRADES
+const MAX_LEVEL := Balance.UPGRADE_MAX_LEVEL
+const MAX_HP := Balance.MAX_HP
 
 var onboard := {}     ## Lasten ombord: sort -> antal
 var storage := {}     ## Hamnens förråd: sort -> antal
@@ -102,7 +88,7 @@ static func describe(kind: String, amount: int) -> String:
 # --- Last och förråd ----------------------------------------------------------
 
 func capacity() -> int:
-	return BASE_CAPACITY + int(UPGRADES.cargo.bonus) * upgrade_levels.cargo
+	return Balance.BASE_CAPACITY + int(UPGRADES.cargo.bonus) * upgrade_levels.cargo
 
 
 func onboard_total() -> int:
@@ -185,7 +171,7 @@ func repair_with_material() -> void:
 		message.emit("Inga plankor eller vrakdelar att laga med")
 		return
 	materials[kind] -= 1
-	hp = minf(hp + (REPAIR_PLANK if kind == "plank" else REPAIR_WRECK), MAX_HP)
+	hp = minf(hp + (Balance.REPAIR_PLANK if kind == "plank" else Balance.REPAIR_WRECK), MAX_HP)
 	health_changed.emit(hp, MAX_HP)
 	inventory_changed.emit()
 	message.emit("Lagade skrovet med %s" % describe(kind, 1))
@@ -204,7 +190,8 @@ func upgrade_cost(id: String) -> Dictionary:
 	var level: int = upgrade_levels[id]
 	if level >= MAX_LEVEL:
 		return {}
-	return {"treasure": COST_TREASURE[level], "plank": COST_PLANK[level], "wreck": COST_WRECK[level]}
+	return {"treasure": Balance.UPGRADE_COST_TREASURE[level], "plank": Balance.UPGRADE_COST_PLANK[level],
+			"wreck": Balance.UPGRADE_COST_WRECK[level]}
 
 
 ## Skatter betalas från förrådet, material från det man har ombord.
@@ -238,10 +225,10 @@ func _refill_offers(just_bought: String = "") -> void:
 		if upgrade_levels[id] < MAX_LEVEL and not offers.has(id) and id != just_bought:
 			candidates.append(id)
 	candidates.shuffle()
-	while offers.size() < OFFER_COUNT and not candidates.is_empty():
+	while offers.size() < Balance.UPGRADE_OFFER_COUNT and not candidates.is_empty():
 		offers.append(candidates.pop_back())
 	# Om inget annat finns kvar får den nyss köpta komma tillbaka
-	if offers.size() < OFFER_COUNT and just_bought != "" and upgrade_levels[just_bought] < MAX_LEVEL:
+	if offers.size() < Balance.UPGRADE_OFFER_COUNT and just_bought != "" and upgrade_levels[just_bought] < MAX_LEVEL:
 		offers.append(just_bought)
 
 

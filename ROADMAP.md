@@ -317,13 +317,13 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 14 – Bygg rätt 📝 Planerad
+## Pace 14 – Bygg rätt 🔨 Pågår
 **Mål:** En stabil grund innan fler system byggs – balans, data, slump och sparfiler ska vara lätta att ändra och svåra att förstöra.
 **Klart när:** Otto kan ändra en balanssiffra på ett ställe och märka det i spelet, samma frö ger samma drops två gånger, och en sparad omgång laddas rätt efter en ny version.
 
 > **Till Claude Code:** Görs före Pace 6, 7 och 10, som bygger vidare på den här grunden. Steg 1–4 ska inte märkas i spelet – kontrollera att allt beter sig som förut. Ett steg per push.
 
-- [ ] Steg 1 – Samla alla balanssiffror i en fil (t.ex. `scripts/balance.gd`): uppgraderingskostnader, liv, skada, skotthastighet, omladdning, reparation, drops och fiendernas svårighet efter avstånd. Inga balanssiffror direkt i andra skript. Ingen synlig ändring.
+- [x] Steg 1 – Samla alla balanssiffror i en fil (t.ex. `scripts/balance.gd`): uppgraderingskostnader, liv, skada, skotthastighet, omladdning, reparation, drops och fiendernas svårighet efter avstånd. Inga balanssiffror direkt i andra skript. Ingen synlig ändring.
 - [ ] Steg 2 – Förbered fiendenivå 1–10 i balansfilen: en tabell med liv, skotthastighet, skeppsstorlek/längd och drops per nivå, så att Pace 7 bara behöver använda den.
 - [ ] Steg 3 – Datafiler (Godot Resources, `.tres`) i `data/`: en fil per uppgradering, per fiendetyp, per cargo-sort och per Faction (namn, segelfärg, djurart, speciella drops). Koden läser filerna i stället för inbyggda listor. Ingen synlig ändring.
 - [ ] Steg 4 – Seedad slump för allt som påverkar spelet: drops, cargo, var nya skatter och fiender dyker upp och patrullvägar. Ett gemensamt världsfrö; ett nytt slags slumpslag får en egen generator så att det inte ändrar det som redan slumpas. Rent utseende (guppande, bubblor, rök) får använda vanlig slump.
@@ -623,3 +623,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 15 steg 8 – Tilt: höger spak upp/ned, U/O eller dra musen upp/ned (med höger musknapp) lutar kameran mellan rakt uppifrån (0°) och snett bakifrån (60° från lodrätt). Zoom ligger nu på styrkorset upp/ned (handkontroll) och mushjulet/I/K (tangentbord) som förut. Höger spak åt sidan och J/L vrider. U/O är ett eget tillägg så att tangentbordet också har tilt. Spann och hastighet i CAMERA-tabellen; styrningsrutan i HUD:en uppdaterad. Provläget (C/L3) sätter fortfarande startvinkeln.
 - 2026-11-29 – Planering – Nytt arbetssätt: idéer väntar utanför repot (Väntande uppdateringar) tills Otto säger "släpp".
 - 2026-11-29 – Pace 13 steg 8 – Kattfart: toppfarten utan uppgraderingar är nu ca 10 km/h (2,8 m/s) på land och vatten; uppmätt 9,8 km/h på land och 9,6 km/h på vatten, ca 2 s upp till full fart, och stopp på ca 1–1,5 m. Svängen ger full verkan redan i låg fart. Uppför branta bankar tar motorn ut tyngdkraften (klätterhjälp efter markens lutning under hjulen), så att man fortfarande kommer upp ur floder och insjöar (12 av 12 i testet när man styr mot land). Toppfart-uppgraderingen ger +20 % per nivå (nivå 5 uppmätt 18 km/h). Fienderna går i samma proportion: lätta ca 8 km/h, de svåraste strax under spelarens 10 km/h, så man kan alltid komma undan. Gränsen för vibration vid smällar är anpassad till den lägre farten. Farten ligger tills vidare i ship.gd och enemy_ship.gd och flyttas till balansfilen i Pace 14.
+- 2026-11-29 – Pace 14 steg 1 – Ny balansfil scripts/balance.gd (klassen Balance): fart och sväng (kattfarten), liv, lava, omladdning, skotthastighet och skada, reparation, lastrum, uppgraderingar och deras kostnader, skatter (antal, återkomst, grävtid), fiendernas antal, fart och svårighet efter avstånd från hamnen (liv, skada, upptäcktsavstånd) samt drops. Skripten läser värdena därifrån; inget ändrat i spelet (alla tester som förut). Fysikens känsla (fjädring, flytkraft, grepp, underlagens fartfaktorer) ligger kvar i ship.gd och world.gd.

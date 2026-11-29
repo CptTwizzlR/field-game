@@ -13,12 +13,13 @@ extends "res://scripts/ship.gd"
 
 signal sunk(enemy: RigidBody3D)
 
-@export var max_hp := 100.0
-@export var detect_range := 35.0     ## Börjar jaga inom det här avståndet
-@export var give_up_range := 60.0    ## Slutar jaga utanför det här avståndet
+## Liv, skada och avstånd sätts av set_difficulty från balansfilen (Balance.ENEMY_*).
+@export var max_hp := Balance.ENEMY_HP.x
+@export var detect_range := Balance.ENEMY_DETECT_RANGE.x  ## Börjar jaga inom det här avståndet
+@export var give_up_range := Balance.ENEMY_DETECT_RANGE.x + Balance.ENEMY_GIVE_UP_EXTRA
 @export var patrol_radius := 30.0
 @export var contact_range := 7.0     ## Så nära måste fienden vara för att skada spelaren
-@export var contact_dps := 18.0      ## Skada per sekund när fienden är ikapp
+@export var contact_dps := Balance.ENEMY_CONTACT_DPS.x  ## Skada per sekund när fienden är ikapp
 @export var harbor_avoid_margin := 10.0
 @export var sleep_distance := 350.0  ## Längre bort än så från spelaren pausas fienden
 
@@ -44,22 +45,21 @@ func _init() -> void:
 	is_player = false
 	sail_color = Color(0.22, 0.2, 0.2)    # mörkt, slitet segel
 	hull_color = Color(0.3, 0.24, 0.2)
-	# Lite långsammare än spelaren, så att man kan komma undan
-	# Kattfart: lätta fiender (×0,85) ca 8 km/h, de svåraste (×1,05) strax under spelarens 10 km/h
-	land_max_speed = 2.6
-	water_max_speed = 2.6
-	land_engine_force = 1400.0
-	water_engine_force = 1650.0
+	# Lite långsammare än spelaren, så att man kan komma undan (se Balance)
+	land_max_speed = Balance.ENEMY_LAND_MAX_SPEED
+	water_max_speed = Balance.ENEMY_WATER_MAX_SPEED
+	land_engine_force = Balance.ENEMY_LAND_ENGINE_FORCE
+	water_engine_force = Balance.ENEMY_WATER_ENGINE_FORCE
 
 
 ## Ställer in hur svår fienden är (0 = lätt, 1 = svår). Anropas innan den läggs i världen.
 func set_difficulty(d: float) -> void:
 	difficulty = d
-	max_hp = lerpf(60.0, 160.0, d)
-	contact_dps = lerpf(10.0, 28.0, d)
-	detect_range = lerpf(28.0, 45.0, d)
-	give_up_range = detect_range + 25.0
-	var speed := lerpf(0.85, 1.05, d)
+	max_hp = Balance.by_difficulty(Balance.ENEMY_HP, d)
+	contact_dps = Balance.by_difficulty(Balance.ENEMY_CONTACT_DPS, d)
+	detect_range = Balance.by_difficulty(Balance.ENEMY_DETECT_RANGE, d)
+	give_up_range = detect_range + Balance.ENEMY_GIVE_UP_EXTRA
+	var speed := Balance.by_difficulty(Balance.ENEMY_SPEED_MULT, d)
 	land_max_speed *= speed
 	water_max_speed *= speed
 	land_engine_force *= speed

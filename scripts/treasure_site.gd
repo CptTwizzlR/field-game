@@ -12,7 +12,7 @@ const REVEAL_DISTANCE := 35.0
 const WATER_LEVEL := 0.0
 
 @export var kind := "dig"   ## "dig" eller "fish"
-@export var value := 1      ## Antal skatter
+@export var value := Balance.TREASURE_VALUE  ## Antal skatter
 
 var player: Node3D
 var _marker: Node3D
