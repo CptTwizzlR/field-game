@@ -44,6 +44,30 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 ---
 
+## Skeppets delar (inspirerat av Assassin's Creed Black Flag)
+*Skeppet består av delar som var och en kan uppgraderas i nivå 1–4. Uppgraderingar görs vid
+hamnen och kostar skatter (och senare material). Nivåvärdena samlas i en tabell i koden så att
+balansen är lätt att justera.*
+
+| Grupp | Del | Påverkar |
+|---|---|---|
+| Rörelse | **Däck** | Grepp och fart på land – olika däck passar olika underlag |
+| Rörelse | **Drivlina** | Acceleration och toppfart på land |
+| Rörelse | **Segel** | Fart på vatten |
+| Rörelse | **Skrov** | Fart och stabilitet på vatten, hur bra skeppet tar sig fram i tungt vatten |
+| Rörelse | **Roder** | Svängradie |
+| Försvar | **Pansar** | Mer liv och mindre skada |
+| Försvar | **Ramm** | Skada på fiender vid kollision, mindre egen skada när man rammar |
+| Vapen | **Bredsideskanoner** | Huvudvapnet – skjuter åt vänster/höger sida |
+| Vapen | **Tunga kulor** | Extra kraftig bredsida med längre omladdning |
+| Vapen | **Framkanoner** | Skjuter rakt fram – bra när man jagar någon |
+| Vapen | **Svängbara kanoner** | Små, snabba kanoner man siktar med musen |
+| Vapen | **Mortel** | Skjuter i båge mot fiender långt bort |
+| Vapen | **Brandtunnor/oljefat** | Släpps bakom skeppet – bra när man blir jagad |
+| Övrigt | **Lastrum** | Hur mycket skatter/last man kan bära |
+
+---
+
 ## Pace 0 – Grunden ✅ Klar
 - [x] Godot 4.6-projekt med GL Compatibility-renderer och Jolt-fysik
 - [x] Automatisk webbpublicering via GitHub Actions → GitHub Pages
@@ -99,6 +123,7 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 - [ ] Liv/skada för spelarens farkost, visas i HUD
 - [ ] Förlust: man tappar lasten och börjar om vid dockan
 - [ ] Dockan är en säker zon där fiender inte följer efter
+- [ ] Enkel bredsida: spelaren kan skjuta åt vänster och höger sida och sänka fiender
 
 ---
 
@@ -166,16 +191,32 @@ amfibieskepp – som seglar på vatten och rullar fram på land.
 
 ---
 
-## Pace 10 – Däck, segel och skrov 📝 Planerad
-**Mål:** Skeppet ska kunna byggas om med delar som passar olika biomer.
-**Klart när:** Otto kan byta däck, segel eller skrov och märka skillnad i fart och svängradie – och olika delar passar olika underlag.
+## Pace 10 – Skeppets delar 📝 Planerad
+**Mål:** Skeppet byggs av delar som kan uppgraderas, i Black Flag-anda (se *Skeppets delar* ovan).
+**Klart när:** Otto kan uppgradera rörelse-, försvars- och lastdelar vid hamnen och märka skillnad – och olika däck/segel/skrov passar olika biomer.
 
-- [ ] Skeppet har tre platser för delar: däck, segel och skrov
-- [ ] Varje del har egna värden (t.ex. fart, acceleration, svängradie, grepp) samlade i en tabell
+- [ ] Delsystem: skeppet har platser för däck, drivlina, segel, skrov, roder, pansar, ramm och lastrum
+- [ ] Varje del har nivå 1–4 med värden (fart, acceleration, svängradie, grepp, liv …) i en tabell
 - [ ] Däck presterar olika på olika underlag (t.ex. bra i öken, dåligt i snö)
 - [ ] Segel och skrov presterar olika på olika slags vatten
-- [ ] Byt delar vid hamnen och se värdena jämföras innan man väljer
+- [ ] Pansar ger mer liv, ramm ger skada vid kollision, lastrum ger större last
+- [ ] Hamnmeny för skeppet: se alla delar, uppgradera och jämför värden före/efter
 - [ ] Delarna syns på skeppet (åtminstone olika färg/form som placeholder)
+
+---
+
+## Pace 11 – Skeppets vapen 📝 Planerad
+**Mål:** Strider ska kännas varierade, med olika vapen för olika lägen – som i Black Flag.
+**Klart när:** Otto kan använda minst fyra olika vapen, uppgradera dem och märka skillnad.
+
+- [ ] Bredsideskanoner kan uppgraderas i nivå 1–4 (fler kanoner, mer skada, snabbare omladdning)
+- [ ] Tunga kulor: en extra kraftig bredsida med längre omladdning
+- [ ] Framkanoner som skjuter rakt fram
+- [ ] Svängbara kanoner som siktas med musen
+- [ ] Mortel som skjuter i båge mot fiender långt bort
+- [ ] Brandtunnor/oljefat som släpps bakom skeppet
+- [ ] Vapnen syns i HUD:en med omladdningstid
+- [ ] Vapnen uppgraderas i samma hamnmeny som övriga delar
 
 ---
 
@@ -197,9 +238,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Inlämning vid dockan (Pace 2)
 
 ### Uppgraderingar
-- 🔴 Däck, segel och skrov med egna värden (Pace 10)
+- 🔴 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
 - 🔴 Delar som passar olika underlag och vatten (Pace 10)
-- 🔴 Byt delar vid hamnen med jämförelse (Pace 10)
+- 🔴 Hamnmeny för skeppet med jämförelse före/efter (Pace 10)
 - 🔴 Uppgraderingsmeny vid dockan (Pace 3)
 - 🔴 Fart, acceleration, svängar, lastutrymme (Pace 3)
 
@@ -229,6 +270,12 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Ruiner, vrak och rost (Pace 5)
 - 🔴 Övergivet ljus och dimma (Pace 5)
 
+### Vapen
+- 🔴 Enkel bredsida (Pace 4)
+- 🔴 Uppgraderingsbara bredsideskanoner och tunga kulor (Pace 11)
+- 🔴 Framkanoner, svängbara kanoner och mortel (Pace 11)
+- 🔴 Brandtunnor/oljefat bakom skeppet (Pace 11)
+
 ### Karta / HUD
 - 🔴 Minikarta och stor karta med markörer (Pace 8)
 - 🔴 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
@@ -249,6 +296,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
 - Titta runt med musen (kameran svänger sedan tillbaka bakom skeppet)
 - Hastighetsmätare i HUD:en
+- Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
+- Kosmetiska delar: galjonsfigur, segelmönster och ratt
 
 ---
 
@@ -277,3 +326,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 1 – Hjul med fjädring på land, flytkraft på vatten och mjuk övergång upp/ner för stranden.
 - 2026-11-29 – Pace 1 – Följekamera bakifrån (SpringArm, klipper inte genom hinder) och HUD med styrning som tonar bort.
 - 2026-11-29 – Pace 1 – Alla uppgifter klara och publicerade – väntar på att Otto testar och godkänner körkänslan.
+- 2026-11-29 – Planering – Skeppets delar (Black Flag-inspirerat): Pace 10 utökad, vapen i Pace 11, enkel bredsida i Pace 4.
