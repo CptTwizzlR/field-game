@@ -7,10 +7,10 @@ class_name WorldScale
 const SHIP_SCALE := 0.5
 
 ## Världens storlek i meter (kant till kant). Osynliga väggar ligger vid ± WORLD_SIZE / 2.
-const WORLD_SIZE := 220.0
+const WORLD_SIZE := 2000.0
 
 ## Hur många öar som finns i världen.
-const ISLAND_COUNT := 1
+const ISLAND_COUNT := 24
 
 ## Avstånd i meter mellan terrängens punkter (lägre = finare, men tyngre för webben).
 const TERRAIN_SPACING := 2.0

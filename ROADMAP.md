@@ -199,7 +199,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 3 – Terrängen byggs i bitar (chunks) med glesare upplösning. Samma ö som nu, men redo för en stor värld – kontrollera att webbversionen går mjukt.
 
 **Skärgården**
-- [ ] Steg 4 – Större värld, ca 2 × 2 km: byt den enda ön mot en skärgård med flera öar i olika storlekar och hav emellan. Flytta världskanterna utåt.
+- [x] Steg 4 – Större värld, ca 2 × 2 km: byt den enda ön mot en skärgård med flera öar i olika storlekar och hav emellan. Flytta världskanterna utåt.
 - [ ] Steg 5 – Flytta och sprid ut hamn, skatter och fiender så att de passar den nya skalan (lättare fiender nära hamnen).
 
 **Biomer och underlag**
@@ -402,3 +402,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 1 – Skalvärden samlade i scripts/world_scale.gd (SHIP_SCALE, WORLD_SIZE, ISLAND_COUNT, TERRAIN_SPACING). Skeppets mått och fysik räknas om efter SHIP_SCALE. Ingen synlig ändring.
 - 2026-11-29 – Pace 9 steg 2 – Skeppet halverat (SHIP_SCALE 0,5, ca 1,2 × 3,2 m). Fjädring, flytkraft och svängkraft omräknade – samma toppfart (land ca 13 m/s i test, vatten 9 m/s), samma glid och övergång land/vatten som i Pace 1. Kameran kommer närmare (ca 6,8 m bakom).
 - 2026-11-29 – Pace 9 steg 3 – Ny scripts/world.gd: terrängen byggs i bitar om 64 × 64 m med 2 m mellan punkterna, bara där det finns land (öppet hav = platt botten). Samma ö som förut; 4 bitar, byggs på under 0,1 s. Kollisionen följer marken (max 0,2 m avvikelse).
+- 2026-11-29 – Pace 9 steg 4 – Världen är 2 × 2 km med en skärgård på 24 öar (radie 18–150 m, några med insjö, minst 30 m havskanal emellan). Samma slumpfrö varje gång. Startön ligger kvar i mitten. Bygget tar ca 0,6 s (267 bitar), öar längre bort än 900 m ritas inte. Testresa till grannön (240 m) tog 24 s – att korsa världen tar ca 4 min.

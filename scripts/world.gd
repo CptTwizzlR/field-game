@@ -15,6 +15,10 @@ const CHUNK_SIZE := 64.0     ## Bitarnas storlek i meter
 const BEACH_IN := 6.0        ## Hur långt in på land stranden börjar (m)
 const BEACH_OUT := 10.0      ## Hur långt ut i vattnet stranden slutar (m)
 const COAST_WOBBLE := 0.24   ## Hur ojämn kustlinjen är (andel av radien)
+const MIN_ISLAND_RADIUS := 18.0
+const MAX_ISLAND_RADIUS := 150.0
+const CHANNEL_WIDTH := 30.0  ## Minsta havskanal mellan två öar (m)
+const VIEW_DISTANCE := 900.0 ## Terrängbitar längre bort än så ritas inte
 
 ## Öarna: mitt (x, z), radie till strandlinjen, och om den har en insjö.
 var islands: Array[Dictionary] = []
@@ -29,6 +33,39 @@ func _init() -> void:
 	# Startön (samma som tidigare): hamnen ligger på dess södra strand
 	islands.append({"center": Vector2.ZERO, "radius": 42.0,
 			"lake": {"center": Vector2(-18, 12), "radius": 9.0, "depth": -2.5}})
+	_generate_archipelago()
+
+
+## Skärgården: slumpade öar i olika storlekar med hav emellan. Samma slumpfrö varje
+## gång, så att världen ser likadan ut för alla och mellan omstarter.
+func _generate_archipelago() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90210
+	var limit := WorldScale.world_limit() - 120.0  # håll öarna en bit från världskanten
+	var tries := 0
+	while islands.size() < WorldScale.ISLAND_COUNT and tries < 5000:
+		tries += 1
+		# Fler små än stora öar
+		var radius := lerpf(MIN_ISLAND_RADIUS, MAX_ISLAND_RADIUS, pow(rng.randf(), 2.2))
+		var center := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
+		if _too_close(center, radius):
+			continue
+		var island := {"center": center, "radius": radius}
+		# Ibland en insjö på större öar
+		if radius > 60.0 and rng.randf() < 0.4:
+			var a := rng.randf() * TAU
+			island["lake"] = {"center": Vector2(cos(a), sin(a)) * radius * 0.35,
+					"radius": radius * rng.randf_range(0.15, 0.25), "depth": -2.5}
+		islands.append(island)
+
+
+## Öar får inte gå ihop: det ska finnas en havskanal mellan dem.
+func _too_close(center: Vector2, radius: float) -> bool:
+	for other in islands:
+		var min_gap: float = (radius + other.radius) * (1.0 + COAST_WOBBLE) + BEACH_OUT * 2.0 + CHANNEL_WIDTH
+		if center.distance_to(other.center) < min_gap:
+			return true
+	return false
 
 
 func _ready() -> void:
@@ -159,6 +196,7 @@ func _build_chunk(origin: Vector2, nearby: Array[Dictionary], mat: Material) -> 
 	body.position = Vector3(origin.x, 0, origin.y)
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.mesh = mesh
+	mesh_node.visibility_range_end = VIEW_DISTANCE  # rita inte öar långt bort
 	body.add_child(mesh_node)
 	# Höjdkarta för kollision. Den har alltid 1 enhet mellan punkterna, så den skalas
 	# lika mycket åt alla håll med spacing – därför delades höjderna med spacing ovan.
