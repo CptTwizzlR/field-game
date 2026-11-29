@@ -12,7 +12,11 @@ extends Node
 ## klar sikt fram till `begin` meter, helt tät vid `end` meter.
 ## `curve` > 1 håller sikten klar längre och tätnar sedan snabbare.
 ## `sky_affect` = hur mycket himlen tonas in mot dimman (1 = helt vid horisonten).
-const FOG := {"begin": 120.0, "end": WorldScale.FOG_END, "curve": 1.0, "sky_affect": 1.0}
+const FOG := {"begin": 120.0, "end": WorldScale.FOG_END, "curve": 1.0, "sky_affect": 1.0,
+	## Kameran uppifrån (Pace 15): dimman räknas i stället från kamerans avstånd till skeppet,
+	## så att marken runt skeppet är klar och bildens kanter tonar i dis – även när man zoomar.
+	## begin/end = gånger kamerans avstånd (på öppet hav; tätare biomer drar in dem).
+	"cam_begin": 1.05, "cam_end": 2.6}
 
 ## fog = dimfärg, begin/end = var dimman börjar och blir helt tät (m, högst WorldScale.FOG_END),
 ## light = solens färg, energy = solens styrka. Tät dimma i träsket och snön,
@@ -34,6 +38,7 @@ var world: Node
 var player: Node3D
 
 var _target := {}
+var _thickness := 1.0  # 1 = öppet hav, lägre = tätare dimma (träsk, snö …)
 var _check_timer := 0.0
 
 
@@ -85,13 +90,26 @@ func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	}
 
 
+## Dimmans avstånd efter kamerans avstånd till skeppet (uppdateras varje bildruta, så
+## att den följer zoom och tilt direkt) och biomens täthet.
+func _apply_fog_distance() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or player == null or environment == null:
+		return
+	var dist := cam.global_position.distance_to(player.global_position)
+	var soft := lerpf(0.55, 1.0, _thickness)  # tätare biomer drar in dimman, men inte över skeppet
+	environment.fog_depth_begin = dist * FOG.cam_begin * lerpf(0.85, 1.0, _thickness)
+	environment.fog_depth_end = minf(dist * (FOG.cam_begin + (FOG.cam_end - FOG.cam_begin) * soft), WorldScale.FOG_END)
+
+
 func _apply(mood: Dictionary, t: float) -> void:
 	if environment == null:
 		return
 	environment.fog_light_color = environment.fog_light_color.lerp(mood.fog, t)
-	# Dimmans avstånd per biom (aldrig längre än ritavståndet)
-	environment.fog_depth_begin = lerpf(environment.fog_depth_begin, mood.begin, t)
-	environment.fog_depth_end = minf(lerpf(environment.fog_depth_end, mood.end, t), WorldScale.FOG_END)
+	# Hur tät biomens dimma är jämfört med havet (1 = havet, lägre = tätare), mjukt blandad
+	var thickness: float = mood.end / WorldScale.FOG_END
+	_thickness = lerpf(_thickness, thickness, t)
+	_apply_fog_distance()
 	var sky_mat := environment.sky.sky_material as ProceduralSkyMaterial
 	if sky_mat:
 		# Horisonten tar dimmans färg så att havet smälter ihop med himlen
