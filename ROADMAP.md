@@ -348,6 +348,38 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Zoom: mushjulet och höger spak upp/ned zoomar in och ut inom ett rimligt spann (närmast så att skeppet syns tydligt, längst ut så att man ser ungefär ett kvarter av minikartan). Höger spak åt sidan vrider som förut.
 - [ ] Steg 5 – Inget skymmer skeppet: kameran dras inte ned i trädkronor och tak. Träd, tak och ruiner mellan kameran och skeppet blir i stället genomskinliga (eller ignoreras av kamerans kollision), så att skeppet alltid syns.
 - [ ] Steg 6 – Dimma och ritavstånd för den nya vinkeln: marken runt skeppet ska vara klar och bildens kanter tona mjukt i dis. Justera FOG-tabellen om det behövs och kontrollera att webbversionen går minst lika mjukt som förut.
+- [ ] Steg 7 – Skeppet lägre ned i bilden: flytta kamerans mittpunkt framåt så att skeppet hamnar en bit under mitten av skärmen och man ser mer av det som är framför (ca en tredjedel från nederkanten som startvärde, i tabellen).
+- [ ] Steg 8 – Tilta kameran: utöver att vrida runt ska man kunna luta kameran – mer rakt uppifrån eller mer snett bakifrån – inom ett rimligt spann. Höger spak upp/ned och musen upp/ned tiltar; zoom flyttas till styrkorset upp/ned (mushjulet och I/K zoomar som förut).
+
+---
+
+## Pace 16 – Sikta och skjuta 📝 Planerad
+**Mål:** Kanonerna ska vara lätta och sköna att sikta med – håll in för att sikta, släpp för att skjuta.
+**Klart när:** Otto kan träffa en fiende med bredsidan på första försöken med både DualSense och tangentbord, och vet hela tiden vart skottet kommer att gå.
+
+> **Till Claude Code:** Ett steg per push. Siktets värden (räckvidd, kurva, färger) i balansfilen/tabell.
+
+- [ ] Steg 1 – Ny knapplayout på kontrollen (tills vidare): R1 = gasa, L1 = bromsa/backa. L2 och R2 frigörs till kanonerna. Tangentbordet ändras inte för körning (W/S).
+- [ ] Steg 2 – Sikte: håll in L2 (vänster bredsida) eller R2 (höger bredsida) så visas ett sikte ut från skeppets sida – en båge/linje i vattnet eller på marken och en markering där kulorna landar.
+- [ ] Steg 3 – Tryckkänsligt: ju hårdare man trycker in L2/R2, desto längre ut går siktet (från nära skeppet till max räckvidd). Siktet följer mjukt.
+- [ ] Steg 4 – Släpp för att skjuta: när man släpper L2/R2 avfyras bredsidan mot där siktet var. Kort omladdning syns i siktet/HUD:en, och siktet går inte att få fram igen förrän kanonerna laddat om.
+- [ ] Steg 5 – Tangentbord och mus: håll in Q (vänster) eller E (höger) – siktet växer ut sakta medan man håller – och släpp för att skjuta. Samma sikte som på kontrollen.
+- [ ] Steg 6 – Knappsymbolerna i HUD:en visar den nya layouten (R1/L1 för gas/broms, L2/R2 för kanoner).
+
+---
+
+## Pace 17 – Skeppen går sönder i delar 📝 Planerad
+**Mål:** Fiendernas skepp går sönder på olika sätt beroende på var man träffar dem – man kan skjuta av masten, hjulen och annat.
+**Klart när:** Otto kan välja att skjuta av en fiendes mast eller hjul och se att fienden blir långsammare eller sämre på att svänga.
+
+> **Till Claude Code:** Ett steg per push. Delarnas liv och effekter i balansfilen/data (Pace 14).
+
+- [ ] Steg 1 – Skepp i delar: varje skepp byggs av ca 5–10 delar med eget liv: skrov (fram och bak), nedre mast, övre mast, segel, hjulen (vänster och höger), roder och kanonerna (vänster och höger sida). Ingen synlig ändring än.
+- [ ] Steg 2 – Träffzoner: en kula skadar den del den träffar. Skadade delar visar det (mörknar, rök, sprickor) innan de lossnar.
+- [ ] Steg 3 – Masten i två delar: övre masten kan knäckas på mitten (seglet blir mindre och skeppet långsammare på vatten), eller så skjuts hela masten av vid nedre delen (inget segel – mycket långsamt på vatten).
+- [ ] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
+- [ ] Steg 5 – Kanoner och skrov: en avskjuten kanonsida kan inte skjuta åt det hållet. När skrovets liv tar slut sjunker/förstörs skeppet som i dag.
+- [ ] Steg 6 – Avskjutna delar flyger av med lite fysik och blir plankor/vrakdelar att plocka upp (kopplat till drops i Pace 4).
 
 ---
 
@@ -392,6 +424,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
 
 ### Fiender
+- 🔴 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
 - 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
 - 🔴 Fiender skjuter (Pace 7)
 - 🔴 Drops som blir bättre ju högre level (Pace 7)
@@ -418,13 +451,18 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Övergivet ljus och dimma (Pace 9)
 
 ### Vapen
+- 🔴 Sikta med L2/R2 (tryckkänsligt) – håll för sikte, släpp för att skjuta (Pace 16)
 - 🟢 Enkel bredsida (Pace 4)
 - 🔴 Fler vapen – görs om och bestäms senare (Pace 11)
 
 ### Handkontroll
+- 🔴 Ny layout: R1 gasa, L1 bromsa/backa, L2/R2 kanoner (Pace 16)
 - 🟢 Grundstyrning med handkontroll: R2/L2 och vänster spak (Pace 1)
 - 🟢 Full PS5-styrning: kamera, knappar, menyer (Pace 12)
 - 🟢 PS-knappsymboler i HUD:en och vibration (Pace 12)
+
+### Kamera
+- 🔴 Skeppet lägre ned i bilden och kameran går att tilta (Pace 15)
 
 ### Karta / HUD
 - 🟢 Minikarta och stor karta med markörer (Pace 8)
@@ -450,6 +488,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
+- Spelarens eget skepp går också sönder i delar, och delarna repareras med plankor/vrakdelar
 - DualSense-specialare: adaptiva triggers och ljusrampen i faction-färg (stöds inte direkt i Godot – kräver tillägg)
 - Olika sorters skatter med olika värde (t.ex. skrot, guld, sällsynta kistor)
 - Ljud när man plockar upp och lämnar in skatter
@@ -570,3 +609,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 15 steg 3 – Provläge för vridning: V (tangentbord) eller R3 (tryck på höger spak) växlar mellan "vrider sig med skeppet" (som förut) och "norr alltid uppåt" (kameran står still i väderstreck, som minikartan). Väntar på att Otto väljer – sedan tas växlingen bort och steget bockas av.
 - 2026-11-29 – Pace 15 steg 4 – Zoom: mushjulet, höger spak upp/ned eller I/K zoomar mellan 3 m (skeppet och katterna syns tydligt) och 60 m ovanför skeppet (då syns ca 120 × 70 m, ungefär ett kvarter av minikartan). Start på 8 m. Höger spak åt sidan och J/L vrider som förut. Gränserna och zoomhastigheten ligger i CAMERA-tabellen; styrningsrutan i HUD:en är uppdaterad.
 - 2026-11-29 – Planering – Toppfart utan uppgraderingar ca 10 km/h (Pace 13 steg 8). Factions har var sin djurart som besättning, en är katter (Pace 7).
+- 2026-11-29 – Planering – Kameran: skeppet lägre i bilden + tilt (Pace 15 steg 7–8). Sikta med L2/R2, gas/broms på R1/L1 (Pace 16). Fiendeskepp i delar som kan skjutas av (Pace 17).
