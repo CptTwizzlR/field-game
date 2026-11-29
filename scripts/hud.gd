@@ -103,7 +103,8 @@ func _process(_delta: float) -> void:
 		_cannon_label.text = "Kanoner:  vänster %s   ·   höger %s" % [
 			_reload_text(ship.broadside_reload(-1)), _reload_text(ship.broadside_reload(1))]
 		var on_land: bool = ship.ground_factor > 0.0
-		_surface_label.text = "Underlag: %s" % (ship._surface.get("name", "–") if on_land else "Vatten")
+		_surface_label.text = "Underlag: %s" % (ship._surface.get("name", "–") if on_land
+				else ship._water.get("name", "Vatten"))
 	if not _harbor_menu.is_open() and not _pause_root.visible:
 		_update_prompt()
 

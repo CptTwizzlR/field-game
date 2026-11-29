@@ -64,6 +64,8 @@ var _righting_torque := 4000.0
 
 var surface := "grass"   ## Underlaget skeppet kör på (se World.SURFACES)
 var _surface: Dictionary = {}
+var water_type := "light"  ## Vattnet skeppet flyter i (se World.WATER_TYPES)
+var _water: Dictionary = {}
 var _surface_timer := 0.0
 var _world: Node
 
@@ -307,6 +309,10 @@ func _physics_process(delta: float) -> void:
 	var speed_mult: float = _surface.get("speed", 1.0)
 	var turn_mult: float = _surface.get("turn", 1.0)
 	var drag_mult: float = _surface.get("drag", 1.0)
+	var w_speed: float = _water.get("speed", 1.0)
+	var w_drag: float = _water.get("drag", 1.0)
+	var w_turn: float = _water.get("turn", 1.0)
+	var w_grip: float = _water.get("grip", 1.0)
 
 	ground_factor = _apply_suspension(up, delta)
 	water_factor = _apply_buoyancy()
@@ -321,11 +327,11 @@ func _physics_process(delta: float) -> void:
 		apply_central_force(forward * _drive_force(throttle, speed, land_engine_force * speed_mult,
 				land_max_speed * speed_mult, brake_force) * ground_factor)
 	if sea > 0.0:
-		apply_central_force(forward * _drive_force(throttle, speed, water_engine_force,
-				water_max_speed, water_engine_force) * sea)
+		apply_central_force(forward * _drive_force(throttle, speed, water_engine_force * w_speed,
+				water_max_speed * w_speed, water_engine_force) * sea)
 
 	# Grepp i sidled: lite glid på land, mycket glid på vatten
-	var grip := land_grip * grip_mult * ground_factor + water_grip * sea
+	var grip := land_grip * grip_mult * ground_factor + water_grip * w_grip * sea
 	apply_central_force(-right * lateral * mass * grip)
 
 	# Motstånd
@@ -334,7 +340,7 @@ func _physics_process(delta: float) -> void:
 		drag = 3.0  # "parkeringsbroms" så skeppet inte rullar iväg av sig själv
 	apply_central_force(-forward * speed * mass * drag)
 	var flat_vel := Vector3(linear_velocity.x, 0, linear_velocity.z)
-	apply_central_force(-flat_vel * mass * water_drag * sea)
+	apply_central_force(-flat_vel * mass * water_drag * w_drag * sea)
 
 	# Styrning: svänga kräver fart (precis som en bil eller båt)
 	var land_speed_factor := clampf(speed / 5.0, -1.0, 1.0)
@@ -342,7 +348,7 @@ func _physics_process(delta: float) -> void:
 	if absf(water_speed_factor) < 0.3:
 		water_speed_factor = 0.3 * (signf(speed) if speed != 0.0 else 1.0)
 	var target_yaw := steer * (land_turn_rate * turn_mult * land_speed_factor * ground_factor
-			+ water_turn_rate * water_speed_factor * sea)
+			+ water_turn_rate * w_turn * water_speed_factor * sea)
 	var yaw_rate := angular_velocity.dot(up)
 	var turn_strength := land_turn_strength * ground_factor + water_turn_strength * sea
 	apply_torque(up * (target_yaw - yaw_rate) * turn_strength)
@@ -403,6 +409,8 @@ func _update_surface(delta: float) -> void:
 	_surface_timer = 0.2
 	surface = _world.surface_at(global_position.x, global_position.z)
 	_surface = _world.SURFACES.get(surface, {})
+	water_type = _world.water_at(global_position.x, global_position.z)
+	_water = _world.WATER_TYPES.get(water_type, {})
 
 
 ## Räknar ut motorkraften utifrån gas/broms och nuvarande fart.

@@ -51,11 +51,21 @@ const SURFACES := {
 	"volcano": {"name": "Aska", "grip": 0.85, "speed": 0.85, "turn": 0.9, "drag": 1.4},
 }
 const SNOW_CAP_HEIGHT := 18.0  ## Snö på bergstoppar över den här höjden
+## Vattentyper: hur vattnet påverkar skeppet. 1.0 = som vanligt.
+const WATER_TYPES := {
+	"light": {"name": "Vatten", "speed": 1.0, "drag": 1.0, "turn": 1.0, "grip": 1.0},
+	"heavy": {"name": "Tjockt vatten", "speed": 0.55, "drag": 2.5, "turn": 0.6, "grip": 1.6},
+}
+const HEAVY_WATER_COLOR := Color(0.33, 0.32, 0.16, 0.8)
+const HEAVY_PATCHES := 6  ## Fläckar med tjockt vatten ute till havs (utöver runt träsken)
+
 ## Ordning när biomer delas ut: de största öarna får de första (vulkan, snö, berg …).
 const BIOME_ORDER := ["volcano", "snow", "mountain", "desert", "swamp", "grass"]
 
 ## Öarna: mitt (x, z), radie till strandlinjen, och om den har en insjö.
 var islands: Array[Dictionary] = []
+## Områden med tjockt vatten: mitt (x, z) och radie.
+var heavy_water: Array[Dictionary] = []
 
 var _noise := FastNoiseLite.new()
 var _chunk_count := 0
@@ -69,6 +79,27 @@ func _init() -> void:
 			"lake": {"center": Vector2(-18, 12), "radius": 9.0, "depth": -2.5}})
 	_generate_archipelago()
 	_assign_biomes()
+	_place_heavy_water()
+
+
+## Tjockt vatten runt träsköarna och i några fläckar ute till havs (inte nära hamnen).
+func _place_heavy_water() -> void:
+	for island in islands:
+		if island.biome == "swamp":
+			heavy_water.append({"center": island.center, "radius": island.radius * 1.3 + 35.0})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var limit := WorldScale.world_limit() - 150.0
+	var placed := 0
+	var tries := 0
+	while placed < HEAVY_PATCHES and tries < 500:
+		tries += 1
+		var c := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
+		var r := rng.randf_range(40.0, 90.0)
+		if c.length() < 200.0 + r:
+			continue  # håll hamnens närhet fri
+		heavy_water.append({"center": c, "radius": r})
+		placed += 1
 
 
 ## Delar ut biomer: största öarna först, i BIOME_ORDER-ordning, så att alla biomer finns.
@@ -154,6 +185,14 @@ func surface_at(x: float, z: float) -> String:
 	if biome in ["grass", "desert"] and height_at(x, z) < 0.6:
 		return "sand"
 	return biome
+
+
+## Vilket slags vatten (nyckel i WATER_TYPES) som gäller i en punkt.
+func water_at(x: float, z: float) -> String:
+	for zone in heavy_water:
+		if Vector2(x, z).distance_to(zone.center) < zone.radius:
+			return "heavy"
+	return "light"
 
 
 ## true om punkten ligger i en vulkans lavakrater.
@@ -406,6 +445,26 @@ func _add_water() -> void:
 	water.position = Vector3(0, WATER_LEVEL, 0)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
+
+	# Tjockt vatten: sörjiga fläckar strax ovanför vattenytan
+	var heavy_mat := StandardMaterial3D.new()
+	heavy_mat.albedo_color = HEAVY_WATER_COLOR
+	heavy_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	heavy_mat.roughness = 0.6
+	heavy_mat.render_priority = 1  # ritas ovanpå det vanliga vattnet
+	for zone in heavy_water:
+		var disc := CylinderMesh.new()
+		disc.top_radius = zone.radius
+		disc.bottom_radius = zone.radius
+		disc.height = 0.02
+		disc.radial_segments = 48
+		disc.rings = 1
+		disc.material = heavy_mat
+		var node := MeshInstance3D.new()
+		node.mesh = disc
+		node.position = Vector3(zone.center.x, WATER_LEVEL + 0.04, zone.center.y)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
 
 
 ## Osynliga väggar så man inte seglar ut ur världen.
