@@ -12,6 +12,8 @@ extends CanvasLayer
 
 const HarborMenuScript := preload("res://scripts/harbor_menu.gd")
 const MinimapScript := preload("res://scripts/minimap.gd")
+const BigMapScript := preload("res://scripts/big_map.gd")
+const CompassScript := preload("res://scripts/compass.gd")
 
 ## Sätts av main.gd innan HUD:en läggs till.
 var world_map: Node
@@ -30,6 +32,7 @@ const KEYBOARD_ROWS := [
 	[[["key", "F"]], "Öppna hamnen (när du står i den)"],
 	[[["key", "I"], ["key", "J"], ["key", "K"], ["key", "L"]], "Titta runt (eller höger musknapp)"],
 	[[["key", "R"]], "Återställ skeppet"],
+	[[["key", "M"]], "Karta"],
 	[[["key", "Esc"]], "Paus"],
 ]
 const GAMEPAD_ROWS := [
@@ -40,6 +43,7 @@ const GAMEPAD_ROWS := [
 	[[["cross", ""]], "Öppna hamnen (när du står i den)"],
 	[[["stick", "R"]], "Titta runt"],
 	[[["triangle", ""]], "Återställ skeppet"],
+	[[["pill", "Create"]], "Karta"],
 	[[["pill", "Options"]], "Paus"],
 ]
 const GOAL_TEXT := "Samla skatter, sänk fiender och lämna in lasten i hamnen!"
@@ -52,6 +56,8 @@ var _hold_detail: Label
 var _storage_label: Label
 var _material_label: Label
 var _minimap: Control
+var _big_map: Control
+var _compass: Control
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _cannon_label: Label
@@ -75,12 +81,14 @@ func _ready() -> void:
 	_build_counters()
 	_build_health()
 	_build_minimap()
+	_build_compass()
 	_build_prompt()
 	_build_hunt()
 	_build_message()
 	_harbor_menu = Control.new()
 	_harbor_menu.set_script(HarborMenuScript)
 	add_child(_harbor_menu)
+	_build_big_map()
 	_build_pause_menu()
 	Game.inventory_changed.connect(_on_inventory_changed)
 	Game.health_changed.connect(_on_health_changed)
@@ -97,8 +105,14 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _harbor_menu.is_open():
-		return  # hamnmenyn sköter sig själv
+	if _harbor_menu.is_open() or _big_map.is_open():
+		return  # menyn/kartan sköter sig själv
+	if event.is_action_pressed("map") and not get_tree().paused:
+		_prompt.visible = false
+		_hunt_box.visible = false
+		_big_map.open()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("pause"):
 		_set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()
@@ -285,7 +299,34 @@ func _build_minimap() -> void:
 
 func _process_minimap() -> void:
 	if _minimap.player == null:
-		_minimap.player = get_tree().get_first_node_in_group("player")
+		var ship := get_tree().get_first_node_in_group("player")
+		_minimap.player = ship
+		_big_map.player = ship
+		_compass.player = ship
+	_compass.visible = not get_tree().paused
+
+
+## Kompass överst i mitten, med en markör mot hamnen.
+func _build_compass() -> void:
+	_compass = CompassScript.new()
+	_compass.harbor = harbor_pos
+	_compass.anchor_left = 0.5
+	_compass.anchor_right = 0.5
+	_compass.offset_left = -210
+	_compass.offset_right = 210
+	_compass.offset_top = 12
+	_compass.offset_bottom = 64
+	add_child(_compass)
+
+
+## Stora kartan (M / Create).
+func _build_big_map() -> void:
+	_big_map = BigMapScript.new()
+	_big_map.map = world_map
+	_big_map.world = world_map.world if world_map else null
+	_big_map.harbor = harbor_pos
+	_big_map.places = places
+	add_child(_big_map)
 
 
 func _build_health() -> void:

@@ -1,0 +1,130 @@
+extends Control
+## Stora kartan (Pace 8): hela världen, öppnas med M / Create (DualSense) och stängs
+## med samma knapp eller ◯ / Esc. Spelet pausas medan kartan är öppen.
+## Visar biomerna i sina färger med en förklaring (Pace 9 steg 22), vägar,
+## platsnamn, hamnen, spelaren och fiender som är nära.
+
+const ENEMY_NEAR := 250.0
+const ENEMY_COLOR := Color(0.95, 0.3, 0.25)
+const HARBOR_COLOR := Color(1.0, 0.85, 0.35)
+
+var map: Node        ## world_map.gd
+var player: Node3D
+var harbor := Vector2.ZERO
+var places: Array = []
+var world: Node
+
+var _map_rect := Rect2()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func is_open() -> bool:
+	return visible
+
+
+func open() -> void:
+	visible = true
+	get_tree().paused = true
+	queue_redraw()
+
+
+func close() -> void:
+	visible = false
+	get_tree().paused = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("map") or event.is_action_pressed("ui_cancel") \
+			or event.is_action_pressed("back") or event.is_action_pressed("pause"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		queue_redraw()  # kartbilden kan fortfarande ritas klart i bakgrunden
+
+
+func _draw() -> void:
+	var vs := size
+	draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, 0.7))
+	if map == null:
+		return
+	var side := minf(vs.x - 340.0, vs.y - 90.0)
+	_map_rect = Rect2(Vector2((vs.x - side - 260.0) / 2.0, (vs.y - side) / 2.0 + 10.0), Vector2(side, side))
+	draw_texture_rect(map.texture, _map_rect, false)
+	draw_rect(_map_rect, Color(1, 1, 1, 0.6), false, 2.0)
+	var font := get_theme_default_font()
+
+	# Platsnamn
+	for place in places:
+		var p := _to_map(place.pos)
+		draw_circle(p, 3.5, Color(0.95, 0.9, 0.8))
+		draw_string_outline(font, p + Vector2(6, 4), place.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color.BLACK)
+		draw_string(font, p + Vector2(6, 4), place.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.95, 0.9, 0.8))
+
+	# Fiender nära spelaren
+	if player:
+		var pp := Vector2(player.global_position.x, player.global_position.z)
+		for enemy in get_tree().get_nodes_in_group("enemy"):
+			var ep := Vector2(enemy.global_position.x, enemy.global_position.z)
+			if ep.distance_to(pp) < ENEMY_NEAR:
+				var c: Color = enemy.get_meta("faction_color", ENEMY_COLOR)
+				draw_circle(_to_map(ep), 4.0, Color.BLACK)
+				draw_circle(_to_map(ep), 3.0, c)
+
+	# Hamnen
+	var hp := _to_map(harbor)
+	draw_rect(Rect2(hp - Vector2(6, 3), Vector2(12, 9)), HARBOR_COLOR)
+	draw_colored_polygon(PackedVector2Array([hp + Vector2(-8, -3), hp + Vector2(8, -3), hp + Vector2(0, -11)]), HARBOR_COLOR)
+	draw_string_outline(font, hp + Vector2(10, 6), "Hamnen", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color.BLACK)
+	draw_string(font, hp + Vector2(10, 6), "Hamnen", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HARBOR_COLOR)
+
+	# Spelaren
+	if player:
+		var p := _to_map(Vector2(player.global_position.x, player.global_position.z))
+		var f := -player.global_basis.z
+		var dir := Vector2(f.x, f.z).normalized()
+		var sd := Vector2(-dir.y, dir.x)
+		var pts := PackedVector2Array([p + dir * 11, p - dir * 7 + sd * 7, p - dir * 3, p - dir * 7 - sd * 7])
+		draw_colored_polygon(pts, Color.WHITE)
+		draw_polyline(pts + PackedVector2Array([pts[0]]), Color.BLACK, 1.5, true)
+
+	_draw_legend(font, vs)
+
+
+## Förklaring till höger: biomernas färger och symbolerna.
+func _draw_legend(font: Font, vs: Vector2) -> void:
+	var x := _map_rect.end.x + 30.0
+	var y := _map_rect.position.y + 10.0
+	draw_string(font, Vector2(x, y + 14), "Karta", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+	y += 50
+	if world:
+		for key in world.BIOME_KEYS:
+			var b: Dictionary = world.BIOMES[key]
+			draw_rect(Rect2(x, y, 18, 18), b.land)
+			draw_rect(Rect2(x, y, 18, 18), Color(1, 1, 1, 0.4), false, 1.0)
+			draw_string(font, Vector2(x + 28, y + 15), b.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			y += 26
+	var rows := [[map.ROAD, "Gammal väg"], [world.LAVA_COLOR if world else Color.ORANGE, "Lava"],
+			[map.HEAVY, "Tjockt vatten"], [ENEMY_COLOR, "Fiende i närheten"], [HARBOR_COLOR, "Hamnen"]]
+	y += 8
+	for row in rows:
+		draw_rect(Rect2(x, y, 18, 18), row[0])
+		draw_string(font, Vector2(x + 28, y + 15), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+		y += 26
+	var hint := "Create / ◯ – stäng" if Game.using_gamepad else "M / Esc – stäng"
+	hint = hint.replace("◯", "O")  # tecknet saknas i typsnittet
+	draw_string(font, Vector2(x, _map_rect.end.y - 4), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.75))
+
+
+func _to_map(p: Vector2) -> Vector2:
+	return _map_rect.position + map.world_to_uv(p) * _map_rect.size

@@ -180,11 +180,11 @@ balansen är lätt att justera.*
 **Klart när:** Otto hittar hem till hamnen med kartan och tycker att HUD:en känns skön och tydlig.
 
 - [x] Minikarta i ett hörn som visar spelaren, hamnen och närmaste omgivning (land och vatten)
-- [ ] Stor karta som öppnas med en tangent (t.ex. M) och visar hela världen
-- [ ] Markörer på kartan: hamnen, och fiender i sin faction-färg när de är nära
+- [x] Stor karta som öppnas med en tangent (t.ex. M) och visar hela världen
+- [x] Markörer på kartan: hamnen, och fiender i sin faction-färg när de är nära
 - [ ] Sammanhållen HUD-stil: liv, last ombord, förråd och fart samlat på ett ställe, med samma typsnitt och färger
 - [ ] HUD:en är diskret: den visar bara det viktiga och tonar fram när något ändras (t.ex. när man tar skada eller plockar upp något)
-- [ ] Kompass eller pil som pekar mot hamnen
+- [x] Kompass eller pil som pekar mot hamnen
 
 ---
 
@@ -235,7 +235,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 19 – Träd, buskar och stenar per biom: lövträd och buskar på gräset, kaktusar och stenblock i öknen, döda träd och vass i träsket, snöiga granar i snön, klippblock i bergen, svarta lavastenar kring vulkanen. Varierad storlek och vridning; stora saker har kollision, små kan man köra igenom. Använd MultiMesh så att webben klarar många.
 - [x] Steg 20 – Spår av människor: stigar/gamla vägar, staket, övergivna hyddor, bryggor och skyltar – utspridda så att det känns som att någon har bott här.
 - [x] Steg 21 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
-- [ ] Steg 22 – Biomerna syns på kartan (när kartan från Pace 8 finns).
+- [x] Steg 22 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
 *Allt i steg 19–21 är enkla platshållare som byts mot Blender-modeller i Pace 5.*
 
@@ -352,9 +352,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 PS-knappsymboler i HUD:en och vibration (Pace 12)
 
 ### Karta / HUD
-- 🔴 Minikarta och stor karta med markörer (Pace 8)
+- 🟢 Minikarta och stor karta med markörer (Pace 8)
 - 🔴 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
-- 🔴 Kompass/pil mot hamnen (Pace 8)
+- 🟢 Kompass/pil mot hamnen (Pace 8)
 
 ### Story
 - 🔴 Inte bestämd än – vad hände med världen? (ingen Pace än)
@@ -463,3 +463,5 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 – Alla steg utom steg 22 (biomer på kartan) är klara. Steg 22 väntar på kartan i Pace 8, så Pace 9 står kvar som 🔨.
 - 2026-11-29 – Planering – Namnbyte: "fraktioner" heter nu Factions (engelska) överallt.
 - 2026-11-29 – Pace 8 – Påbörjad. Ny scripts/world_map.gd ritar en kartbild över hela världen (384 × 384, ca 5 m per pixel) i bakgrunden: biomfärger, skuggning för berg och dyner, vatten efter djup, tjockt vatten, lava och vägar. Minikarta nere till höger (scripts/minimap.gd) med norr uppåt, ca 160 m åt varje håll: spelaren som pil, fiender som röda prickar när de är nära, hamnen som ett hus – eller som en gul pil vid kanten när den är utanför.
+- 2026-11-29 – Pace 8 – Stor karta (scripts/big_map.gd) med M eller Create på DualSense; stängs med samma knapp eller ◯/Esc och pausar spelet medan den är öppen. Visar hela världen, platsnamnen, vägarna, hamnen, spelaren och fiender inom 250 m, med en förklaring till höger. Kompass överst i mitten (scripts/compass.gd) med N/NÖ/Ö … och en gul markör mot hamnen med avståndet (pilar vid kanten när hamnen är bakom). Fiender ritas i sin Faction-färg när den finns (Pace 7) – tills dess röda.
+- 2026-11-29 – Pace 9 steg 22 – Biomerna syns på kartan i sina färger, med en förklaring på den stora kartan. Alla steg i Pace 9 är klara – väntar på att Otto testar.
