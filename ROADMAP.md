@@ -204,7 +204,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 **Biomer och underlag**
 - [x] Steg 6 – Dela in öarna i biomer med egen markfärg: gräs, öken, träsk, snö, berg och vulkan/lava.
-- [ ] Steg 7 – Underlaget påverkar körningen: grepp, fart och svängradie per biom, samlat i en tabell som är lätt att justera.
+- [x] Steg 7 – Underlaget påverkar körningen: grepp, fart och svängradie per biom, samlat i en tabell som är lätt att justera.
 - [ ] Steg 8 – Olika slags vatten: lätt vatten och "tjockt"/tungt vatten som bromsar och gör skeppet trögare.
 - [ ] Steg 9 – Lava gör skada om man kör i den.
 
@@ -406,3 +406,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 5 – 60 skatter över hela skärgården (på öarna och ute till havs), 16 fiender. Svårighet efter avstånd från hamnen: 60 liv/10 skada per s nära hamnen upp till 160 liv/28 skada per s längst ut, även fart och upptäcktsavstånd. 4 fiender startar alltid inom 400 m från hamnen. Fiender längre än 350 m från spelaren sover (pausad fysik) för prestanda. Hamnen ligger kvar på startön.
 - 2026-11-29 – Pace 9 steg 5 (rättelse) – Med de mindre skeppen flög kanonkulorna över fiendernas skrov. Flackare bana, snabbare kulor (48 m/s) och en liten träffradie: alla träffar inom 15 m, ca 60 % på 22 m, räckvidd ca 25 m.
 - 2026-11-29 – Pace 9 steg 6 – Sex biomer, fyra öar var: gräs (startön), öken (sanddyner), träsk (låg mark med vattenpölar), snö (vita toppar upp till ca 27 m), berg (gråa toppar upp till 28 m med snö överst) och vulkan (mörk kon med lavakrater). Största öarna blir vulkan/snö/berg. Egna markfärger för strand, land och höjder.
+- 2026-11-29 – Pace 9 steg 7 – Tabellen SURFACES i scripts/world.gd styr grepp, fart, sväng och rullmotstånd per underlag (gräs, sand, ökensand, träsk, snö, berg, aska). Uppmätt fart efter 2,5 s: gräs 12,3 – öken 8,8 – snö 8,6 – berg 6,7 – träsk 5,4 m/s; mest glid på snö. Underlaget visas i HUD:en nere till vänster. Gäller även fiender.

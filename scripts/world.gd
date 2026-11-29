@@ -37,6 +37,19 @@ const BIOMES := {
 			"high": Color(0.36, 0.31, 0.29), "peak": 20.0},
 }
 const LAVA_COLOR := Color(1.0, 0.38, 0.06)
+
+## Underlag: hur marken påverkar körningen på land. 1.0 = som vanligt.
+## grip = grepp i sidled (lägre = mer glid), speed = toppfart/dragkraft,
+## turn = svänghastighet, drag = rullmotstånd.
+const SURFACES := {
+	"grass": {"name": "Gräs", "grip": 1.0, "speed": 1.0, "turn": 1.0, "drag": 1.0},
+	"sand": {"name": "Sand", "grip": 0.8, "speed": 0.85, "turn": 0.9, "drag": 1.6},
+	"desert": {"name": "Ökensand", "grip": 0.7, "speed": 0.75, "turn": 0.85, "drag": 2.0},
+	"swamp": {"name": "Träsk", "grip": 0.6, "speed": 0.55, "turn": 0.75, "drag": 3.5},
+	"snow": {"name": "Snö (halt)", "grip": 0.35, "speed": 0.9, "turn": 0.75, "drag": 0.8},
+	"mountain": {"name": "Berg", "grip": 1.2, "speed": 0.95, "turn": 1.05, "drag": 1.1},
+	"volcano": {"name": "Aska", "grip": 0.85, "speed": 0.85, "turn": 0.9, "drag": 1.4},
+}
 const SNOW_CAP_HEIGHT := 18.0  ## Snö på bergstoppar över den här höjden
 ## Ordning när biomer delas ut: de största öarna får de första (vulkan, snö, berg …).
 const BIOME_ORDER := ["volcano", "snow", "mountain", "desert", "swamp", "grass"]
@@ -130,6 +143,17 @@ func biome_at(x: float, z: float) -> String:
 			best = h
 			biome = island.biome
 	return biome if best > -0.6 else "sea"
+
+
+## Vilket underlag (nyckel i SURFACES) som gäller i en punkt på land.
+## Stranden på gräs- och ökenöar räknas som sand.
+func surface_at(x: float, z: float) -> String:
+	var biome := biome_at(x, z)
+	if biome == "sea":
+		return "sand"  # botten i grunt vatten
+	if biome in ["grass", "desert"] and height_at(x, z) < 0.6:
+		return "sand"
+	return biome
 
 
 ## true om punkten ligger i en vulkans lavakrater.

@@ -47,6 +47,7 @@ var _material_label: Label
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _cannon_label: Label
+var _surface_label: Label
 var _prompt: HBoxContainer
 var _message: Label
 var _message_tween: Tween
@@ -101,6 +102,8 @@ func _process(_delta: float) -> void:
 	if ship and ship.has_method("broadside_reload"):
 		_cannon_label.text = "Kanoner:  vänster %s   ·   höger %s" % [
 			_reload_text(ship.broadside_reload(-1)), _reload_text(ship.broadside_reload(1))]
+		var on_land: bool = ship.ground_factor > 0.0
+		_surface_label.text = "Underlag: %s" % (ship._surface.get("name", "–") if on_land else "Vatten")
 	if not _harbor_menu.is_open() and not _pause_root.visible:
 		_update_prompt()
 
@@ -276,6 +279,10 @@ func _build_health() -> void:
 	_cannon_label.add_theme_font_size_override("font_size", 15)
 	_cannon_label.modulate = Color(1, 1, 1, 0.8)
 	box.add_child(_cannon_label)
+	_surface_label = Label.new()
+	_surface_label.add_theme_font_size_override("font_size", 15)
+	_surface_label.modulate = Color(1, 1, 1, 0.8)
+	box.add_child(_surface_label)
 	add_child(panel)
 
 

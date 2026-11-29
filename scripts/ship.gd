@@ -62,6 +62,11 @@ var _float_points: Array[Vector3] = []
 var _s := 1.0              # skeppets skala
 var _righting_torque := 4000.0
 
+var surface := "grass"   ## Underlaget skeppet kör på (se World.SURFACES)
+var _surface: Dictionary = {}
+var _surface_timer := 0.0
+var _world: Node
+
 var ground_factor := 0.0  ## 0–1: andel hjul med markkontakt
 var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
 
@@ -101,6 +106,7 @@ func _ready() -> void:
 	angular_damp = 1.5
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	_apply_ship_scale()
+	_world = get_tree().get_first_node_in_group("world")
 	center_of_mass = Vector3(0, -0.5, 0) * _s  # låg tyngdpunkt så skeppet inte välter
 	_build_model()
 	for key in ["land_engine_force", "land_max_speed", "land_turn_rate", "land_grip",
@@ -296,6 +302,12 @@ func _physics_process(delta: float) -> void:
 	var throttle := controls.x
 	var steer := controls.y
 
+	_update_surface(delta)
+	var grip_mult: float = _surface.get("grip", 1.0)
+	var speed_mult: float = _surface.get("speed", 1.0)
+	var turn_mult: float = _surface.get("turn", 1.0)
+	var drag_mult: float = _surface.get("drag", 1.0)
+
 	ground_factor = _apply_suspension(up, delta)
 	water_factor = _apply_buoyancy()
 	# På land tar hjulen över; vattenstyrningen används när hjulen inte når botten
@@ -306,18 +318,18 @@ func _physics_process(delta: float) -> void:
 
 	# Motor, broms och back
 	if ground_factor > 0.0:
-		apply_central_force(forward * _drive_force(throttle, speed, land_engine_force,
-				land_max_speed, brake_force) * ground_factor)
+		apply_central_force(forward * _drive_force(throttle, speed, land_engine_force * speed_mult,
+				land_max_speed * speed_mult, brake_force) * ground_factor)
 	if sea > 0.0:
 		apply_central_force(forward * _drive_force(throttle, speed, water_engine_force,
 				water_max_speed, water_engine_force) * sea)
 
 	# Grepp i sidled: lite glid på land, mycket glid på vatten
-	var grip := land_grip * ground_factor + water_grip * sea
+	var grip := land_grip * grip_mult * ground_factor + water_grip * sea
 	apply_central_force(-right * lateral * mass * grip)
 
 	# Motstånd
-	var drag := rolling_drag * ground_factor
+	var drag := rolling_drag * drag_mult * ground_factor
 	if ground_factor > 0.5 and throttle == 0.0 and absf(speed) < 1.0:
 		drag = 3.0  # "parkeringsbroms" så skeppet inte rullar iväg av sig själv
 	apply_central_force(-forward * speed * mass * drag)
@@ -329,7 +341,7 @@ func _physics_process(delta: float) -> void:
 	var water_speed_factor := clampf(speed / 4.0, -1.0, 1.0)
 	if absf(water_speed_factor) < 0.3:
 		water_speed_factor = 0.3 * (signf(speed) if speed != 0.0 else 1.0)
-	var target_yaw := steer * (land_turn_rate * land_speed_factor * ground_factor
+	var target_yaw := steer * (land_turn_rate * turn_mult * land_speed_factor * ground_factor
 			+ water_turn_rate * water_speed_factor * sea)
 	var yaw_rate := angular_velocity.dot(up)
 	var turn_strength := land_turn_strength * ground_factor + water_turn_strength * sea
@@ -381,6 +393,16 @@ func _check_impact(delta: float) -> void:
 		var strength := clampf(change / 12.0, 0.25, 1.0)
 		Game.rumble(strength * 0.6, strength, 0.15 + strength * 0.2)
 		_impact_timer = impact_cooldown
+
+
+## Kollar vilket underlag skeppet står på några gånger i sekunden.
+func _update_surface(delta: float) -> void:
+	_surface_timer -= delta
+	if _surface_timer > 0.0 or _world == null:
+		return
+	_surface_timer = 0.2
+	surface = _world.surface_at(global_position.x, global_position.z)
+	_surface = _world.SURFACES.get(surface, {})
 
 
 ## Räknar ut motorkraften utifrån gas/broms och nuvarande fart.
