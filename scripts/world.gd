@@ -67,6 +67,16 @@ const BIOMES := {
 }
 const LAVA_COLOR := Color(1.0, 0.38, 0.06)
 const VOLCANO_COUNT := 3
+## Landskapets former per biom (höjder i meter)
+const INLAND_RAMP := 0.12       ## Hur långt in från kusten formerna växer fram (i brusvärde)
+const HILL_HEIGHT := 3.5        ## Gräs: kullar
+const DUNE_HEIGHT := 5.0        ## Öken: sanddyner
+const SNOW_PEAK := 20.0         ## Snö: toppar
+const MOUNTAIN_PEAK := 28.0     ## Berg: toppar
+const VOLCANO_HEIGHT := 28.0    ## Vulkan: konens höjd
+const CRATER_RADIUS := 32.0
+const LAVA_RADIUS := 16.0       ## Lavan i kraterns botten
+const SNOW_CAP_HEIGHT := 18.0   ## Snö på bergstoppar över den här höjden
 const VOLCANO_RADIUS := 170.0     ## Hur stort område runt en vulkan som är vulkanbiom
 const HOME_GRASS_RADIUS := 260.0  ## Runt hamnen är det gräs
 
@@ -90,6 +100,9 @@ var _detail := FastNoiseLite.new()     # små gupp
 var _temp := FastNoiseLite.new()       # temperatur: kallt = snö, varmt = öken
 var _moist := FastNoiseLite.new()      # fuktighet: blött = träsk, torrt = öken
 var _mount := FastNoiseLite.new()      # var bergsområdena ligger
+var _hills := FastNoiseLite.new()      # gräsets kullar
+var _dunes := FastNoiseLite.new()      # ökenns sanddyner
+var _peaks := FastNoiseLite.new()      # bergens och snöns toppar
 ## Vulkanernas mittpunkter (på land, långt från hamnen).
 var volcanoes: Array[Vector2] = []
 var _chunk_count := 0
@@ -115,6 +128,17 @@ func _init() -> void:
 	_moist.frequency = 0.0016
 	_mount.seed = 303
 	_mount.frequency = 0.0019
+	_hills.seed = 404
+	_hills.frequency = 0.011
+	_hills.fractal_octaves = 2
+	_dunes.seed = 505
+	_dunes.frequency = 0.011
+	_dunes.fractal_octaves = 2
+	_dunes.domain_warp_enabled = true      # böjda, naturliga dynryggar
+	_dunes.domain_warp_amplitude = 25.0
+	_peaks.seed = 606
+	_peaks.frequency = 0.006
+	_peaks.fractal_octaves = 4
 	_place_volcanoes()
 	_place_heavy_water()
 
@@ -127,6 +151,7 @@ func _ready() -> void:
 	_terrain_mat.roughness = 0.95
 	_queue_chunks()
 	_build_queued(INF, 300.0)  # bitarna nära hamnen direkt
+	_add_lava()
 	_add_seabed()
 	_add_water()
 	_add_bounds()
@@ -168,13 +193,50 @@ func height_at(x: float, z: float) -> float:
 	var h := lerpf(SEABED, LAND_HEIGHT, land)
 	h += _detail.get_noise_2d(x, z) * 0.25 * land
 	if land > 0.0:
+		# Biomernas form växer fram en bit in från kusten, så att stränderna är flacka
+		var inland := smoothstep(0.0, INLAND_RAMP, v)
+		if inland > 0.0:
+			h += _biome_shape(x, z, inland)
 		h = _carve_water(x, z, h, land)
 	return h
 
 
-## Skär ut floder/kanaler och insjöar i landet (men inte precis vid hamnen).
+## Biomernas form: varje biom har sin egen sorts "vågor" i landskapet, och de
+## blandas efter hur mycket av varje biom som finns i punkten. `inland` = 0 vid
+## kusten, 1 en bit in på land.
+func _biome_shape(x: float, z: float, inland: float) -> float:
+	var w := biome_weights(x, z)
+	var h := 0.0
+	if w[0] > 0.01:  # gräs: mjuka kullar
+		h += w[0] * (_hills.get_noise_2d(x, z) + 1.0) * 0.5 * HILL_HEIGHT * inland
+	if w[1] > 0.01:  # öken: stora böljande sanddyner (ryggar med rundade toppar)
+		var n := _dunes.get_noise_2d(x, z)
+		var dune := 1.0 - sqrt(n * n + 0.05)  # som 1 - |n| men utan vass topp
+		h += w[1] * dune * dune * DUNE_HEIGHT * inland
+	if w[2] > 0.01:  # träsk: platt och lågt, med vattenpölar
+		h += w[2] * (-0.55 + _detail.get_noise_2d(x * 0.4, z * 0.4) * 0.9) * inland
+	if w[3] > 0.01 or w[4] > 0.01:  # snö och berg: höga toppar
+		var peaks := pow((_peaks.get_noise_2d(x, z) + 1.0) * 0.5, 1.6)
+		h += (w[3] * SNOW_PEAK + w[4] * MOUNTAIN_PEAK) * peaks * inland
+	if w[5] > 0.01:  # vulkan: en kon med krater
+		h += w[5] * _volcano_shape(x, z) * inland
+	return h
+
+
+## Vulkanens kon (ca VOLCANO_HEIGHT hög) med en krater i toppen där lavan ligger.
+func _volcano_shape(x: float, z: float) -> float:
+	var d := INF
+	for v in volcanoes:
+		d = minf(d, Vector2(x, z).distance_to(v))
+	var cone := pow(1.0 - smoothstep(0.0, VOLCANO_RADIUS * 0.9, d), 1.3) * VOLCANO_HEIGHT
+	var crater := (1.0 - smoothstep(LAVA_RADIUS, CRATER_RADIUS, d)) * VOLCANO_HEIGHT * 0.45
+	return cone - crater
+
+
+## Skär ut floder/kanaler och insjöar i landet (men inte vid hamnen eller uppe i bergen).
 func _carve_water(x: float, z: float, h: float, land: float) -> float:
 	land *= smoothstep(140.0, 260.0, Vector2(x, z).distance_to(HOME))
+	land *= 1.0 - smoothstep(3.0, 7.0, h)  # floderna tar slut där landet blir högt
 	if land <= 0.0:
 		return h
 	var river := absf(_river.get_noise_2d(x, z))
@@ -244,8 +306,11 @@ func water_at(x: float, z: float) -> String:
 	return "light"
 
 
-## true om punkten ligger i lava.
-func is_lava(_x: float, _z: float) -> bool:
+## true om punkten ligger i en vulkans lavakrater.
+func is_lava(x: float, z: float) -> bool:
+	for v in volcanoes:
+		if Vector2(x, z).distance_to(v) < LAVA_RADIUS:
+			return true
 	return false
 
 
@@ -408,14 +473,19 @@ func _build_chunk(origin: Vector2) -> void:
 func biome_color(x: float, z: float, h: float) -> Color:
 	if h < -0.6:
 		return ground_color(h)  # havsbotten
+	if is_lava(x, z):
+		return LAVA_COLOR
 	var w := biome_weights(x, z)
 	var c := Color(0, 0, 0)
 	for i in w.size():
 		if w[i] <= 0.001:
 			continue
 		var b: Dictionary = BIOMES[BIOME_KEYS[i]]
-		var bc: Color = b.beach if h < 0.6 else (b.land as Color).lerp(b.high, clampf((h - 1.0) / 10.0, 0.0, 1.0))
+		var bc: Color = b.beach if h < 0.6 else (b.land as Color).lerp(b.high, clampf((h - 1.0) / 15.0, 0.0, 1.0))
 		c += bc * w[i]
+	if h > SNOW_CAP_HEIGHT:  # snö på de högsta topparna (men inte på vulkaner)
+		var snow := clampf((h - SNOW_CAP_HEIGHT) / 5.0, 0.0, 0.9) * (1.0 - w[5])
+		c = c.lerp(Color(0.88, 0.9, 0.94), snow)
 	c.a = 1.0
 	return c
 
@@ -426,6 +496,27 @@ static func ground_color(h: float) -> Color:
 	if h > -0.6:
 		return Color(0.78, 0.7, 0.5)    # sand
 	return Color(0.42, 0.4, 0.32).lerp(Color(0.25, 0.27, 0.25), clampf(-h / 4.0, 0.0, 1.0))
+
+
+## Lysande lavayta i varje vulkans krater.
+func _add_lava() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = LAVA_COLOR
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.3, 0.02)
+	mat.emission_energy_multiplier = 2.5
+	for v in volcanoes:
+		var disc := CylinderMesh.new()
+		disc.top_radius = LAVA_RADIUS
+		disc.bottom_radius = LAVA_RADIUS
+		disc.height = 0.05
+		disc.radial_segments = 32
+		disc.material = mat
+		var node := MeshInstance3D.new()
+		node.mesh = disc
+		node.position = Vector3(v.x, height_at(v.x, v.y) + 0.3, v.y)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
 
 
 # --- Havsbotten, vatten och kanter ------------------------------------------------

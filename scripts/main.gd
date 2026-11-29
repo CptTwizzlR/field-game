@@ -101,7 +101,7 @@ func _add_environment() -> void:
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = Color(0.6, 0.63, 0.64)
-	env.fog_density = 0.003
+	env.fog_density = 0.002
 	env.fog_sky_affect = 0.7
 	# Lite urblekta färger
 	env.adjustment_enabled = true

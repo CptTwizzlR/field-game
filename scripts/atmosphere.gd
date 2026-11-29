@@ -7,13 +7,13 @@ extends Node
 
 ## fog = dimfärg, density = dimmans täthet, light = solens färg, energy = solens styrka.
 const MOODS := {
-	"sea": {"fog": Color(0.58, 0.62, 0.64), "density": 0.0028, "light": Color(1.0, 0.93, 0.82), "energy": 0.8},
-	"grass": {"fog": Color(0.62, 0.66, 0.6), "density": 0.0035, "light": Color(1.0, 0.94, 0.82), "energy": 0.85},
-	"desert": {"fog": Color(0.78, 0.69, 0.52), "density": 0.006, "light": Color(1.0, 0.88, 0.7), "energy": 0.8},
-	"swamp": {"fog": Color(0.42, 0.48, 0.36), "density": 0.014, "light": Color(0.85, 0.9, 0.7), "energy": 0.6},
-	"snow": {"fog": Color(0.8, 0.83, 0.87), "density": 0.008, "light": Color(0.92, 0.95, 1.0), "energy": 0.72},
-	"mountain": {"fog": Color(0.64, 0.67, 0.72), "density": 0.0045, "light": Color(0.95, 0.95, 0.95), "energy": 0.8},
-	"volcano": {"fog": Color(0.5, 0.36, 0.3), "density": 0.01, "light": Color(1.0, 0.7, 0.5), "energy": 0.7},
+	"sea": {"fog": Color(0.58, 0.62, 0.64), "density": 0.002, "light": Color(1.0, 0.93, 0.82), "energy": 0.8},
+	"grass": {"fog": Color(0.62, 0.66, 0.6), "density": 0.0024, "light": Color(1.0, 0.94, 0.82), "energy": 0.85},
+	"desert": {"fog": Color(0.78, 0.69, 0.52), "density": 0.0038, "light": Color(1.0, 0.88, 0.7), "energy": 0.8},
+	"swamp": {"fog": Color(0.42, 0.48, 0.36), "density": 0.009, "light": Color(0.85, 0.9, 0.7), "energy": 0.6},
+	"snow": {"fog": Color(0.8, 0.83, 0.87), "density": 0.005, "light": Color(0.92, 0.95, 1.0), "energy": 0.72},
+	"mountain": {"fog": Color(0.64, 0.67, 0.72), "density": 0.003, "light": Color(0.95, 0.95, 0.95), "energy": 0.8},
+	"volcano": {"fog": Color(0.5, 0.36, 0.3), "density": 0.0065, "light": Color(1.0, 0.7, 0.5), "energy": 0.7},
 }
 const BLEND_SPEED := 0.6     ## Hur snabbt stämningen glider över (per sekund)
 
