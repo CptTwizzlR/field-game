@@ -233,7 +233,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 **En levande värld ("lived in")**
 - [x] Steg 19 – Träd, buskar och stenar per biom: lövträd och buskar på gräset, kaktusar och stenblock i öknen, döda träd och vass i träsket, snöiga granar i snön, klippblock i bergen, svarta lavastenar kring vulkanen. Varierad storlek och vridning; stora saker har kollision, små kan man köra igenom. Använd MultiMesh så att webben klarar många.
-- [ ] Steg 20 – Spår av människor: stigar/gamla vägar, staket, övergivna hyddor, bryggor och skyltar – utspridda så att det känns som att någon har bott här.
+- [x] Steg 20 – Spår av människor: stigar/gamla vägar, staket, övergivna hyddor, bryggor och skyltar – utspridda så att det känns som att någon har bott här.
 - [x] Steg 21 – Ruiner, vrak och rost som enkla platshållare utspridda i världen (byts mot Blender-modeller i Pace 5).
 - [ ] Steg 22 – Biomerna syns på kartan (när kartan från Pace 8 finns).
 
@@ -330,8 +330,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Värld
 - 🟢 Större värld (ca 2 × 2 km) (Pace 9)
-- 🔴 Sammanhängande landmassor med biomer som regioner och böljande landskap, t.ex. sanddyner (Pace 9)
-- 🟡 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
+- 🟢 Sammanhängande landmassor med biomer som regioner och böljande landskap, t.ex. sanddyner (Pace 9)
+- 🟢 Biomer: gräs, öken, träsk, snö, berg, vulkan/lava (Pace 9)
 - 🟢 Underlag som påverkar grepp, fart och svängradie (Pace 9)
 - 🟢 Olika slags vatten, bl.a. tjockt/tungt vatten (Pace 9)
 - 🟢 Fält, himmel, sol och hinder (Pace 0)
@@ -459,3 +459,5 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 17 – Skatterna i vattnet flyter inte längre: hälften av de 60 skatterna ligger i små sjunkna vrak på botten (minst 2,6 m djupt). Inom 35 m syns en mörk siluett genom vattnet och en skumfläck med bubblor på ytan. Vattnet är lite mer genomskinligt så att botten syns svagt. Fiskandet kommer i steg 18.
 - 2026-11-29 – Pace 9 steg 18 – Fiska: lägg skeppet ovanför vraket (bubblorna) och stanna, så visas "Håll F / ✕ – fiska upp skatten" och samma guldring som när man gräver (3 s). Släpper man avbryts det; när ringen är full hamnar skatten i lasten. Står man på land vid ett vrak, eller i vattnet vid ett kryss, får man en uppmaning om vad man ska göra.
 - 2026-11-29 – Pace 9 steg 19 – Ny scripts/vegetation.gd: ca 4 100 saker per biom – lövträd och buskar på gräset, kaktusar och stenblock i öknen, döda träd och vass i träsket, snöiga granar i snön, klippblock och några granar i bergen, svarta lavastenar vid vulkanerna. Slumpad storlek och vridning. Varje sort är en MultiMesh per 128 m-ruta (ca 460 ritanrop), byggs i bakgrunden; träd, kaktusar och stenar har kollision (ca 2 500), buskar och vass kan man köra igenom. Hamnen, ruinerna och skattplatserna hålls fria. Bildrutetiden oförändrad (ca 7 ms här).
+- 2026-11-29 – Pace 9 steg 20 – Ny scripts/settlements.gd: 6 övergivna platser 250–750 m från hamnen (t.ex. Gamla gruvan, Övergivna byn, Fiskeläget) med 2–4 hyddor var (några med rasat tak) och en skylt med namnet. 7 gamla vägar (ca 3,5 km) slingrar sig dit från hamnen och mellan platserna – de syns som jordvägar i marken och är underlaget "Gammal väg" (lite snabbare). Trasiga staket längs delar av vägarna, 8 gamla bryggor längs kusten och en skylt vid hamnen. Träd och ruiner hålls borta från vägarna. Start ca 1 s här (planering av vägarna), bildrutetid oförändrad.
+- 2026-11-29 – Pace 9 – Alla steg utom steg 22 (biomer på kartan) är klara. Steg 22 väntar på kartan i Pace 8, så Pace 9 står kvar som 🔨.

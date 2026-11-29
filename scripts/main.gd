@@ -13,6 +13,7 @@ const PickupScript := preload("res://scripts/pickup.gd")
 const TreasureSiteScript := preload("res://scripts/treasure_site.gd")
 const TreasureHuntScript := preload("res://scripts/treasure_hunt.gd")
 const VegetationScript := preload("res://scripts/vegetation.gd")
+const SettlementsScript := preload("res://scripts/settlements.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
@@ -48,6 +49,7 @@ var _rng := RandomNumberGenerator.new()
 
 var world: Node3D  ## Land, terräng och vatten (world.gd)
 var vegetation: Node3D  ## Träd, buskar och stenar (vegetation.gd)
+var settlements: Node3D  ## Vägar, hyddor, staket, bryggor och skyltar (settlements.gd)
 var _environment: Environment
 var _sun: DirectionalLight3D
 
@@ -58,12 +60,23 @@ func _ready() -> void:
 	_add_sun()
 	world = WorldScript.new()
 	world.name = "World"
-	add_child(world)
 	# Hamnen vid stranden, skeppet 6 m upp på land
 	HARBOR_POS = world.find_shore(world.HOME, Vector2(0, -1)) + Vector2(0, 2)
 	SHIP_START = HARBOR_POS + Vector2(0, 6)
+	# Vägarna planeras innan terrängen byggs, så att marken får vägfärg
+	settlements = SettlementsScript.new()
+	settlements.name = "Settlements"
+	settlements.world = world
+	settlements.start = HARBOR_POS + Vector2(0, 20)
+	settlements.plan_roads()
+	world.roads = settlements
+	add_child(world)
 	_add_obstacles()
 	_add_harbor()
+	add_child(settlements)
+	settlements.on_placed = func(x: float, z: float, size: float) -> void:
+		_obstacles.append(Vector3(x, size, z))
+	settlements.build()
 	for i in TREASURE_COUNT:
 		_spawn_treasure()
 	_add_vegetation()
@@ -172,7 +185,7 @@ func _add_obstacles() -> void:
 
 ## Placerar en ruin om det finns plats (inte i hamnen, inte ovanpå en annan ruin).
 func _place_ruin(kind: String, p: Vector2, y: float, rng: RandomNumberGenerator) -> bool:
-	if p.distance_to(HARBOR_POS) < 22.0:
+	if p.distance_to(HARBOR_POS) < 22.0 or settlements.road_distance(p.x, p.y) < 6.0:
 		return false
 	var built: Array = Ruins.build(kind, rng)
 	var size: float = built[1]
@@ -251,6 +264,8 @@ func _add_vegetation() -> void:
 	vegetation.is_blocked = func(x: float, z: float) -> bool:
 		if Vector2(x, z).distance_to(HARBOR_POS) < 30.0 or _near_obstacle(x, z):
 			return true
+		if settlements.road_distance(x, z) < settlements.ROAD_WIDTH + 2.0:
+			return true  # inga träd mitt på vägen
 		for site in get_tree().get_nodes_in_group("treasure_site"):
 			if Vector2(x, z).distance_to(Vector2(site.position.x, site.position.z)) < 5.0:
 				return true

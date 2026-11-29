@@ -48,7 +48,9 @@ const SURFACES := {
 	"snow": {"name": "Snö (halt)", "grip": 0.35, "speed": 0.9, "turn": 0.75, "drag": 0.8},
 	"mountain": {"name": "Berg", "grip": 1.2, "speed": 0.95, "turn": 1.05, "drag": 1.1},
 	"volcano": {"name": "Aska", "grip": 0.85, "speed": 0.85, "turn": 0.9, "drag": 1.4},
+	"road": {"name": "Gammal väg", "grip": 1.1, "speed": 1.05, "turn": 1.0, "drag": 0.8},
 }
+const ROAD_COLOR := Color(0.42, 0.36, 0.27)  ## Gamla vägar (jord och grus)
 
 ## Biomer: färger (strand, land, högt upp). Ordningen i BIOME_KEYS används för vikterna.
 const BIOME_KEYS := ["grass", "desert", "swamp", "snow", "mountain", "volcano"]
@@ -90,6 +92,8 @@ const HEAVY_WATER_COLOR := Color(0.33, 0.32, 0.16, 0.8)
 const SWAMP_WATER_BOTTOM := Color(0.2, 0.22, 0.1)  ## Grumlig botten i träskvatten
 const HEAVY_PATCHES := 8  ## Fläckar med tjockt vatten
 
+## Gamla vägar (settlements.gd) – sätts innan terrängen byggs, så att marken får vägfärg.
+var roads: Node = null
 ## Kvar för andra skript som letar efter öar (tom – landet är sammanhängande nu).
 var islands: Array[Dictionary] = []
 ## Områden med tjockt vatten: mitt (x, z) och radie.
@@ -295,6 +299,8 @@ func biome_at(x: float, z: float) -> String:
 ## Vilket underlag (nyckel i SURFACES) som gäller i en punkt på land.
 ## Stranden räknas som sand, utom i biomer med egen strand (träsk, snö, berg, vulkan).
 func surface_at(x: float, z: float) -> String:
+	if roads and roads.road_distance(x, z) < roads.ROAD_WIDTH and height_at(x, z) > 0.3:
+		return "road"
 	var biome := biome_at(x, z)
 	if biome == "sea":
 		return "sand"  # grund botten
@@ -433,6 +439,8 @@ func _build_chunk(origin: Vector2) -> void:
 		for xi in b:
 			heights[zi * b + xi] = height_at(origin.x + (xi - 1) * spacing, origin.y + (zi - 1) * spacing)
 
+	# Vägbitar som går genom den här terrängbiten (oftast inga)
+	var road_segs: Array = roads.segments_near(origin, CHUNK_SIZE, 4.0) if roads else []
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -451,7 +459,11 @@ func _build_chunk(origin: Vector2) -> void:
 			normals[i] = Vector3(heights[bi - 1] - heights[bi + 1], 2.0 * spacing,
 					heights[bi - b] - heights[bi + b]).normalized()
 			# Punktfärger tolkas som linjära av renderaren – omvandla från vanliga (sRGB) färger
-			colors[i] = biome_color(origin.x + xi * spacing, origin.y + zi * spacing, h).srgb_to_linear()
+			var c := biome_color(origin.x + xi * spacing, origin.y + zi * spacing, h)
+			if not road_segs.is_empty() and h > 0.4:
+				var rd: float = roads.road_distance(origin.x + xi * spacing, origin.y + zi * spacing, road_segs)
+				c = c.lerp(ROAD_COLOR, 1.0 - smoothstep(roads.ROAD_WIDTH * 0.5, roads.ROAD_WIDTH * 1.6, rd))
+			colors[i] = c.srgb_to_linear()
 			collision[i] = h / spacing  # kollisionen skalas med spacing (se nedan)
 	for zi in n - 1:
 		for xi in n - 1:
