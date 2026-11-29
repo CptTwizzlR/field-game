@@ -3,8 +3,9 @@ extends Node3D
 ## så att man ser skeppet och mer av världen runt omkring.
 ## En SpringArm3D drar in kameran om något fast hamnar mellan skeppet och kameran.
 ##
-## Vrida kameran: höger spak åt sidan, J/L, eller håll in höger musknapp och dra.
-## Zooma: mushjulet, höger spak upp/ned, eller I/K.
+## Vrida kameran: höger spak åt sidan, J/L, eller håll in höger musknapp och dra i sidled.
+## Tilta (rakt uppifrån ↔ snett bakifrån): höger spak upp/ned, U/O, eller dra musen upp/ned.
+## Zooma: styrkorset upp/ned, mushjulet, eller I/K.
 ## När man släpper glider den tillbaka bakom skeppet efter en kort stund.
 
 ## Kamerans vinklar och avstånd – ändra här för att justera.
@@ -12,6 +13,8 @@ extends Node3D
 ## height     = höjd ovanför skeppet (m)
 ## fov        = synfält (grader)
 ## zoom_min/zoom_max = närmast/längst ut (höjd i m) – längst ut syns ungefär ett kvarter av minikartan
+## tilt_min/tilt_max = hur rakt uppifrån / snett bakifrån man kan tilta (grader från lodrätt)
+## tilt_speed = hur snabbt spaken/tangenterna tiltar (grader per sekund)
 ## zoom_step  = hur mycket ett hack på mushjulet zoomar (andel)
 ## zoom_speed = hur snabbt spaken/tangenterna zoomar (andel per sekund)
 ## ship_screen_y = var skeppet ligger i bilden räknat från nederkanten (0,5 = mitten,
@@ -22,6 +25,9 @@ const CAMERA := {
 	"tilt_deg": 10.0,   # standard – byts av provläget nedan tills Otto har valt
 	"height": 8.0,
 	"fov": 60.0,
+	"tilt_min": 0.0,
+	"tilt_max": 60.0,
+	"tilt_speed": 45.0,
 	"zoom_min": 3.0,
 	"zoom_max": 60.0,
 	"zoom_step": 0.12,
@@ -120,6 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mouse_dragging = event.pressed
 	elif event is InputEventMouseMotion and _mouse_dragging:
 		_look_yaw -= event.relative.x * mouse_sensitivity
+		_tilt(event.relative.y * mouse_sensitivity * 10.0)  # dra uppåt = mer rakt uppifrån
 		_idle_time = 0.0
 
 
@@ -151,10 +158,20 @@ func _physics_process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("see_through_target", target.global_position + Vector3.UP * 0.2)
 	RenderingServer.global_shader_parameter_set("see_through_radius", CAMERA.see_through + _height * 0.06)
 
-	# Zooma med höger spak upp/ned eller I/K (upp = in, ned = ut)
-	var zoom := Input.get_axis("camera_up", "camera_down")
+	# Tilta med höger spak upp/ned eller U/O (upp = mer rakt uppifrån)
+	var tilt := Input.get_axis("camera_tilt_up", "camera_tilt_down")
+	if tilt != 0.0:
+		_tilt(tilt * CAMERA.tilt_speed * delta)
+	# Zooma med styrkorset upp/ned eller I/K (upp = in, ned = ut)
+	var zoom := Input.get_axis("camera_zoom_in", "camera_zoom_out")
 	if zoom != 0.0:
 		_zoom(pow(1.0 + CAMERA.zoom_speed, zoom * delta))
+
+
+## Tiltar kameran (grader, positivt = mer snett bakifrån) inom tilt_min–tilt_max.
+func _tilt(degrees: float) -> void:
+	_tilt_deg = clampf(_tilt_deg + degrees, CAMERA.tilt_min, CAMERA.tilt_max)
+	_apply_angle()
 
 
 ## Zoomar med en faktor (>1 = ut, <1 = in) inom zoom_min–zoom_max.
