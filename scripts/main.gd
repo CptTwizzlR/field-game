@@ -62,9 +62,9 @@ func _ready() -> void:
 	_add_sun()
 	world = WorldScript.new()
 	world.name = "World"
-	# Hamnen vid stranden, skeppet 6 m upp på land
+	# Hamnen vid stranden, skeppet 4 m upp på land
 	HARBOR_POS = world.find_shore(world.HOME, Vector2(0, -1)) + Vector2(0, 2)
-	SHIP_START = HARBOR_POS + Vector2(0, 6)
+	SHIP_START = HARBOR_POS + Vector2(0, 4)  # inne i hamnens zon (radie 6 m)
 	# Vägarna planeras innan terrängen byggs, så att marken får vägfärg
 	settlements = SettlementsScript.new()
 	settlements.name = "Settlements"

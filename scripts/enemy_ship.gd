@@ -77,6 +77,7 @@ func _ready() -> void:
 func _build_hp_bar() -> void:
 	_hp_bar = Node3D.new()
 	_hp_bar.position = Vector3(0, 6.0, 0) * _s
+	_hp_bar.scale = Vector3.ONE * (_s / 0.5)  # mätaren följer skeppets storlek
 	add_child(_hp_bar)
 	var back := MeshInstance3D.new()
 	back.mesh = _bar_mesh(Vector3(2.4, 0.25, 0.05), Color(0.1, 0.1, 0.1, 0.8))

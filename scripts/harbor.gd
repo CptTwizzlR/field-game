@@ -6,12 +6,20 @@ extends Node3D
 ## Med ✕ / F öppnas hamnmenyn med uppgraderingar (se harbor_menu.gd).
 ## Placera noden vid strandlinjen; -Z pekar ut mot havet.
 
-@export var zone_radius := 9.0
+@export var zone_radius := 6.0
+## Kattskala (Pace 13): brygga, hus och flagga byggs i den här skalan, så att en
+## kattbåt kan lägga till vid bryggan (däcket ca 25 cm över vattnet).
+const MODEL_SCALE := 0.4
+
+var _model: Node3D
 
 var _ring_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	_model = Node3D.new()
+	_model.scale = Vector3.ONE * MODEL_SCALE
+	add_child(_model)
 	var wood := _mat(Color(0.45, 0.32, 0.2))
 	var dark_wood := _mat(Color(0.3, 0.22, 0.14))
 	var roof := _mat(Color(0.55, 0.2, 0.15))
@@ -29,7 +37,7 @@ func _ready() -> void:
 	var roof_node := MeshInstance3D.new()
 	roof_node.mesh = roof_mesh
 	roof_node.position = Vector3(-10.0, 4.8, 6.0)
-	add_child(roof_node)
+	_model.add_child(roof_node)
 	_add_static_box(Vector3(6.0, 3.2, 4.5), Vector3(-10.0, 2.4, 6.0))
 	# Flaggstång
 	_add_box(Vector3(0.15, 7.0, 0.15), Vector3(-6.0, 4.5, 2.0), dark_wood)
@@ -39,7 +47,7 @@ func _ready() -> void:
 	var ring := CylinderMesh.new()
 	ring.top_radius = zone_radius
 	ring.bottom_radius = zone_radius
-	ring.height = 3.0
+	ring.height = 1.2
 	ring.cap_top = false
 	ring.cap_bottom = false
 	_ring_mat = StandardMaterial3D.new()
@@ -50,7 +58,7 @@ func _ready() -> void:
 	ring.material = _ring_mat
 	var ring_node := MeshInstance3D.new()
 	ring_node.mesh = ring
-	ring_node.position = Vector3(0, 1.0, 0)
+	ring_node.position = Vector3(0, 0.45, 0)
 	ring_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring_node)
 
@@ -107,7 +115,7 @@ func _add_box(size: Vector3, pos: Vector3, mat: Material) -> void:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = pos
-	add_child(node)
+	_model.add_child(node)
 
 
 func _add_static_box(size: Vector3, pos: Vector3) -> void:
@@ -118,4 +126,4 @@ func _add_static_box(size: Vector3, pos: Vector3) -> void:
 	box.size = size
 	shape.shape = box
 	body.add_child(shape)
-	add_child(body)
+	_model.add_child(body)
