@@ -40,6 +40,7 @@ storlek som förut – så träd, stenar, ruiner och hus känns stora.
 - Factions: Fyra factions ("lag") – heter alltid "Factions" på engelska, även i spelet och koden – som skiljs åt med seglets färg: blå, grön, gul och röd.
   Spelaren har ett vitt segel. Alla factions är fientliga mot spelaren, men de kan också
   strida mot varandra. Varje faction har sina egna speciella drops.
+  Besättningarna kan vara olika djur – varje faction har sin egen djurart, och en av dem är katter.
 - Drops: Det finns skatter utplacerade i världen. När man skjuter sönder en fiende släpper den
   också saker: skatter, lite olika "cargo" som fienden hade ombord, och/eller träplankor och
   vrakdelar. Plankor och vrakdelar är material som används för att uppgradera och reparera skeppet.
@@ -179,6 +180,7 @@ balansen är lätt att justera.*
 - [ ] Fiender placeras ut med blandade levlar och factions (lättare nära hamnen, svårare längre bort)
 - [ ] Varje faction har egna speciella drops (utöver de vanliga), så att det lönar sig att jaga olika factions
 - [ ] Alla factions är fientliga mot spelaren, men factions kan också strida mot varandra när de möts
+- [ ] Varje faction har sin egen djurart som besättning (en faction är katter, de andra andra djur – bestäms senare), med enkla platshållare på däck som kattbesättningen i Pace 13
 
 ---
 
@@ -311,6 +313,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 5 – Skatter, vrak och drops i kattskala: kistor, plankor och vrakdelar ska ha en storlek som passar besättningen.
 - [x] Steg 6 – Fiender och hamn i samma skala: fiendeskeppen krymps likadant, och hamnens brygga och byggnader anpassas så att en kattbåt kan lägga till.
 - [x] Steg 7 – Kontrollera dimman, ritavståndet och prestandan med den nya, lägre kameran.
+- [ ] Steg 8 – Kattfart: toppfarten utan uppgraderingar ska vara ca 10 km/h (ca 2,8 m/s) både på land och vatten (i dag 72 km/h på land och 47 km/h på vatten). Anpassa acceleration, broms och sväng så att det känns kontrollerat i den nya farten, låt fart-uppgraderingarna ge en tydlig ökning därifrån, och sänk fiendernas fart i samma proportion (lätta fiender något långsammare än spelaren). Farten ska ligga i balansfilen när den finns (Pace 14).
 
 ---
 
@@ -322,7 +325,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 - [ ] Steg 1 – Samla alla balanssiffror i en fil (t.ex. `scripts/balance.gd`): uppgraderingskostnader, liv, skada, skotthastighet, omladdning, reparation, drops och fiendernas svårighet efter avstånd. Inga balanssiffror direkt i andra skript. Ingen synlig ändring.
 - [ ] Steg 2 – Förbered fiendenivå 1–10 i balansfilen: en tabell med liv, skotthastighet, skeppsstorlek/längd och drops per nivå, så att Pace 7 bara behöver använda den.
-- [ ] Steg 3 – Datafiler (Godot Resources, `.tres`) i `data/`: en fil per uppgradering, per fiendetyp, per cargo-sort och per Faction (namn, segelfärg, speciella drops). Koden läser filerna i stället för inbyggda listor. Ingen synlig ändring.
+- [ ] Steg 3 – Datafiler (Godot Resources, `.tres`) i `data/`: en fil per uppgradering, per fiendetyp, per cargo-sort och per Faction (namn, segelfärg, djurart, speciella drops). Koden läser filerna i stället för inbyggda listor. Ingen synlig ändring.
 - [ ] Steg 4 – Seedad slump för allt som påverkar spelet: drops, cargo, var nya skatter och fiender dyker upp och patrullvägar. Ett gemensamt världsfrö; ett nytt slags slumpslag får en egen generator så att det inte ändrar det som redan slumpas. Rent utseende (guppande, bubblor, rök) får använda vanlig slump.
 - [ ] Steg 5 – Fröet syns i pausmenyn, och ett automatiskt test visar att samma frö ger samma drops två gånger i rad.
 - [ ] Steg 6 – Sparfil med versionsnummer (`save_version: 1`) i `user://`, så att den fungerar även på webben: förråd, material, uppgraderingar och världsfrö. Autosparning vid inlämning i hamnen.
@@ -345,6 +348,38 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Zoom: mushjulet och höger spak upp/ned zoomar in och ut inom ett rimligt spann (närmast så att skeppet syns tydligt, längst ut så att man ser ungefär ett kvarter av minikartan). Höger spak åt sidan vrider som förut.
 - [x] Steg 5 – Inget skymmer skeppet: kameran dras inte ned i trädkronor och tak. Träd, tak och ruiner mellan kameran och skeppet blir i stället genomskinliga (eller ignoreras av kamerans kollision), så att skeppet alltid syns.
 - [ ] Steg 6 – Dimma och ritavstånd för den nya vinkeln: marken runt skeppet ska vara klar och bildens kanter tona mjukt i dis. Justera FOG-tabellen om det behövs och kontrollera att webbversionen går minst lika mjukt som förut.
+- [ ] Steg 7 – Skeppet lägre ned i bilden: flytta kamerans mittpunkt framåt så att skeppet hamnar en bit under mitten av skärmen och man ser mer av det som är framför (ca en tredjedel från nederkanten som startvärde, i tabellen).
+- [ ] Steg 8 – Tilta kameran: utöver att vrida runt ska man kunna luta kameran – mer rakt uppifrån eller mer snett bakifrån – inom ett rimligt spann. Höger spak upp/ned och musen upp/ned tiltar; zoom flyttas till styrkorset upp/ned (mushjulet och I/K zoomar som förut).
+
+---
+
+## Pace 16 – Sikta och skjuta 📝 Planerad
+**Mål:** Kanonerna ska vara lätta och sköna att sikta med – håll in för att sikta, släpp för att skjuta.
+**Klart när:** Otto kan träffa en fiende med bredsidan på första försöken med både DualSense och tangentbord, och vet hela tiden vart skottet kommer att gå.
+
+> **Till Claude Code:** Ett steg per push. Siktets värden (räckvidd, kurva, färger) i balansfilen/tabell.
+
+- [ ] Steg 1 – Ny knapplayout på kontrollen (tills vidare): R1 = gasa, L1 = bromsa/backa. L2 och R2 frigörs till kanonerna. Tangentbordet ändras inte för körning (W/S).
+- [ ] Steg 2 – Sikte: håll in L2 (vänster bredsida) eller R2 (höger bredsida) så visas ett sikte ut från skeppets sida – en båge/linje i vattnet eller på marken och en markering där kulorna landar.
+- [ ] Steg 3 – Tryckkänsligt: ju hårdare man trycker in L2/R2, desto längre ut går siktet (från nära skeppet till max räckvidd). Siktet följer mjukt.
+- [ ] Steg 4 – Släpp för att skjuta: när man släpper L2/R2 avfyras bredsidan mot där siktet var. Kort omladdning syns i siktet/HUD:en, och siktet går inte att få fram igen förrän kanonerna laddat om.
+- [ ] Steg 5 – Tangentbord och mus: håll in Q (vänster) eller E (höger) – siktet växer ut sakta medan man håller – och släpp för att skjuta. Samma sikte som på kontrollen.
+- [ ] Steg 6 – Knappsymbolerna i HUD:en visar den nya layouten (R1/L1 för gas/broms, L2/R2 för kanoner).
+
+---
+
+## Pace 17 – Skeppen går sönder i delar 📝 Planerad
+**Mål:** Fiendernas skepp går sönder på olika sätt beroende på var man träffar dem – man kan skjuta av masten, hjulen och annat.
+**Klart när:** Otto kan välja att skjuta av en fiendes mast eller hjul och se att fienden blir långsammare eller sämre på att svänga.
+
+> **Till Claude Code:** Ett steg per push. Delarnas liv och effekter i balansfilen/data (Pace 14).
+
+- [ ] Steg 1 – Skepp i delar: varje skepp byggs av ca 5–10 delar med eget liv: skrov (fram och bak), nedre mast, övre mast, segel, hjulen (vänster och höger), roder och kanonerna (vänster och höger sida). Ingen synlig ändring än.
+- [ ] Steg 2 – Träffzoner: en kula skadar den del den träffar. Skadade delar visar det (mörknar, rök, sprickor) innan de lossnar.
+- [ ] Steg 3 – Masten i två delar: övre masten kan knäckas på mitten (seglet blir mindre och skeppet långsammare på vatten), eller så skjuts hela masten av vid nedre delen (inget segel – mycket långsamt på vatten).
+- [ ] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
+- [ ] Steg 5 – Kanoner och skrov: en avskjuten kanonsida kan inte skjuta åt det hållet. När skrovets liv tar slut sjunker/förstörs skeppet som i dag.
+- [ ] Steg 6 – Avskjutna delar flyger av med lite fysik och blir plankor/vrakdelar att plocka upp (kopplat till drops i Pace 4).
 
 ---
 
@@ -355,7 +390,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ### Spelare / Farkost
 - 🔴 Kamera nästan uppifrån (ca 10° från lodrätt), mer utzoomad, med zoom (Pace 15)
 - 🔴 Spelaren är en katt – kapten för en besättning på 3–4 katter (Pace 13)
-- 🔴 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
+- 🟢 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
+- 🔴 Toppfart ca 10 km/h utan uppgraderingar (Pace 13)
 - 🔴 Mindre skepp i förhållande till världen (Pace 9)
 - 🔴 Vitt segel på spelarens skepp (Pace 7)
 - 🟢 Tredjepersonsrörelse och muskamera (Pace 0)
@@ -388,10 +424,12 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
 
 ### Fiender
+- 🔴 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
 - 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
 - 🔴 Fiender skjuter (Pace 7)
 - 🔴 Drops som blir bättre ju högre level (Pace 7)
 - 🔴 Fyra factions med segelfärg: blå, grön, gul, röd (Pace 7)
+- 🔴 Varje faction har sin egen djurart som besättning – en faction är katter (Pace 7)
 - 🔴 Speciella drops per faction (Pace 7)
 - 🔴 Factions strider mot varandra – alla är fientliga mot spelaren (Pace 7)
 - 🟢 Fiendefarkoster som patrullerar och jagar (Pace 4)
@@ -413,13 +451,18 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Övergivet ljus och dimma (Pace 9)
 
 ### Vapen
+- 🔴 Sikta med L2/R2 (tryckkänsligt) – håll för sikte, släpp för att skjuta (Pace 16)
 - 🟢 Enkel bredsida (Pace 4)
 - 🔴 Fler vapen – görs om och bestäms senare (Pace 11)
 
 ### Handkontroll
+- 🔴 Ny layout: R1 gasa, L1 bromsa/backa, L2/R2 kanoner (Pace 16)
 - 🟢 Grundstyrning med handkontroll: R2/L2 och vänster spak (Pace 1)
 - 🟢 Full PS5-styrning: kamera, knappar, menyer (Pace 12)
 - 🟢 PS-knappsymboler i HUD:en och vibration (Pace 12)
+
+### Kamera
+- 🔴 Skeppet lägre ned i bilden och kameran går att tilta (Pace 15)
 
 ### Karta / HUD
 - 🟢 Minikarta och stor karta med markörer (Pace 8)
@@ -445,6 +488,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - Vattenstänk och vågor runt skeppet när det kör ner i/upp ur vattnet
 - Ritningar (som i Black Flag): vissa uppgraderingar låses upp av ritningar man hittar i världen eller får som drops
 - Kosmetiska delar: galjonsfigur, segelmönster och ratt
+- Spelarens eget skepp går också sönder i delar, och delarna repareras med plankor/vrakdelar
 - DualSense-specialare: adaptiva triggers och ljusrampen i faction-färg (stöds inte direkt i Godot – kräver tillägg)
 - Olika sorters skatter med olika värde (t.ex. skrot, guld, sällsynta kistor)
 - Ljud när man plockar upp och lämnar in skatter
@@ -564,4 +608,6 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 15 steg 2 – Provläge: C (tangentbord) eller L3 (tryck på vänster spak) växlar mellan 10°, 25° och 40° från lodrätt med en mjuk övergång, och ett meddelande visar vilken som är vald ("Kameravinkel 25° från lodrätt (2 av 3)"). Väntar på att Otto väljer – då blir den vinkeln standard och provläget tas bort, och steget bockas av.
 - 2026-11-29 – Pace 15 steg 3 – Provläge för vridning: V (tangentbord) eller R3 (tryck på höger spak) växlar mellan "vrider sig med skeppet" (som förut) och "norr alltid uppåt" (kameran står still i väderstreck, som minikartan). Väntar på att Otto väljer – sedan tas växlingen bort och steget bockas av.
 - 2026-11-29 – Pace 15 steg 4 – Zoom: mushjulet, höger spak upp/ned eller I/K zoomar mellan 3 m (skeppet och katterna syns tydligt) och 60 m ovanför skeppet (då syns ca 120 × 70 m, ungefär ett kvarter av minikartan). Start på 8 m. Höger spak åt sidan och J/L vrider som förut. Gränserna och zoomhastigheten ligger i CAMERA-tabellen; styrningsrutan i HUD:en är uppdaterad.
+- 2026-11-29 – Planering – Toppfart utan uppgraderingar ca 10 km/h (Pace 13 steg 8). Factions har var sin djurart som besättning, en är katter (Pace 7).
+- 2026-11-29 – Planering – Kameran: skeppet lägre i bilden + tilt (Pace 15 steg 7–8). Sikta med L2/R2, gas/broms på R1/L1 (Pace 16). Fiendeskepp i delar som kan skjutas av (Pace 17).
 - 2026-11-29 – Pace 15 steg 5 – Kameran krockar bara med marken (nytt lager WorldScale.LAYER_GROUND för terräng och havsbotten), så den dras inte ned i trädkronor och tak. Ny shader shaders/see_through_prop.gdshader (via scripts/prop_material.gd) för träd, stenar, buskar, ruiner, hyddor, staket och hamnens byggnader: allt inom en smal cylinder mellan kameran och skeppet ritas glest med ett rutmönster, och närmast helt bort – så skeppet syns även under en trädkrona. Bredden växer när man zoomar ut (CAMERA.see_through). Fungerar i GL Compatibility utan genomskinlighetssortering; bildrutetiden oförändrad.
