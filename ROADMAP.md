@@ -200,7 +200,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 **Skärgården**
 - [x] Steg 4 – Större värld, ca 2 × 2 km: byt den enda ön mot en skärgård med flera öar i olika storlekar och hav emellan. Flytta världskanterna utåt.
-- [ ] Steg 5 – Flytta och sprid ut hamn, skatter och fiender så att de passar den nya skalan (lättare fiender nära hamnen).
+- [x] Steg 5 – Flytta och sprid ut hamn, skatter och fiender så att de passar den nya skalan (lättare fiender nära hamnen).
 
 **Biomer och underlag**
 - [ ] Steg 6 – Dela in öarna i biomer med egen markfärg: gräs, öken, träsk, snö, berg och vulkan/lava.
@@ -403,3 +403,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-29 – Pace 9 steg 2 – Skeppet halverat (SHIP_SCALE 0,5, ca 1,2 × 3,2 m). Fjädring, flytkraft och svängkraft omräknade – samma toppfart (land ca 13 m/s i test, vatten 9 m/s), samma glid och övergång land/vatten som i Pace 1. Kameran kommer närmare (ca 6,8 m bakom).
 - 2026-11-29 – Pace 9 steg 3 – Ny scripts/world.gd: terrängen byggs i bitar om 64 × 64 m med 2 m mellan punkterna, bara där det finns land (öppet hav = platt botten). Samma ö som förut; 4 bitar, byggs på under 0,1 s. Kollisionen följer marken (max 0,2 m avvikelse).
 - 2026-11-29 – Pace 9 steg 4 – Världen är 2 × 2 km med en skärgård på 24 öar (radie 18–150 m, några med insjö, minst 30 m havskanal emellan). Samma slumpfrö varje gång. Startön ligger kvar i mitten. Bygget tar ca 0,6 s (267 bitar), öar längre bort än 900 m ritas inte. Testresa till grannön (240 m) tog 24 s – att korsa världen tar ca 4 min.
+- 2026-11-29 – Pace 9 steg 5 – 60 skatter över hela skärgården (på öarna och ute till havs), 16 fiender. Svårighet efter avstånd från hamnen: 60 liv/10 skada per s nära hamnen upp till 160 liv/28 skada per s längst ut, även fart och upptäcktsavstånd. 4 fiender startar alltid inom 400 m från hamnen. Fiender längre än 350 m från spelaren sover (pausad fysik) för prestanda. Hamnen ligger kvar på startön.

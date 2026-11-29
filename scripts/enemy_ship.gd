@@ -6,6 +6,10 @@ extends "res://scripts/ship.gd"
 ## - JAKT: spelaren är nära – fienden jagar och skadar spelaren när den kommer ikapp.
 ## - Ger upp när spelaren kommer långt bort eller in i hamnens säkra zon.
 ## Fienden kör aldrig in i hamnen. När livet tar slut sjunker den och släpper drops.
+##
+## Svårigheten (0–1, se set_difficulty) bestäms av hur långt från hamnen fienden
+## dyker upp: nära hamnen är de lättare, längre ut svårare.
+## Fiender långt från spelaren "sover" (fysiken pausad) för att spara prestanda.
 
 signal sunk(enemy: RigidBody3D)
 
@@ -16,6 +20,9 @@ signal sunk(enemy: RigidBody3D)
 @export var contact_range := 7.0     ## Så nära måste fienden vara för att skada spelaren
 @export var contact_dps := 18.0      ## Skada per sekund när fienden är ikapp
 @export var harbor_avoid_margin := 10.0
+@export var sleep_distance := 350.0  ## Längre bort än så från spelaren pausas fienden
+
+var difficulty := 0.0  ## 0 = lätt, 1 = svår
 
 enum State { PATROL, CHASE }
 
@@ -42,6 +49,20 @@ func _init() -> void:
 	water_max_speed = 10.0
 	land_engine_force = 8500.0
 	water_engine_force = 5500.0
+
+
+## Ställer in hur svår fienden är (0 = lätt, 1 = svår). Anropas innan den läggs i världen.
+func set_difficulty(d: float) -> void:
+	difficulty = d
+	max_hp = lerpf(60.0, 160.0, d)
+	contact_dps = lerpf(10.0, 28.0, d)
+	detect_range = lerpf(28.0, 45.0, d)
+	give_up_range = detect_range + 25.0
+	var speed := lerpf(0.85, 1.05, d)
+	land_max_speed *= speed
+	water_max_speed *= speed
+	land_engine_force *= speed
+	water_engine_force *= speed
 
 
 func _ready() -> void:
@@ -114,6 +135,13 @@ func _sink() -> void:
 func _physics_process(delta: float) -> void:
 	if _sinking:
 		return
+	# Sov när spelaren är långt borta (sparar prestanda), vakna när den kommer närmare
+	if player:
+		var far := global_position.distance_to(player.global_position) > sleep_distance
+		if far != freeze:
+			freeze = far
+		if far:
+			return
 	_update_state()
 	super._physics_process(delta)
 	# Skada spelaren när fienden är ikapp (bordning/ramning)

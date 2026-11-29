@@ -16,14 +16,19 @@ const WorldScript := preload("res://scripts/world.gd")
 const WATER_LEVEL := 0.0
 const HARBOR_POS := Vector2(0, -38)  ## Hamnen ligger vid stranden (x, z), havet åt -Z
 const SHIP_START := Vector2(0, -32)  ## Startplats i hamnen, skeppet tittar mot havet (-Z)
-const TREASURE_COUNT := 12           ## Så många skatter finns ute i världen samtidigt
+const TREASURE_COUNT := 60           ## Så många skatter finns ute i världen samtidigt
 const TREASURE_RESPAWN_SECONDS := 4.0
 const TREASURE_MIN_DIST_HARBOR := 22.0
-const TREASURE_MAX_RADIUS := 85.0
-const ENEMY_COUNT := 4
+const ENEMY_COUNT := 16
 const ENEMY_RESPAWN_SECONDS := 20.0
-const ENEMY_MIN_DIST_HARBOR := 45.0   ## Fiender dyker upp långt från hamnen
-const ENEMY_MIN_DIST_PLAYER := 40.0   ## … och inte precis bredvid spelaren
+const ENEMY_MIN_DIST_HARBOR := 110.0  ## Fiender dyker upp en bit från hamnen
+const ENEMY_MIN_DIST_PLAYER := 120.0  ## … och inte precis bredvid spelaren
+## Fiendernas svårighet växer med avståndet från hamnen: 0 vid EASY_RADIUS, 1 vid HARD_RADIUS.
+const ENEMY_EASY_RADIUS := 150.0
+const ENEMY_HARD_RADIUS := 850.0
+const SPAWN_EDGE_MARGIN := 60.0       ## Håll saker en bit från världskanten
+const NEAR_ENEMY_COUNT := 4           ## Så många fiender startar nära hamnen …
+const NEAR_ENEMY_RADIUS := 400.0      ## … inom det här avståndet
 const DROP_LIFETIME := 45.0           ## Sekunder som drops ligger kvar
 const CARGO_KINDS := ["barrel", "crate", "sack"]
 
@@ -49,7 +54,8 @@ func _ready() -> void:
 	var ship := _add_ship()
 	_ship = ship
 	for i in ENEMY_COUNT:
-		_spawn_enemy()
+		# Några lätta fiender nära hamnen, resten utspridda (svårare längre ut)
+		_spawn_enemy(NEAR_ENEMY_RADIUS if i < NEAR_ENEMY_COUNT else INF)
 	_add_camera(ship)
 	add_child(HudScript.new())
 	Game.ship_sunk.connect(_on_player_sunk)
@@ -137,11 +143,17 @@ func _add_harbor() -> void:
 ## inte för nära hamnen och inte inuti ett hinder.
 func _spawn_treasure() -> void:
 	var pos := Vector3.ZERO
+	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
 	for attempt in 200:
-		var angle := _rng.randf() * TAU
-		var dist := sqrt(_rng.randf()) * TREASURE_MAX_RADIUS  # jämnt fördelat över ytan
-		var x := cos(angle) * dist
-		var z := sin(angle) * dist
+		# Hälften av skatterna på öarna, resten ute på havet
+		var x := _rng.randf_range(-limit, limit)
+		var z := _rng.randf_range(-limit, limit)
+		if attempt < 150 and _rng.randf() < 0.5:
+			var island: Dictionary = world.islands[_rng.randi() % world.islands.size()]
+			var a := _rng.randf() * TAU
+			var d: float = sqrt(_rng.randf()) * island.radius * 0.9
+			x = island.center.x + cos(a) * d
+			z = island.center.y + sin(a) * d
 		if Vector2(x, z).distance_to(HARBOR_POS) < TREASURE_MIN_DIST_HARBOR:
 			continue
 		if _near_obstacle(x, z):
@@ -174,13 +186,15 @@ func _on_treasure_collected(_treasure: Area3D) -> void:
 
 # --- Fiender ---------------------------------------------------------------
 
-## Placerar en fiende på en slumpad plats långt från hamnen och från spelaren.
-func _spawn_enemy() -> void:
-	var pos := Vector3(60, 0, 60)
+## Placerar en fiende på en slumpad plats en bit från hamnen och från spelaren,
+## högst max_dist meter från hamnen.
+func _spawn_enemy(max_dist: float = INF) -> void:
+	var pos := Vector3(300, 1.5, 300)
+	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
 	for attempt in 200:
-		var angle := _rng.randf() * TAU
-		var dist := _rng.randf_range(30.0, 95.0)
-		var p := Vector2(cos(angle), sin(angle)) * dist
+		var p := Vector2(_rng.randf_range(-limit, limit), _rng.randf_range(-limit, limit))
+		if max_dist < INF:
+			p = HARBOR_POS + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(ENEMY_MIN_DIST_HARBOR, max_dist)
 		if p.distance_to(HARBOR_POS) < ENEMY_MIN_DIST_HARBOR or _near_obstacle(p.x, p.y):
 			continue
 		if _ship and p.distance_to(Vector2(_ship.global_position.x, _ship.global_position.z)) < ENEMY_MIN_DIST_PLAYER:
@@ -195,6 +209,9 @@ func _spawn_enemy() -> void:
 	enemy.home = pos
 	enemy.harbor_pos = Vector3(HARBOR_POS.x, 0, HARBOR_POS.y)
 	enemy.player = _ship
+	# Lättare fiender nära hamnen, svårare längre ut
+	var dist_harbor := Vector2(pos.x, pos.z).distance_to(HARBOR_POS)
+	enemy.set_difficulty(clampf(inverse_lerp(ENEMY_EASY_RADIUS, ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0))
 	enemy.sunk.connect(_on_enemy_sunk)
 	add_child(enemy, true)
 
