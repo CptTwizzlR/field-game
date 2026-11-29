@@ -6,16 +6,17 @@ extends Node3D
 ## När man släpper glider kameran tillbaka bakom skeppet efter en kort stund.
 
 @export var target: Node3D
-@export var distance := 11.0      ## Avstånd bakom skeppet
-@export var height := 2.5         ## Höjden på kamerans vridpunkt ovanför skeppet
-@export var pitch_deg := -15.0    ## Hur mycket kameran tittar nedåt
+## Kattperspektiv: lågt och nära, så att världen ses ur en katts höjd.
+@export var distance := 2.8       ## Avstånd bakom skeppet (m)
+@export var height := 0.5         ## Höjden på kamerans vridpunkt ovanför skeppet (m)
+@export var pitch_deg := -8.0     ## Hur mycket kameran tittar nedåt
 @export var follow_speed := 8.0   ## Hur snabbt kameran följer positionen
 @export var turn_speed := 2.5     ## Hur snabbt kameran svänger in bakom skeppet
 
 @export_group("Titta runt")
 @export var look_speed := 2.8       ## Hur snabbt spak/tangenter vrider kameran (rad/s)
 @export var mouse_sensitivity := 0.005
-@export var min_pitch_deg := -60.0  ## Mest nedåt man kan titta
+@export var min_pitch_deg := -55.0  ## Mest nedåt man kan titta
 @export var max_pitch_deg := 10.0   ## Mest uppåt man kan titta
 @export var return_delay := 0.8     ## Sekunder innan kameran glider tillbaka
 @export var return_speed := 2.0     ## Hur snabbt den glider tillbaka
@@ -31,16 +32,13 @@ var _mouse_dragging := false
 
 func _ready() -> void:
 	top_level = true  # rör sig fritt, inte låst till föräldern
-	# Kameran kommer närmare ett mindre skepp, men inte lika mycket som skeppet krymper –
-	# så skeppet känns litet i världen men syns ändå tydligt.
-	var cam_scale := pow(WorldScale.SHIP_SCALE, 0.7)
-	distance *= cam_scale
-	height *= cam_scale
 	_arm = SpringArm3D.new()
 	_arm.spring_length = distance
-	_arm.margin = 0.3
+	_arm.margin = 0.12
+	# Kameran krockar med allt fast, och dessutom med buskar/vass som skeppet kör igenom
+	_arm.collision_mask = WorldScale.LAYER_SOLID | (1 << (WorldScale.LAYER_CAMERA_ONLY - 1))
 	var sphere := SphereShape3D.new()
-	sphere.radius = 0.4
+	sphere.radius = 0.15
 	_arm.shape = sphere
 	_arm.rotation_degrees.x = pitch_deg
 	add_child(_arm)

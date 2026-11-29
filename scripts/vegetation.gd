@@ -24,7 +24,9 @@ const SPAWN := {
 	"mountain": [["boulder", 0.12], ["pine", 0.05]],
 	"volcano": [["lava_rock", 0.12]],
 }
-## Kollision per sort: [radie, höjd] för en cylinder, eller tom = ingen kollision.
+## Kollision per sort: [radie, höjd] för en cylinder. Sorter som bara finns i
+## CAMERA_ONLY kan skeppet köra igenom, men kameran klipper inte igenom dem.
+const CAMERA_ONLY := {"bush": [0.8, 1.0], "reeds": [0.4, 1.6]}
 const COLLIDERS := {
 	"tree": [0.35, 3.0], "cactus": [0.35, 2.6], "dead_tree": [0.3, 3.0], "pine": [0.4, 3.5],
 	"desert_rock": [1.0, 1.4], "boulder": [1.6, 2.4], "lava_rock": [0.9, 1.2],
@@ -100,6 +102,9 @@ func _build_tile(origin: Vector2) -> void:
 		return
 	var body := StaticBody3D.new()
 	body.name = "Vegetation_%d_%d" % [int(origin.x), int(origin.y)]
+	var soft := StaticBody3D.new()  # buskar/vass: bara kameran krockar med dem
+	soft.collision_layer = 1 << (WorldScale.LAYER_CAMERA_ONLY - 1)
+	soft.collision_mask = 0
 	for kind in transforms:
 		var list: Array = transforms[kind]
 		var mm := MultiMesh.new()
@@ -113,8 +118,9 @@ func _build_tile(origin: Vector2) -> void:
 		node.visibility_range_end = VIEW_DISTANCE
 		add_child(node)
 		count += list.size()
-		if COLLIDERS.has(kind):
-			var c: Array = COLLIDERS[kind]
+		if COLLIDERS.has(kind) or CAMERA_ONLY.has(kind):
+			var c: Array = COLLIDERS.get(kind, CAMERA_ONLY.get(kind))
+			var target := body if COLLIDERS.has(kind) else soft
 			for t: Transform3D in list:
 				var s := t.basis.get_scale().x
 				var col := CollisionShape3D.new()
@@ -123,11 +129,12 @@ func _build_tile(origin: Vector2) -> void:
 				shape.height = c[1] * s
 				col.shape = shape
 				col.position = t.origin + Vector3.UP * c[1] * s / 2.0
-				body.add_child(col)
-	if body.get_child_count() > 0:
-		add_child(body)
-	else:
-		body.free()
+				target.add_child(col)
+	for b in [body, soft]:
+		if b.get_child_count() > 0:
+			add_child(b)
+		else:
+			b.free()
 
 
 # --- Modeller (byggs av enkla former, med färg i hörnen) ---------------------------

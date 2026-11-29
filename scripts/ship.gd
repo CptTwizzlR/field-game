@@ -459,7 +459,8 @@ func _apply_suspension(up: Vector3, _delta: float) -> float:
 		var reach := suspension_rest + wheel_radius
 		# Strålen når lite längre än hjulet: i grunt vatten "känner" hjulen botten och
 		# ger fäste uppför stranden, även om skeppet ännu flyter (viktigt för små skepp).
-		var query := PhysicsRayQueryParameters3D.create(origin, origin - up * (reach + BOTTOM_FEEL))
+		var query := PhysicsRayQueryParameters3D.create(origin, origin - up * (reach + BOTTOM_FEEL),
+				WorldScale.LAYER_SOLID)  # hjulen känner inte buskar och vass
 		query.exclude = [get_rid()]
 		var hit := space.intersect_ray(query)
 		var length := suspension_rest

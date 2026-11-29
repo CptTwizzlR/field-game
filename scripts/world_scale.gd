@@ -12,6 +12,11 @@ const WORLD_SIZE := 2000.0
 ## Hur många öar som finns i världen.
 const ISLAND_COUNT := 24
 
+## Kollisionslager: 1 = allt som skepp krockar med, 2 = bara för kameran
+## (buskar, vass och annat man kör igenom, men som kameran inte ska klippa igenom).
+const LAYER_SOLID := 1
+const LAYER_CAMERA_ONLY := 2
+
 ## Siktavstånd: där avståndsdimman blir helt tät. Allt (terräng, växtlighet, ruiner,
 ## bosättningar) slutar ritas här, så att webben inte ritar sådant som ändå inte syns.
 ## Dimman (atmosphere.gd) och alla ritavstånd utgår från den här konstanten.

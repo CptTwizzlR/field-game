@@ -64,6 +64,7 @@ func _sweep(from: Vector3, to: Vector3) -> Object:
 		_query.shape = sphere
 		if shooter is CollisionObject3D:
 			_query.exclude = [shooter.get_rid()]
+		_query.collision_mask = WorldScale.LAYER_SOLID  # flyger genom buskar och vass
 	var space := get_world_3d().direct_space_state
 	_query.transform = Transform3D(Basis.IDENTITY, from)
 	_query.motion = to - from
