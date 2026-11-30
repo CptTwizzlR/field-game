@@ -64,6 +64,8 @@ const CAMERA := {
 	"turn": 2.5,
 }
 
+const GROUND_CLEARANCE := 0.6  ## Kamerans vridpunkt ligger minst så här högt över marken (m)
+
 @export var target: Node3D
 
 @export_group("Vrida kameran")
@@ -175,6 +177,12 @@ func _physics_process(delta: float) -> void:
 	var fwd := -target.global_basis.z
 	fwd.y = 0.0
 	var goal := target.global_position + fwd.normalized() * _lead()
+	# Punkten framför skeppet får aldrig hamna inne i marken (t.ex. när skeppet ligger i
+	# vattnet vid stranden eller nedanför en backe) – då startar kamerans arm under marken,
+	# tar stopp mot markytan underifrån och hela bilden blir blå.
+	var world := get_tree().get_first_node_in_group("world")
+	if world:
+		goal.y = maxf(goal.y, world.height_at(goal.x, goal.z) + GROUND_CLEARANCE)
 	global_position = global_position.lerp(goal, 1.0 - exp(-CAMERA.follow * delta))
 	# Vrider sig efter skeppets riktning
 	_base_yaw = lerp_angle(_base_yaw, _yaw_of(target), 1.0 - exp(-CAMERA.turn * delta))
