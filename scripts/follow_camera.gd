@@ -35,6 +35,8 @@ extends Node3D
 ## fog_begin_close / fog_begin_far = var dimman börjar, gånger kamerans avstånd till
 ##               skeppet, helt inzoomat / helt utzoomat (högre = klarare sikt längre ut)
 ## fog_end    = var dimman blir helt tät, gånger kamerans avstånd (högst WorldScale.VIEW_MAX)
+## fog_begin_min / fog_end_min = dimman börjar aldrig närmare än så här och blir aldrig
+##               tät närmare än så här (m) – så att det är klart runt skeppet inzoomat
 ## follow     = hur snabbt kameran följer skeppets position
 ## turn       = hur snabbt kameran vrider sig efter skeppets riktning
 const CAMERA := {
@@ -58,6 +60,8 @@ const CAMERA := {
 	"fog_begin_close": 1.05,
 	"fog_begin_far": 1.4,
 	"fog_end": 2.6,
+	"fog_begin_min": 18.0,
+	"fog_end_min": 65.0,
 	"ship_y_close": 0.25,
 	"ship_y_far": 0.36,
 	"follow": 8.0,

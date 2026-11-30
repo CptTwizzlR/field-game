@@ -102,8 +102,12 @@ func _apply_fog_distance() -> void:
 	var zoom: float = camera_rig.zoom_amount() if camera_rig else 0.0
 	var begin: float = lerpf(CAMERA.fog_begin_close, CAMERA.fog_begin_far, zoom)
 	var soft := lerpf(0.55, 1.0, _thickness)  # tätare biomer drar in dimman, men inte över skeppet
-	environment.fog_depth_begin = dist * begin * lerpf(0.85, 1.0, _thickness)
-	var end := minf(dist * (begin + (CAMERA.fog_end - begin) * soft), WorldScale.VIEW_MAX)
+	# Inzoomat är kameran så nära att avståndet ensamt ger dimma bara några meter bort –
+	# därför ett minsta avstånd (tätare biomer drar in det lite)
+	var fog_begin := maxf(dist * begin, CAMERA.fog_begin_min) * lerpf(0.85, 1.0, _thickness)
+	environment.fog_depth_begin = fog_begin
+	var end := maxf(dist * (begin + (CAMERA.fog_end - begin) * soft), CAMERA.fog_end_min * soft)
+	end = minf(maxf(end, fog_begin + 10.0), WorldScale.VIEW_MAX)
 	environment.fog_depth_end = end
 	# Bortom tät dimma finns inget att se – ritavståndet följer dimman (sparar mycket utzoomat
 	# och närmare in, där bara det som syns ritas)
