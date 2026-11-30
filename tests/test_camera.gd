@@ -22,7 +22,7 @@ func _initialize() -> void:
 	cam._height = c.zoom_max
 	var far: float = cam.zoom_tilt()
 	check("Helt inzoomat: lågt bakifrån (%.0f°)" % close, is_equal_approx(close, c.tilt_close) and close >= 45.0)
-	check("Helt utzoomat: nästan rakt uppifrån (%.0f°)" % far, is_equal_approx(far, c.tilt_far) and far <= 10.0)
+	check("Helt utzoomat: brantare uppifrån än inzoomat (%.0f°)" % far, is_equal_approx(far, c.tilt_far) and far < close)
 	var smooth := true
 	var last := close
 	for i in 21:

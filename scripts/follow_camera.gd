@@ -40,9 +40,9 @@ extends Node3D
 const CAMERA := {
 	"height": 8.0,
 	"zoom_min": 3.0,
-	"zoom_max": 180.0,
+	"zoom_max": 30.0,     # Ottos val efter test: ungefär 30 m höjd
 	"tilt_close": 50.0,
-	"tilt_far": 5.0,
+	"tilt_far": 25.0,
 	"tilt_curve": 1.0,
 	"tilt_extra": 25.0,
 	"tilt_min": 0.0,
@@ -59,12 +59,12 @@ const CAMERA := {
 	"fog_begin_far": 1.4,
 	"fog_end": 2.6,
 	"ship_y_close": 0.25,
-	"ship_y_far": 0.45,
+	"ship_y_far": 0.36,
 	"follow": 8.0,
 	"turn": 2.5,
 }
 
-const GROUND_CLEARANCE := 0.6  ## Kamerans vridpunkt ligger minst så här högt över marken (m)
+const GROUND_CLEARANCE := 0.25 ## Kamerans vridpunkt ligger minst så här högt över marken (m)
 
 @export var target: Node3D
 

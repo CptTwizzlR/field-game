@@ -29,7 +29,7 @@ func _run() -> void:
 	var spot := Vector3(main.HARBOR_POS.x + 30, 2.0, main.HARBOR_POS.y + 20)
 	ship.teleport(Transform3D(Basis.IDENTITY, spot))
 	await create_timer(1.0).timeout
-	for h in [15.0, 60.0, 180.0]:
+	for h in [10.0, 20.0, cam.CAMERA.zoom_max]:
 		cam.set_zoom_now(h)
 		for i in 20:
 			await physics_frame
