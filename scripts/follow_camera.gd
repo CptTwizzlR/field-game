@@ -45,7 +45,7 @@ const CAMERA := {
 	"height": 8.0,
 	"zoom_min": 3.0,
 	"zoom_max": 30.0,     # Ottos val efter test: ungefär 30 m höjd
-	"tilt_close": 50.0,
+	"tilt_close": 65.0,   # Ottos val: fullt inzoomat vinklad mer framåt (förut 50)
 	"tilt_far": 25.0,
 	"tilt_curve": 1.0,
 	"tilt_extra": 25.0,
