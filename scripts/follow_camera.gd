@@ -18,7 +18,9 @@ extends Node3D
 ## tilt_far   = vinkel från lodrätt helt utzoomat
 ## tilt_curve = formen på övergången: 1 = jämn, > 1 = vinkeln ligger kvar lågt längre
 ##              när man börjar zooma ut, < 1 = rätar upp sig snabbare
-## tilt_extra = hur mycket man själv kan tilta åt varje håll utöver zoomens vinkel (grader)
+## tilt_extra = hur mycket man själv kan tilta mot rakt uppifrån utöver zoomens vinkel (grader)
+## tilt_extra_up = hur mycket man själv kan tilta upp mot horisonten utöver zoomens vinkel
+##              (grader). Kameran vrider sig då runt skeppet på samma avstånd.
 ## tilt_min/tilt_max = gränser för den slutliga vinkeln (grader från lodrätt)
 ## tilt_speed = hur snabbt spaken/tangenterna tiltar (grader per sekund)
 ## fov        = synfält (grader)
@@ -47,8 +49,9 @@ const CAMERA := {
 	"tilt_far": 25.0,
 	"tilt_curve": 1.0,
 	"tilt_extra": 25.0,
+	"tilt_extra_up": 32.0,
 	"tilt_min": 0.0,
-	"tilt_max": 70.0,
+	"tilt_max": 80.0,
 	"tilt_speed": 45.0,
 	"fov": 60.0,
 	"zoom_step": 0.12,
@@ -145,7 +148,7 @@ func _apply_angle() -> void:
 	_tilt_deg = clampf(zoom_tilt() + _tilt_extra, CAMERA.tilt_min, CAMERA.tilt_max)
 	var tilt := deg_to_rad(_tilt_deg)
 	_arm.rotation.x = -(PI / 2.0 - tilt)       # armen pekar uppåt och lite bakåt
-	_arm.spring_length = _height / cos(tilt)
+	_arm.spring_length = _distance()
 	_camera.fov = CAMERA.fov
 
 
@@ -235,17 +238,23 @@ func ship_screen_y() -> float:
 
 ## Hur långt framför skeppet kameran ska titta (m) för att skeppet ska hamna på
 ## ship_screen_y() i bilden, med hänsyn till kamerans vinkel och avstånd.
+## Kamerans avstånd till skeppet: bestäms av zoomen (höjden i zoomens egen vinkel), så
+## att egen tilt vrider kameran runt skeppet utan att den åker längre bort.
+func _distance() -> float:
+	return _height / cos(deg_to_rad(zoom_tilt()))
+
+
 func _lead() -> float:
 	var k := (0.5 - ship_screen_y()) * 2.0 * tan(deg_to_rad(CAMERA.fov) / 2.0)
 	var tilt := deg_to_rad(_tilt_deg)
-	var dist := _height / cos(tilt)
+	var dist := _distance()
 	return k * dist / (cos(tilt) + k * sin(tilt))
 
 
-## Tiltar kameran (grader, positivt = mer snett bakifrån), högst tilt_extra åt
-## varje håll från zoomens vinkel.
+## Tiltar kameran (grader, positivt = upp mot horisonten), högst tilt_extra_up uppåt
+## och tilt_extra mot rakt uppifrån, räknat från zoomens vinkel.
 func _tilt(degrees: float) -> void:
-	_tilt_extra = clampf(_tilt_extra + degrees, -CAMERA.tilt_extra, CAMERA.tilt_extra)
+	_tilt_extra = clampf(_tilt_extra + degrees, -CAMERA.tilt_extra, CAMERA.tilt_extra_up)
 	_apply_angle()
 
 
