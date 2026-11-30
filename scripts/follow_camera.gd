@@ -23,6 +23,10 @@ extends Node3D
 ## tilt_speed = hur snabbt spaken/tangenterna tiltar (grader per sekund)
 ## fov        = synfält (grader)
 ## zoom_step  = hur mycket ett hack på mushjulet zoomar (andel)
+## zoom_smooth = hur snabbt kameran glider till ny zoom (högre = snabbare, utan hopp)
+## tilt_release = hur snabbt den egna tilten släpper när man zoomar (då gäller zoomens vinkel)
+## drag_lock_px = så många pixlar musen dras innan dragningen låses till ett håll:
+##               i sidled = vrida, upp/ned = tilta (aldrig båda samtidigt)
 ## zoom_speed = hur snabbt spaken/tangenterna zoomar (andel per sekund)
 ## ship_y_close / ship_y_far = var skeppet ligger i bilden räknat från nederkanten
 ##               (0,5 = mitten, 0,25 = en fjärdedel upp), helt inzoomat / helt utzoomat.
@@ -47,6 +51,9 @@ const CAMERA := {
 	"fov": 60.0,
 	"zoom_step": 0.12,
 	"zoom_speed": 1.2,
+	"zoom_smooth": 10.0,
+	"tilt_release": 6.0,
+	"drag_lock_px": 8.0,
 	"see_through": 1.4,
 	"fog_begin_close": 1.05,
 	"fog_begin_far": 1.4,
@@ -71,6 +78,10 @@ var _base_yaw := 0.0       # skeppets riktning, utjämnad
 var _look_yaw := 0.0       # extra vridning från spelaren
 var _idle_time := 0.0      # tid sedan spelaren senast vred kameran
 var _mouse_dragging := false
+var _drag_axis := ""          # "" = inte bestämt än, "yaw" = vrida, "tilt" = tilta
+var _drag_start := Vector2.ZERO  # hur långt musen dragits innan låsningen
+var _zoom_goal: float = CAMERA.height  # höjden kameran glider mot
+var _zooming_time := 0.0      # > 0 en stund efter att man zoomat – då släpper egen tilt
 var _tilt_extra := 0.0     # spelarens egen tilt utöver zoomens vinkel (grader)
 var _tilt_deg := 0.0       # den slutliga vinkeln från lodrätt (räknas i _apply_angle)
 var _height: float = CAMERA.height   # nuvarande zoom (höjd ovanför skeppet)
@@ -135,12 +146,25 @@ func _apply_angle() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var step: float = CAMERA.zoom_step if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -CAMERA.zoom_step
-		_zoom(1.0 + step)
+		# Styrplattor skickar många små hack (factor < 1) – zooma lika mycket som de rör sig
+		var amount: float = event.factor if event.factor > 0.0 else 1.0
+		_zoom(pow(1.0 + step, minf(amount, 3.0)))
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		_mouse_dragging = event.pressed
+		_drag_axis = ""
+		_drag_start = Vector2.ZERO
 	elif event is InputEventMouseMotion and _mouse_dragging:
-		_look_yaw -= event.relative.x * mouse_sensitivity
-		_tilt(event.relative.y * mouse_sensitivity * 10.0)  # dra uppåt = mer rakt uppifrån
+		# Låsning: de första pixlarna avgör om man vrider (sidled) eller tiltar (upp/ned),
+		# och sedan gäller bara det hållet tills man släpper knappen
+		if _drag_axis == "":
+			_drag_start += event.relative
+			if _drag_start.length() < CAMERA.drag_lock_px:
+				return
+			_drag_axis = "yaw" if absf(_drag_start.x) >= absf(_drag_start.y) else "tilt"
+		if _drag_axis == "yaw":
+			_look_yaw -= event.relative.x * mouse_sensitivity
+		else:
+			_tilt(event.relative.y * mouse_sensitivity * 10.0)  # dra uppåt = mer rakt uppifrån
 		_idle_time = 0.0
 
 
@@ -165,6 +189,18 @@ func _physics_process(delta: float) -> void:
 		if _idle_time > return_delay:
 			_look_yaw = lerp_angle(_look_yaw, 0.0, 1.0 - exp(-return_speed * delta))
 	rotation.y = _base_yaw + _look_yaw
+
+	# Zoomen glider mjukt mot målet (räknat i förhållanden, så att det känns lika långt ut som in)
+	if not is_equal_approx(_height, _zoom_goal):
+		_height = exp(lerpf(log(_height), log(_zoom_goal), 1.0 - exp(-CAMERA.zoom_smooth * delta)))
+		if absf(_height - _zoom_goal) < 0.01:
+			_height = _zoom_goal
+		_apply_angle()
+	# När man zoomar släpper den egna tilten, så att zoomens vinkel gäller (låst till zoomen)
+	if _zooming_time > 0.0:
+		_zooming_time -= delta
+		_tilt_extra = lerpf(_tilt_extra, 0.0, 1.0 - exp(-CAMERA.tilt_release * delta))
+		_apply_angle()
 
 	# Genomsikt: allt mellan kameran och skeppet blir genomskinligt (bredare när man zoomar ut)
 	RenderingServer.global_shader_parameter_set("see_through_target", target.global_position + Vector3.UP * 0.2)
@@ -201,9 +237,17 @@ func _tilt(degrees: float) -> void:
 	_apply_angle()
 
 
-## Zoomar med en faktor (>1 = ut, <1 = in) inom zoom_min–zoom_max.
+## Zoomar med en faktor (>1 = ut, <1 = in) inom zoom_min–zoom_max. Kameran glider dit
+## mjukt (se _physics_process).
 func _zoom(factor: float) -> void:
-	_height = clampf(_height * factor, CAMERA.zoom_min, CAMERA.zoom_max)
+	_zoom_goal = clampf(_zoom_goal * factor, CAMERA.zoom_min, CAMERA.zoom_max)
+	_zooming_time = 0.6
+
+
+## Ställer zoomen direkt utan glidning (för tester och verktyg).
+func set_zoom_now(height: float) -> void:
+	_zoom_goal = clampf(height, CAMERA.zoom_min, CAMERA.zoom_max)
+	_height = _zoom_goal
 	_apply_angle()
 
 
