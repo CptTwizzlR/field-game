@@ -36,6 +36,8 @@ var materials := {}   ## Material ombord: sort -> antal (förloras inte när ske
 var hp := MAX_HP
 var invulnerable_time := 0.0  ## Skyddstid efter att man börjat om
 var upgrade_levels := {}
+## Skeppets delsystem (Pace 10): plats (ShipSlotData.id) -> nivå 1–4. Sparas i sparfilen.
+var ship_slots := {}
 ## Kaptenens utseende (Pace 19 steg 4): {"color": id, "size": id}, se CAPTAIN_COLORS/SIZES i
 ## dumpling_crew.gd. Bara utseende – nollställs inte av en ny omgång (det är ett eget val).
 var captain := {"color": "dough", "size": "medium"}
@@ -71,6 +73,9 @@ func reset() -> void:
 		materials[kind] = 0
 	for id in upgrades:
 		upgrade_levels[id] = 0
+	ship_slots.clear()
+	for slot: ShipSlotData in GameData.ship_slots():
+		ship_slots[slot.id] = Balance.SHIP_SLOT_START_LEVEL
 	offers.clear()
 	_refill_offers()
 	hp = MAX_HP

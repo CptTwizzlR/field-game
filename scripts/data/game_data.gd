@@ -53,3 +53,8 @@ static func enemy_type(id: String) -> EnemyTypeData:
 
 static func factions() -> Array:
 	return all("factions")
+
+
+## Skeppets platser för delar (Pace 10): däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum.
+static func ship_slots() -> Array:
+	return all("ship_slots")

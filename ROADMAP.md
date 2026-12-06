@@ -51,7 +51,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 24** · Pace 17 · Steg 7 – Ditt eget skepp går sönder i delar
 - [x] **Next 25** · Pace 17 · Steg 8 – Skadeöversikt i HUD
 - [x] **Next 26** · Pace 17 · Steg 9 – Reparera delar
-- [ ] **Next 27** · Pace 10 · Steg 1 – Delsystem
+- [x] **Next 27** · Pace 10 · Steg 1 – Delsystem
 - [ ] **Next 28** · Pace 10 · Steg 2 – Varje del har nivå 1–4 med värden
 - [ ] **Next 29** · Pace 10 · Steg 3 – Däck presterar olika på olika underlag
 - [ ] **Next 30** · Pace 10 · Steg 4 – Segel och skrov presterar olika på olika slags vatten
@@ -318,11 +318,11 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 10 – Skeppets delar 📝 Planerad
+## Pace 10 – Skeppets delar 🔨 Pågår
 **Mål:** Skeppet byggs av delar som kan uppgraderas, i Black Flag-anda (se *Skeppets delar* ovan).
 **Klart när:** Otto kan uppgradera rörelse-, försvars- och lastdelar vid hamnen och märka skillnad – och olika däck/segel/skrov passar olika biomer.
 
-- [ ] Steg 1 – Delsystem: skeppet har platser för däck, drivlina, segel, skrov, roder, pansar, ramm och lastrum
+- [x] Steg 1 – Delsystem: skeppet har platser för däck, drivlina, segel, skrov, roder, pansar, ramm och lastrum
 - [ ] Steg 2 – Varje del har nivå 1–4 med värden (fart, acceleration, svängradie, grepp, liv …) i en tabell
 - [ ] Steg 3 – Däck presterar olika på olika underlag (t.ex. bra i öken, dåligt i snö)
 - [ ] Steg 4 – Segel och skrov presterar olika på olika slags vatten
@@ -786,3 +786,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 24 · Pace 17 steg 7 – Spelarens skepp går sönder i samma delar och på samma sätt (tappar man masten blir man långsam på vatten, ett hjul drar åt sidan på land osv.), med ett meddelande och vibration när en del tappas. Fienderna skjuter inte än, så skadan kommer när de rammar: den tar på den del som vetter mot fienden (fören, aktern, en kanonsida eller ett hjulpar) – i testet gav en fiende på högersidan skada på högra kanonerna och skrovet. Lava skadar skrovet. Skrovets liv är som förut spelarens liv. Sjunker skeppet kommer man tillbaka med ett helt skepp.
 - 2026-12-06 – Next 25 · Pace 17 steg 8 – Skadeöversikt i statuspanelen nere till vänster (scripts/damage_view.gd): en liten bild av skeppet ovanifrån (fören uppåt) med skrov fram och bak, mast (nedre = ring, övre = prick), segel, kanonsidor, hjul och roder – grön = hel, orange = skadad, grå = borta. Uppdateras fyra gånger i sekunden.
 - 2026-12-06 – Next 26 · Pace 17 steg 9 – Reparera delar: en planka eller vrakdel (T / ▢) bygger först upp delar som har skjutits av (de syns och fungerar igen), sedan lagas den mest skadade delen – skrovet räknas med. Meddelandet säger vad som lagades ("Byggde upp hjul höger igen med 1 planka"). Kör man in i hamnen repareras allt. Kanonraden i HUD:en visar "borta" för en avskjuten sida. Alla steg i Pace 17 är klara – väntar på Ottos test.
+- 2026-12-06 – Next 27 · Pace 10 steg 1 – Skeppets delsystem: åtta platser för delar som datafiler i data/ship_slots/ – däck, drivlina, segel, skrov, roder (Rörelse), pansar, ramm (Försvar) och lastrum (Övrigt), med namn och vad de påverkar. Varje plats har en nivå (Game.ship_slots, alla börjar på 1, högst 4 – Balance.SHIP_SLOT_*). Nivåerna sparas: sparfilen har nu version 3, och en äldre fil får nivå 1 på allt vid migreringen (exempelfil tests/saves/save_v3.json, testat). Inget ändras i spelet än – värdena per nivå kommer i Pace 10 steg 2.

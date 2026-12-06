@@ -1,0 +1,34 @@
+{
+	"captain": {
+		"color": "taro",
+		"size": "small"
+	},
+	"materials": {
+		"plank": 3,
+		"wreck": 1
+	},
+	"save_version": 3,
+	"ship_slots": {
+		"armor": 1,
+		"cargo_hold": 1,
+		"drivetrain": 1,
+		"hull": 1,
+		"ram": 1,
+		"rudder": 1,
+		"sail": 2,
+		"tires": 1
+	},
+	"storage": {
+		"barrel": 2,
+		"crate": 0,
+		"sack": 1,
+		"treasure": 12
+	},
+	"upgrades": {
+		"acceleration": 1,
+		"cargo": 2,
+		"top_speed": 3,
+		"turning": 0
+	},
+	"world_seed": 2026
+}

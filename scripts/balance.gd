@@ -67,6 +67,12 @@ const PART_DROPS := {
 const DEBRIS_SECONDS := 2.5     ## Så länge en avskjuten del flyger innan den blir en drop
 
 
+# --- Skeppets delsystem (Pace 10) ---------------------------------------------
+
+const SHIP_SLOT_START_LEVEL := 1   ## Nivå på alla delar från början
+const SHIP_SLOT_MAX_LEVEL := 4     ## Högsta nivån (värdena per nivå kommer i Pace 10 steg 2)
+
+
 # --- Last och uppgraderingar --------------------------------------------------
 
 const BASE_CAPACITY := 5   ## Platser i lastrummet utan uppgradering

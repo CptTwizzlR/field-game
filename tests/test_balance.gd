@@ -50,5 +50,9 @@ func _initialize() -> void:
 	var colors := factions.map(func(f): return f.id)
 	check("Fyra Factions: %s" % ", ".join(colors), factions.size() == 4)
 	check("En Faction är katter", factions.any(func(f): return f.animal == "katt"))
+	# Pace 10 steg 1: skeppets delsystem
+	var slots := GameData.ship_slots()
+	var ids := slots.map(func(x): return x.id)
+	check("Åtta delsystem: %s" % ", ".join(ids), ids == ["tires", "drivetrain", "sail", "hull", "rudder", "armor", "ram", "cargo_hold"])
 	print("RESULTAT: %d fel" % _errors)
 	quit(1 if _errors > 0 else 0)

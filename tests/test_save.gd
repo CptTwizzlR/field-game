@@ -57,6 +57,12 @@ func _run() -> void:
 	check("Version 1 → 2 ger kaptenen standardutseende", v1.get("captain", {}) == {"color": "dough", "size": "medium"})
 	SaveGame.path = "res://tests/saves/save_v2.json"
 	check("Version 2 laddar kaptenens val (taro, liten)", game.load_save() and game.captain == {"color": "taro", "size": "small"})
+	# Version 2 → 3 ger skeppets delsystem startnivån; version 3 laddar nivåerna
+	var v2 := SaveGame.load_migrated("res://tests/saves/save_v2.json")
+	check("Version 2 → 3 ger alla delsystem nivå 1 (%d st)" % v2.get("ship_slots", {}).size(),
+			v2.get("ship_slots", {}).size() == 8 and v2.ship_slots.values().all(func(v): return int(v) == 1))
+	SaveGame.path = "res://tests/saves/save_v3.json"
+	check("Version 3 laddar delsystemens nivåer (segel 2)", game.load_save() and game.ship_slots.sail == 2 and game.ship_slots.tires == 1)
 	# Hela laddningen in i spelet, med exempelfilen för version 1
 	SaveGame.path = "res://tests/saves/save_v1.json"
 	check("load_save() hittar sparfilen", game.load_save())

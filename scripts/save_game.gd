@@ -12,8 +12,9 @@ class_name SaveGame
 ##   3. Spara en exempelfil för den nya versionen i tests/saves/save_vN.json.
 ## En gammal sparfil uppgraderas då steg för steg (1 → 2 → 3 …) i stället för att kastas.
 
-## 1 = Pace 14. 2 = Pace 19: kaptenens utseende ("captain").
-const VERSION := 2
+## 1 = Pace 14. 2 = Pace 19: kaptenens utseende ("captain"). 3 = Pace 10: skeppets
+## delsystem och deras nivåer ("ship_slots").
+const VERSION := 3
 const DEFAULT_PATH := "user://save.json"
 ## Var sparfilen ligger (testerna byter till en egen fil så att den riktiga inte rörs).
 static var path := DEFAULT_PATH
@@ -28,6 +29,7 @@ static func make(game: Node) -> Dictionary:
 		"materials": game.materials.duplicate(),
 		"upgrades": game.upgrade_levels.duplicate(),
 		"captain": game.captain.duplicate(),
+		"ship_slots": game.ship_slots.duplicate(),
 	}
 
 
@@ -88,6 +90,12 @@ static func _migrate_from(version: int, data: Dictionary) -> Dictionary:
 		1:  # Pace 19: kaptenen får standardutseendet (vanlig deg, mellanstorlek)
 			data.captain = {"color": "dough", "size": "medium"}
 			return data
+		2:  # Pace 10: alla delar börjar på startnivån
+			var slots := {}
+			for slot: ShipSlotData in GameData.ship_slots():
+				slots[slot.id] = Balance.SHIP_SLOT_START_LEVEL
+			data.ship_slots = slots
+			return data
 	return {}
 
 
@@ -100,5 +108,8 @@ static func apply(game: Node, data: Dictionary) -> void:
 		game.materials[kind] = int(data.get("materials", {}).get(kind, 0))
 	var cap: Dictionary = data.get("captain", {})
 	game.captain = {"color": str(cap.get("color", "dough")), "size": str(cap.get("size", "medium"))}
+	for id in game.ship_slots:
+		game.ship_slots[id] = clampi(int(data.get("ship_slots", {}).get(id, Balance.SHIP_SLOT_START_LEVEL)),
+				Balance.SHIP_SLOT_START_LEVEL, Balance.SHIP_SLOT_MAX_LEVEL)
 	for id in game.upgrade_levels:
 		game.upgrade_levels[id] = clampi(int(data.get("upgrades", {}).get(id, 0)), 0, Balance.UPGRADE_MAX_LEVEL)
