@@ -4,7 +4,7 @@ Spelets uppdateringar kallas **Pace** (Pace 1, Pace 2 …). Varje Pace är en sp
 version som publiceras på GitHub Pages när den är klar.
 
 > **Till Claude Code:** Läs den här filen innan du börjar jobba. Jobba efter listan **Next** nedan –
-> "kör Next 1" = översta raden. Pacerna visar samma steg sorterade per område. Bocka av (`- [x]`) varje uppgift när
+> "kör Next 6" = rad Next 6, "kör nästa" = första obockade raden. Pacerna visar samma steg sorterade per område. Bocka av (`- [x]`) varje uppgift när
 > den fungerar och är pushad, och skriv en kort rad i *Logg* längst ned. Lägg inte till egna
 > uppgifter i en Pace – föreslå dem under *Idéer (parkerade)* i stället. Uppdatera även
 > statusen (🟢/🟡/🔴) under *Funktioner per kategori* när en uppgift blir klar.
@@ -18,49 +18,55 @@ version som publiceras på GitHub Pages när den är klar.
 
 ## Next – i tur och ordning
 
-> **Till Claude Code:** Det här är arbetskön. **"Kör Next 1"** betyder: gör den översta raden.
-> ("Kör Next 1–3" = de tre översta, en push per rad.) Detaljerna står i respektive Pace.
-> När en rad är klar och pushad: bocka av steget i dess Pace, **ta bort raden här** (resten flyttas
-> upp ett snäpp), och skriv en rad i *Logg*. Lägg aldrig till eller flytta rader i Next själv – det
-> gör chatten när Otto släpper nya uppdateringar.
+> **Till Claude Code:** Det här är arbetskön. Varje rad har ett **fast nummer** som aldrig ändras.
+> **"Kör Next 6"** = gör rad Next 6. **"Kör nästa"** = gör den första raden som inte är bockad.
+> ("Kör Next 6–8" = de raderna, en push per rad.) Detaljerna står i respektive Pace.
+> När en rad är klar och pushad: bocka av den här (`- [x]`) **och** steget i dess Pace, och skriv en
+> rad i *Logg*. Ta aldrig bort, flytta eller numrera om rader, och lägg inte till egna rader – nya
+> rader lägger chatten in med nästa lediga nummer.
 
-1. **Pace 19 · Steg 6** – Byt namn i koden och texten
-2. **Pace 20 · Steg 1** – Skapa ön
-3. **Pace 20 · Steg 2** – Flytta hamnen dit
-4. **Pace 20 · Steg 3** – Hemtrevligt
-5. **Pace 20 · Steg 4** – Kartan och kompassen
-6. **Pace 20 · Steg 5** – Kontrollera skatter, fiender och sparfilen
-7. **Pace 16 · Steg 1** – Ny knapplayout på kontrollen
-8. **Pace 16 · Steg 2** – Sikte
-9. **Pace 16 · Steg 3** – Tryckkänsligt
-10. **Pace 16 · Steg 4** – Släpp för att skjuta
-11. **Pace 16 · Steg 5** – Tangentbord och mus
-12. **Pace 16 · Steg 6** – Knappsymbolerna i HUD:en
-13. **Pace 17 · Steg 1** – Skepp i delar
-14. **Pace 17 · Steg 2** – Träffzoner
-15. **Pace 17 · Steg 3** – Masten i två delar
-16. **Pace 17 · Steg 4** – Hjul och roder
-17. **Pace 17 · Steg 5** – Kanoner och skrov
-18. **Pace 17 · Steg 6** – Avskjutna delar flyger av och blir plankor/vrakdelar
-19. **Pace 17 · Steg 7** – Ditt eget skepp går sönder i delar
-20. **Pace 17 · Steg 8** – Skadeöversikt i HUD
-21. **Pace 17 · Steg 9** – Reparera delar
-22. **Pace 10 · Steg 1** – Delsystem
-23. **Pace 10 · Steg 2** – Varje del har nivå 1–4 med värden
-24. **Pace 10 · Steg 3** – Däck presterar olika på olika underlag
-25. **Pace 10 · Steg 4** – Segel och skrov presterar olika på olika slags vatten
-26. **Pace 10 · Steg 5** – Pansar, ramm och lastrum
-27. **Pace 10 · Steg 6** – Hamnmeny för skeppet
-28. **Pace 10 · Steg 7** – Delarna syns på skeppet
-29. **Pace 6 · Steg 1** – Hamnuppgraderingar
-30. **Pace 6 · Steg 2** – Hamnnivå som sparas och syns
-31. **Pace 6 · Steg 3** – Första NPC-handlaren
-32. **Pace 6 · Steg 4** – Handel med NPC
-33. **Pace 6 · Steg 5** – Eget sortiment per handlare
-34. **Pace 5 · Steg 1** – Spelarens piratskepp med hjul som Blender-modell
-35. **Pace 5 · Steg 2** – Dumplings-besättningen som Blender-modeller
-36. **Pace 5 · Steg 3** – Dockan/hamnen som Blender-modell
-37. **Pace 5 · Steg 4** – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
+- [x] **Next 1** · Pace 19 · Steg 1 – Dumpling-platshållare
+- [x] **Next 2** · Pace 19 · Steg 2 – Squishiga rörelser
+- [x] **Next 3** · Pace 19 · Steg 3 – Färger och storlekar
+- [x] **Next 4** · Pace 19 · Steg 4 – Välj din Dumpling
+- [x] **Next 5** · Pace 19 · Steg 5 – Piraterna är Dumplings
+- [ ] **Next 6** · Pace 19 · Steg 6 – Byt namn i koden och texten
+- [ ] **Next 7** · Pace 20 · Steg 1 – Skapa ön
+- [ ] **Next 8** · Pace 20 · Steg 2 – Flytta hamnen dit
+- [ ] **Next 9** · Pace 20 · Steg 3 – Hemtrevligt
+- [ ] **Next 10** · Pace 20 · Steg 4 – Kartan och kompassen
+- [ ] **Next 11** · Pace 20 · Steg 5 – Kontrollera skatter, fiender och sparfilen
+- [ ] **Next 12** · Pace 16 · Steg 1 – Ny knapplayout på kontrollen
+- [ ] **Next 13** · Pace 16 · Steg 2 – Sikte
+- [ ] **Next 14** · Pace 16 · Steg 3 – Tryckkänsligt
+- [ ] **Next 15** · Pace 16 · Steg 4 – Släpp för att skjuta
+- [ ] **Next 16** · Pace 16 · Steg 5 – Tangentbord och mus
+- [ ] **Next 17** · Pace 16 · Steg 6 – Knappsymbolerna i HUD:en
+- [ ] **Next 18** · Pace 17 · Steg 1 – Skepp i delar
+- [ ] **Next 19** · Pace 17 · Steg 2 – Träffzoner
+- [ ] **Next 20** · Pace 17 · Steg 3 – Masten i två delar
+- [ ] **Next 21** · Pace 17 · Steg 4 – Hjul och roder
+- [ ] **Next 22** · Pace 17 · Steg 5 – Kanoner och skrov
+- [ ] **Next 23** · Pace 17 · Steg 6 – Avskjutna delar flyger av och blir plankor/vrakdelar
+- [ ] **Next 24** · Pace 17 · Steg 7 – Ditt eget skepp går sönder i delar
+- [ ] **Next 25** · Pace 17 · Steg 8 – Skadeöversikt i HUD
+- [ ] **Next 26** · Pace 17 · Steg 9 – Reparera delar
+- [ ] **Next 27** · Pace 10 · Steg 1 – Delsystem
+- [ ] **Next 28** · Pace 10 · Steg 2 – Varje del har nivå 1–4 med värden
+- [ ] **Next 29** · Pace 10 · Steg 3 – Däck presterar olika på olika underlag
+- [ ] **Next 30** · Pace 10 · Steg 4 – Segel och skrov presterar olika på olika slags vatten
+- [ ] **Next 31** · Pace 10 · Steg 5 – Pansar, ramm och lastrum
+- [ ] **Next 32** · Pace 10 · Steg 6 – Hamnmeny för skeppet
+- [ ] **Next 33** · Pace 10 · Steg 7 – Delarna syns på skeppet
+- [ ] **Next 34** · Pace 6 · Steg 1 – Hamnuppgraderingar
+- [ ] **Next 35** · Pace 6 · Steg 2 – Hamnnivå som sparas och syns
+- [ ] **Next 36** · Pace 6 · Steg 3 – Första NPC-handlaren
+- [ ] **Next 37** · Pace 6 · Steg 4 – Handel med NPC
+- [ ] **Next 38** · Pace 6 · Steg 5 – Eget sortiment per handlare
+- [ ] **Next 39** · Pace 5 · Steg 1 – Spelarens piratskepp med hjul som Blender-modell
+- [ ] **Next 40** · Pace 5 · Steg 2 – Dumplings-besättningen som Blender-modeller
+- [ ] **Next 41** · Pace 5 · Steg 3 – Dockan/hamnen som Blender-modell
+- [ ] **Next 42** · Pace 5 · Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -619,9 +625,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ## Så jobbar vi med roadmapen
 1. **Otto + Claude (chatten)** planerar. Nya idéer hamnar först som *Väntande uppdateringar* – de
    finns **inte** i repot (bara i Claude-projektet och på roadmap-sidan), så Claude Code ser dem inte.
-   När Otto säger "släpp" skriver chatten in stegen i en Pace **och lägger dem sist i Next** (eller
-   där Otto vill), i en enda commit. Chatten ändrar aldrig ett steg som står först i Next.
-2. **Claude Code** gör det Otto säger, t.ex. "kör Next 1" – ett steg per push – bockar av i Pacen och tar bort raden ur Next.
+   När Otto säger "släpp" skriver chatten in stegen i en Pace **och lägger dem i Next med nästa
+   lediga nummer**, i en enda commit. Befintliga Next-nummer ändras aldrig.
+2. **Claude Code** gör det Otto säger, t.ex. "kör Next 6" eller "kör nästa" – ett steg per push – och bockar av raden i Next och steget i Pacen. Numren i Next ändras aldrig.
 3. **Otto** testar webbversionen. När allt funkar sätts Pacen till ✅ och nästa till 🔨.
 
 4. **Fördjupa innan du lägger till.** Ett system ska kännas riktigt roligt innan nästa påbörjas.
@@ -764,3 +770,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Pace 19 steg 3 – Besättningen har olika färger och storlekar: kaptenen vanlig deg (väljs i steg 4), vid seglet en rosa och lite mindre (0,85), vid kanonerna en matchagrön och större (1,15) och utkiken lila (taro) och minst (0,75). Bara utseende – påverkar inte spelet. Värdena står i CREW-tabellen i cat_crew.gd.
 - 2026-12-06 – Pace 19 steg 4 – Startskärmen "Välj din Dumpling" visas innan spelet börjar (och därmed också efter "Ny omgång", som startar om världen): sex färger (Deg, Rosa, Matcha, Taro, Pumpa, Sesam) och tre storlekar (Liten, Mellan, Stor). En egen kamera visar kaptenen vid rodret snett framifrån och valet syns direkt; "Segla iväg!" startar spelet och styrningen visas. Mus, tangentbord (pilar + Enter) och handkontroll (styrkors/spak + ✕) fungerar; spelet är pausat medan man väljer. Valet sparas i sparfilen, som nu har version 2 – en fil av version 1 får standardkaptenen vid migreringen (exempelfil tests/saves/save_v2.json, testat i tests/test_save.gd). Valet är bara utseende och nollställs inte av en ny omgång. Testerna hoppar över startskärmen med "-- --no-save".
 - 2026-12-06 – Pace 19 steg 5 – Fiendeskeppen har Dumplings-besättningar i mörkare, slitna piratfärger (tre färgsättningar, PIRATE_PALETTES i cat_crew.gd), och piratkaptenen har en mörkröd hatt. De plattas till när fiendeskeppet träffas. För prestandan ritas fiendebesättningarna bara inom 170 m och animeras inte när fiendeskeppet sover långt bort – ritanrop och bildrutetid oförändrade.
+- 2026-12-06 – Planering – Next har nu fasta nummer: klara rader bockas av och ligger kvar (Next 1–5 klara), numren ändras aldrig. "Kör nästa" = första obockade raden.

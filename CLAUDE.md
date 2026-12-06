@@ -18,13 +18,13 @@
 - `export_presets.cfg` – exportinställning "Web"
 
 ## Roadmap
-- **Läs `ROADMAP.md` först.** Arbetskön heter **Next** och ligger överst: "kör Next 1" = gör den
-  översta raden ("kör Next 1–3" = de tre översta, en push per rad). Pacerna (Pace 1, Pace 2 …)
-  visar samma steg sorterade per område, med alla detaljer.
-- När en Next-rad är klar och pushad: bocka av steget (`- [x]`) i dess Pace, ta bort raden ur Next
-  (resten flyttas upp), och skriv en rad i *Logg*.
-- Lägg inte till, ta bort eller flytta andra rader i Next, och lägg inte till egna uppgifter i en
-  Pace – skriv förslag under *Idéer (parkerade)*. Nya rader i Next lägger chatten in.
+- **Läs `ROADMAP.md` först.** Arbetskön heter **Next** och ligger överst. Varje rad har ett fast
+  nummer: "kör Next 6" = gör rad Next 6, "kör nästa" = första obockade raden ("kör Next 6–8" = de
+  raderna, en push per rad). Pacerna visar samma steg sorterade per område, med alla detaljer.
+- När en Next-rad är klar och pushad: bocka av den i Next (`- [x]`) **och** steget i dess Pace, och
+  skriv en rad i *Logg*. Ta aldrig bort, flytta eller numrera om rader i Next.
+- Lägg inte till egna rader i Next eller egna uppgifter i en Pace – skriv förslag under
+  *Idéer (parkerade)*. Nya rader i Next lägger chatten in med nästa lediga nummer.
 
 ## Arbetssätt
 - Bygg i små steg och låt mig testa ofta.
