@@ -30,6 +30,10 @@ const AIM_LIFT := 2.0                ## Kulans fart uppåt när den skjuts utan 
 ## långt från siktet (höjden avgör hur länge de flyger)
 const BROADSIDE_SPREAD := Vector3(0.4, 0.08, 0.4)
 const AIM_DOTS := 14                 ## Prickar längs banan
+const AIM_MIN_RANGE := 5.0           ## Siktet närmast skeppet (lätt tryck på L2/R2), m
+const AIM_MAX_RANGE := 35.0          ## Siktet längst ut (helt intryckt), m
+const AIM_DEFAULT_RANGE := 21.0      ## Tangentbordets räckvidd (tills Q/E växer, steg 5)
+const AIM_SMOOTH := 8.0              ## Hur snabbt siktet följer trycket (högre = snabbare)
 const AIM_COLOR := Color(1.0, 0.85, 0.35, 0.85)   ## Bana och landningsring
 
 ## Reparation: liv som ett material lagar

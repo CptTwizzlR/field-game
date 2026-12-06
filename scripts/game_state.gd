@@ -336,6 +336,9 @@ func _input(event: InputEvent) -> void:
 		gamepad = true
 	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
 		gamepad = true  # bara tydliga spakrörelser, inte brus
+	elif event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] \
+			and event.axis_value > 0.05:
+		gamepad = true  # avtryckarna (siktet) räknas redan vid ett lätt tryck
 	elif event is InputEventKey or event is InputEventMouseButton:
 		gamepad = false
 	if gamepad != using_gamepad:

@@ -4,7 +4,8 @@ extends Node3D
 ## som kanonkulorna (cannonball.gd), så siktet visar exakt vart skottet går.
 
 var ship: RigidBody3D
-var lift := {-1: Balance.AIM_LIFT, 1: Balance.AIM_LIFT}   ## Fart uppåt per sida (räckvidden)
+var lift := {-1: Balance.AIM_LIFT, 1: Balance.AIM_LIFT}   ## Fart uppåt per sida (ger räckvidden)
+var distance := {-1: Balance.AIM_DEFAULT_RANGE, 1: Balance.AIM_DEFAULT_RANGE}  ## Siktets avstånd (m)
 
 var _dots := {}    # sida -> nod med prickarna
 var _ring := {}    # sida -> landningsringen
@@ -49,13 +50,35 @@ func _ready() -> void:
 		_ring[side] = ring
 
 
-## Visar eller gömmer siktet för en sida (anropas varje fysiksteg).
-func show_side(side: int, shown: bool) -> void:
+## Visar eller gömmer siktet för en sida (anropas varje fysiksteg). `strength` 0–1 =
+## hur hårt avtryckaren är intryckt: avståndet glider mjukt mot motsvarande räckvidd.
+func show_side(side: int, shown: bool, strength: float = -1.0, delta: float = 1.0 / 60.0) -> void:
+	var goal := Balance.AIM_DEFAULT_RANGE if strength < 0.0 \
+			else lerpf(Balance.AIM_MIN_RANGE, Balance.AIM_MAX_RANGE, clampf(strength, 0.0, 1.0))
+	if shown and not _shown[side]:
+		distance[side] = goal  # börjar där trycket säger, glider sedan mjukt
 	_shown[side] = shown
+	if shown:
+		distance[side] = lerpf(distance[side], goal, 1.0 - exp(-Balance.AIM_SMOOTH * delta))
+		lift[side] = _lift_for(side, distance[side])
 	_dots[side].visible = shown
 	_ring[side].visible = shown
 	if shown:
 		_update_side(side)
+
+
+## Fart uppåt som behövs för att kulan ska landa `dist` meter ut från sidan: flygtiden
+## ges av farten i sidled, och höjden av var kanonen sitter och marken där kulan landar.
+func _lift_for(side: int, dist: float) -> float:
+	var world := get_tree().get_first_node_in_group("world")
+	var flat: Vector3 = ship.launch_velocity(side, 0.0)
+	flat.y = 0.0
+	var speed := maxf(flat.length(), 1.0)
+	var origin: Vector3 = ship.cannon_origin(side)
+	var target := origin + flat.normalized() * dist
+	var ground: float = maxf(world.height_at(target.x, target.z), 0.0) if world else 0.0
+	var t := dist / speed
+	return (ground - origin.y + 0.5 * 9.8 * t * t) / t
 
 
 ## Räknar ut banan (samma steg som kanonkulan) och lägger ut prickar och ring.

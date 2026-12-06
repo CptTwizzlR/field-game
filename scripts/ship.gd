@@ -96,6 +96,7 @@ const DumplingCrewScript := preload("res://scripts/dumpling_crew.gd")
 var parts: ShipParts  ## Skeppets delar med eget liv (Pace 17)
 const BroadsideAimScript := preload("res://scripts/broadside_aim.gd")
 var _aim: Node3D  ## Siktet för bredsidan (bara spelaren, Pace 16)
+var _trigger_held := {-1: false, 1: false}  # var L2/R2 (Q/E) nedtryckt förra fysiksteget?
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 @export_group("Bredsida")
@@ -632,14 +633,17 @@ func _physics_process(delta: float) -> void:
 	if is_player:
 		if Input.is_action_just_pressed("reset_ship"):
 			reset_upright()
-		if Input.is_action_just_pressed("broadside_left"):
-			fire_broadside(-1)
-		if Input.is_action_just_pressed("broadside_right"):
-			fire_broadside(1)
-		# Siktet syns medan man håller in L2/R2 (Q/E)
-		if _aim:
-			_aim.show_side(-1, Input.is_action_pressed("broadside_left"))
-			_aim.show_side(1, Input.is_action_pressed("broadside_right"))
+		# Siktet syns medan man håller in L2/R2 (Q/E). På handkontrollen är avtryckarna
+		# tryckkänsliga: hårdare tryck = längre ut (Pace 16 steg 3)
+		for side in [-1, 1]:
+			var action := "broadside_left" if side < 0 else "broadside_right"
+			var held := Input.is_action_pressed(action)
+			var strength := Input.get_action_strength(action) if Game.using_gamepad else -1.0
+			_aim.show_side(side, held, strength, delta)
+			# Egen koll av när knappen trycks ned (säkrare än is_action_just_pressed i fysiksteget)
+			if held and not _trigger_held[side]:
+				fire_broadside(side, _aim.lift[side])
+			_trigger_held[side] = held
 		if Input.is_action_just_pressed("repair"):
 			Game.repair_with_material()
 		_check_impact(delta)
@@ -723,7 +727,7 @@ func _physics_process(delta: float) -> void:
 
 ## Skjuter en salva med tre kanonkulor åt en sida (-1 = vänster, 1 = höger).
 ## Returnerar false om kanonerna på den sidan laddar om.
-func fire_broadside(side: int) -> bool:
+func fire_broadside(side: int, lift: float = Balance.AIM_LIFT) -> bool:
 	if _broadside_timer[side] > 0.0:
 		return false
 	# Är kanonerna på den sidan avskjutna går det inte att skjuta åt det hållet (Pace 17)
@@ -741,7 +745,7 @@ func fire_broadside(side: int) -> bool:
 		ball.shooter = self
 		ball.damage = cannonball_damage
 		# Samma bana som siktet visar (launch_velocity), plus lite spridning
-		ball.velocity = launch_velocity(side) \
+		ball.velocity = launch_velocity(side, lift) \
 				+ Vector3(spread.randf_range(-1, 1), spread.randf_range(-1, 1), spread.randf_range(-1, 1)) * Balance.BROADSIDE_SPREAD
 		get_parent().add_child(ball)
 		ball.global_position = global_transform * local
