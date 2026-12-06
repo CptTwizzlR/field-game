@@ -30,7 +30,7 @@ var places: Array = []
 const KEYBOARD_ROWS := [
 	[[["key", "W"], ["key", "S"]], "Gas / broms, back"],
 	[[["key", "A"], ["key", "D"]], "Sväng"],
-	[[["key", "Q"], ["key", "E"]], "Bredsida vänster / höger"],
+	[[["key", "Q"], ["key", "E"]], "Håll: sikta bredsida vänster / höger – släpp: skjut"],
 	[[["key", "T"]], "Laga skeppet (planka/vrakdel)"],
 	[[["key", "F"]], "Öppna hamnen (när du står i den)"],
 	[[["key", "J"], ["key", "L"]], "Vrid kameran (eller höger musknapp)"],
@@ -41,9 +41,9 @@ const KEYBOARD_ROWS := [
 	[[["key", "Esc"]], "Paus"],
 ]
 const GAMEPAD_ROWS := [
-	[[["pill", "R2"], ["pill", "L2"]], "Gas / broms, back"],
+	[[["pill", "R1"], ["pill", "L1"]], "Gas / broms, back"],
 	[[["stick", "L"]], "Sväng"],
-	[[["pill", "L1"], ["pill", "R1"]], "Bredsida vänster / höger"],
+	[[["pill", "L2"], ["pill", "R2"]], "Håll: sikta bredsida (tryck hårdare = längre) – släpp: skjut"],
 	[[["square", ""]], "Laga skeppet (planka/vrakdel)"],
 	[[["cross", ""]], "Öppna hamnen (när du står i den)"],
 	[[["stick", "R"]], "Vrid (åt sidan) / tilta (upp/ned)"],
