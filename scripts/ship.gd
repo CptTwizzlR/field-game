@@ -97,6 +97,7 @@ var parts: ShipParts  ## Skeppets delar med eget liv (Pace 17)
 const BroadsideAimScript := preload("res://scripts/broadside_aim.gd")
 var _aim: Node3D  ## Siktet för bredsidan (bara spelaren, Pace 16)
 var _trigger_held := {-1: false, 1: false}  # var L2/R2 (Q/E) nedtryckt förra fysiksteget?
+var _aiming := {-1: false, 1: false}        # siktar man just nu (skjuter när man släpper)?
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 @export_group("Bredsida")
@@ -635,14 +636,22 @@ func _physics_process(delta: float) -> void:
 			reset_upright()
 		# Siktet syns medan man håller in L2/R2 (Q/E). På handkontrollen är avtryckarna
 		# tryckkänsliga: hårdare tryck = längre ut (Pace 16 steg 3)
+		# Håll in för att sikta, släpp för att skjuta (Pace 16 steg 4). Medan kanonerna
+		# laddar om går siktet inte att få fram.
 		for side in [-1, 1]:
 			var action := "broadside_left" if side < 0 else "broadside_right"
 			var held := Input.is_action_pressed(action)
 			var strength := Input.get_action_strength(action) if Game.using_gamepad else -1.0
-			_aim.show_side(side, held, strength, delta)
-			# Egen koll av när knappen trycks ned (säkrare än is_action_just_pressed i fysiksteget)
-			if held and not _trigger_held[side]:
-				fire_broadside(side, _aim.lift[side])
+			var cannons := "cannons_left" if side < 0 else "cannons_right"
+			var can_aim: bool = _broadside_timer[side] <= 0.0 and not parts.is_gone(cannons)
+			_aim.show_side(side, held and can_aim, strength, delta)
+			if held and not _trigger_held[side] and parts.is_gone(cannons):
+				fire_broadside(side)  # säger att kanonerna är borta
+			if held and can_aim:
+				_aiming[side] = true
+			elif not held and _aiming[side]:
+				fire_broadside(side, _aim.lift[side])  # släppt: skjut dit siktet pekade
+				_aiming[side] = false
 			_trigger_held[side] = held
 		if Input.is_action_just_pressed("repair"):
 			Game.repair_with_material()

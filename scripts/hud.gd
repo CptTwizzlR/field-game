@@ -135,7 +135,7 @@ func _process(delta: float) -> void:
 
 
 func _reload_text(t: float) -> String:
-	return "redo" if t <= 0.0 else "laddar"
+	return "redo" if t <= 0.0 else "laddar %.1f s" % t
 
 
 func _panel_style() -> StyleBoxFlat:

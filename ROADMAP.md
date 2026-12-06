@@ -39,7 +39,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 12** · Pace 16 · Steg 1 – Ny knapplayout på kontrollen
 - [x] **Next 13** · Pace 16 · Steg 2 – Sikte
 - [x] **Next 14** · Pace 16 · Steg 3 – Tryckkänsligt
-- [ ] **Next 15** · Pace 16 · Steg 4 – Släpp för att skjuta
+- [x] **Next 15** · Pace 16 · Steg 4 – Släpp för att skjuta
 - [ ] **Next 16** · Pace 16 · Steg 5 – Tangentbord och mus
 - [ ] **Next 17** · Pace 16 · Steg 6 – Knappsymbolerna i HUD:en
 - [x] **Next 18** · Pace 17 · Steg 1 – Skepp i delar
@@ -423,7 +423,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 1 – Ny knapplayout på kontrollen (tills vidare): R1 = gasa, L1 = bromsa/backa. L2 och R2 frigörs till kanonerna. Tangentbordet ändras inte för körning (W/S).
 - [x] Steg 2 – Sikte: håll in L2 (vänster bredsida) eller R2 (höger bredsida) så visas ett sikte ut från skeppets sida – en båge/linje i vattnet eller på marken och en markering där kulorna landar.
 - [x] Steg 3 – Tryckkänsligt: ju hårdare man trycker in L2/R2, desto längre ut går siktet (från nära skeppet till max räckvidd). Siktet följer mjukt.
-- [ ] Steg 4 – Släpp för att skjuta: när man släpper L2/R2 avfyras bredsidan mot där siktet var. Kort omladdning syns i siktet/HUD:en, och siktet går inte att få fram igen förrän kanonerna laddat om.
+- [x] Steg 4 – Släpp för att skjuta: när man släpper L2/R2 avfyras bredsidan mot där siktet var. Kort omladdning syns i siktet/HUD:en, och siktet går inte att få fram igen förrän kanonerna laddat om.
 - [ ] Steg 5 – Tangentbord och mus: håll in Q (vänster) eller E (höger) – siktet växer ut sakta medan man håller – och släpp för att skjuta. Samma sikte som på kontrollen.
 - [ ] Steg 6 – Knappsymbolerna i HUD:en visar den nya layouten (R1/L1 för gas/broms, L2/R2 för kanoner).
 
@@ -790,3 +790,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 12 · Pace 16 steg 1 – Ny knapplayout på handkontrollen: R1 = gasa, L1 = bromsa/backa, L2 = vänster bredsida, R2 = höger bredsida (bredsidan skjuter fortfarande direkt när man trycker – sikte och släpp-för-att-skjuta kommer i steg 2–4). Bredsidans dödzon är låg (0,1) så att ett lätt tryck räknas. Tangentbordet är oförändrat (W/S, Q/E). Knappsymbolerna i HUD:en byts i steg 6.
 - 2026-12-06 – Next 13 · Pace 16 steg 2 – Sikte: medan man håller in L2/R2 (eller Q/E) visas kulornas bana ut från skeppets sida som gula prickar och en ring där de landar (scripts/broadside_aim.gd). Banan räknas med samma fysik som kanonkulorna, och skottet har samma startfart som siktet (launch_velocity) – i testet landade kulorna inom ca 1,5 m från ringen. Spridningen är mindre i höjdled än förut (annars hamnade kulorna upp till 3 m fel) och ligger i balansfilen (BROADSIDE_SPREAD), liksom siktets färg och antal prickar. Bredsidan skjuter än så länge fortfarande när man trycker (släpp för att skjuta kommer i steg 4).
 - 2026-12-06 – Next 14 · Pace 16 steg 3 – Tryckkänsligt: ju hårdare man trycker in L2/R2, desto längre ut går siktet – från 5 m (lätt tryck) till 35 m (helt intryckt). Siktet börjar där trycket säger och glider sedan mjukt efter, och skeppet räknar ut hur högt kulan ska skjutas för att landa just där (med hänsyn till marken där den landar): uppmätt 6,4 / 18,4 / 34,4 m vid tryck 0,15 / 0,5 / 1,0. Avtryckarna räknas som handkontroll redan vid ett lätt tryck, och skeppet håller själv koll på när knappen trycks ned (säkrare än Godots "just pressed" i fysiksteget). Tangentbordet siktar på 21 m tills Q/E får sitt växande sikte i steg 5. Räckvidderna står i balansfilen (AIM_MIN_RANGE, AIM_MAX_RANGE, AIM_SMOOTH).
+- 2026-12-06 – Next 15 · Pace 16 steg 4 – Släpp för att skjuta: medan man håller in L2/R2 (Q/E) siktar man, och när man släpper skjuts bredsidan dit siktet pekade. Medan kanonerna laddar om (1,4 s) går siktet inte att få fram, och kanonraden i HUD:en visar hur länge det är kvar ("laddar 0,8 s"). Med en avskjuten kanonsida säger ett tryck fortfarande att kanonerna är borta. Testat med handkontroll (pad_test) och i huvudtestet.
