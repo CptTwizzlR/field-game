@@ -45,7 +45,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 18** · Pace 17 · Steg 1 – Skepp i delar
 - [x] **Next 19** · Pace 17 · Steg 2 – Träffzoner
 - [x] **Next 20** · Pace 17 · Steg 3 – Masten i två delar
-- [ ] **Next 21** · Pace 17 · Steg 4 – Hjul och roder
+- [x] **Next 21** · Pace 17 · Steg 4 – Hjul och roder
 - [ ] **Next 22** · Pace 17 · Steg 5 – Kanoner och skrov
 - [ ] **Next 23** · Pace 17 · Steg 6 – Avskjutna delar flyger av och blir plankor/vrakdelar
 - [ ] **Next 24** · Pace 17 · Steg 7 – Ditt eget skepp går sönder i delar
@@ -438,7 +438,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 1 – Skepp i delar: varje skepp byggs av ca 5–10 delar med eget liv: skrov (fram och bak), nedre mast, övre mast, segel, hjulen (vänster och höger), roder och kanonerna (vänster och höger sida). Ingen synlig ändring än.
 - [x] Steg 2 – Träffzoner: en kula skadar den del den träffar. Skadade delar visar det (mörknar, rök, sprickor) innan de lossnar.
 - [x] Steg 3 – Masten i två delar: övre masten kan knäckas på mitten (seglet blir mindre och skeppet långsammare på vatten), eller så skjuts hela masten av vid nedre delen (inget segel – mycket långsamt på vatten).
-- [ ] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
+- [x] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
 - [ ] Steg 5 – Kanoner och skrov: en avskjuten kanonsida kan inte skjuta åt det hållet. När skrovets liv tar slut sjunker/förstörs skeppet som i dag.
 - [ ] Steg 6 – Avskjutna delar flyger av med lite fysik och blir plankor/vrakdelar att plocka upp (kopplat till drops i Pace 4).
 - [ ] Steg 7 – Ditt eget skepp går sönder i samma delar och på samma sätt: tappar du masten blir du långsam på vatten, tappar du ett hjul drar skeppet åt sidan på land, och så vidare.
@@ -780,3 +780,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 18 · Pace 17 steg 1 – Varje skepp har tio delar med eget liv (scripts/ship_parts.gd, klassen ShipParts): skrov fram och bak, nedre och övre mast, segel, hjul vänster och höger, roder och kanoner vänster och höger. Skrovets två halvor är skeppets liv (sjunker när det tar slut, som i dag); träffar på andra delar skadar delen och 40 % går även in i skrovet. Går nedre masten försvinner övre masten och seglet med den. Fiendernas delar är starkare/svagare efter fiendens liv. Liv och andelar står i Balance.SHIP_PARTS. Ingen synlig ändring än; nytt test tests/test_parts.gd.
 - 2026-12-06 – Next 19 · Pace 17 steg 2 – En kula skadar den del den träffar: masten, seglet och hjulen har osynliga träffzoner (nytt kollisionslager WorldScale.LAYER_HITZONE som bara kanonkulor letar efter, så masten krockar inte med träd), och skrovets träffpunkt avgör om det är fören, aktern, en kanonsida eller rodret. Skadade delar mörknar efter hur skadade de är och ryker (grå moln) under 60 % liv. Skrovet och masten är nu två delar var i modellen (ser likadant ut). Kanonkulans träffradie sänkt från 0,3 till 0,12 m – den gamla var bredare än hela skeppet i dumplingskala, så man kunde inte träffa en viss del; bredsidan träffar fortfarande fienderna i testet.
 - 2026-12-06 – Next 20 · Pace 17 steg 3 – Masten i två delar: knäcks övre masten försvinner toppen och seglet blir hälften så högt – uppmätt 14 → 10 km/h på vatten (70 %); skjuts nedre masten av försvinner hela masten och seglet – 4 km/h på vatten (30 %). Är bara seglet sönder (masten kvar) går skeppet i 40 %. Gäller både fiender och spelaren (spelarens skepp kan än så länge bara skadas i skrovet – det kommer i steg 7). Delar som är borta kan inte träffas längre. Värdena står i balansfilen (MAST_TOP_LOST_WATER_SPEED, NO_SAIL_WATER_SPEED, NO_MAST_WATER_SPEED).
+- 2026-12-06 – Next 21 · Pace 17 steg 4 – Hjul och roder: skjuts hjulen på ena sidan av försvinner de, skeppet blir långsammare på land (uppmätt 15 → 10 km/h, 70 %) och drar åt den sidan (ca 22° på 3 s rakt fram). Skeppen har fått ett synligt roder i aktern; skjuts det av svänger skeppet mycket sämre (uppmätt 152° → 53° på 3 s, 35 %). Värdena står i balansfilen (WHEEL_LOST_LAND_SPEED, WHEEL_LOST_PULL, RUDDER_LOST_TURN).

@@ -225,6 +225,8 @@ func _build_model() -> void:
 	_add_part_mesh("hull_front", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_front", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, -1.25))
 	_add_part_mesh("hull_back", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, 1.25))
 	_add_part_mesh("hull_back", _box_mesh(Vector3(1.8, 0.9, 1.4), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 1.15, 1.7))
+	# Roder i aktern (Pace 17)
+	_add_part_mesh("rudder", _box_mesh(Vector3(0.12, 0.9, 0.7), _part_mat("rudder", Color(0.3, 0.2, 0.12))), Vector3(0, 0.05, 2.85))
 	# Mast i två delar (nedre och övre) och segel
 	for m in [["mast_lower", 0.12, 0.105, 1.85], ["mast_upper", 0.105, 0.09, 4.35]]:
 		var mast := CylinderMesh.new()
@@ -362,6 +364,23 @@ func part_water_speed() -> float:
 	return 1.0
 
 
+## Fart på land med de hjul som finns kvar (1 = alla hjul hela).
+func part_land_speed() -> float:
+	var lost := int(parts.is_gone("wheel_left")) + int(parts.is_gone("wheel_right"))
+	return pow(Balance.WHEEL_LOST_LAND_SPEED, lost)
+
+
+## Hur mycket skeppet drar åt sidan på land (rad/s, positivt = åt vänster) när hjulen på
+## ena sidan är borta.
+func part_wheel_pull() -> float:
+	return Balance.WHEEL_LOST_PULL * (int(parts.is_gone("wheel_left")) - int(parts.is_gone("wheel_right")))
+
+
+## Hur bra skeppet svänger med det roder som finns kvar (1 = helt roder).
+func part_turn() -> float:
+	return Balance.RUDDER_LOST_TURN if parts.is_gone("rudder") else 1.0
+
+
 ## Visar skadan: delens färg mörknar efter hur skadad den är, och skadade delar ryker.
 ## Delar som är borta göms (det sköts av _on_part_lost).
 func update_damage_look() -> void:
@@ -496,7 +515,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_surface(delta)
 	var grip_mult: float = _surface.get("grip", 1.0)
-	var speed_mult: float = _surface.get("speed", 1.0)
+	var speed_mult: float = _surface.get("speed", 1.0) * part_land_speed()  # avskjutna hjul
 	var turn_mult: float = _surface.get("turn", 1.0)
 	var drag_mult: float = _surface.get("drag", 1.0)
 	var w_speed: float = _water.get("speed", 1.0) * part_water_speed()  # avskjuten mast/segel
@@ -548,8 +567,10 @@ func _physics_process(delta: float) -> void:
 	var water_speed_factor := clampf(speed / 1.2, -1.0, 1.0)
 	if absf(water_speed_factor) < 0.3:
 		water_speed_factor = 0.3 * (signf(speed) if speed != 0.0 else 1.0)
-	var target_yaw := steer * (land_turn_rate * turn_mult * land_speed_factor * ground_factor
+	var target_yaw := steer * part_turn() * (land_turn_rate * turn_mult * land_speed_factor * ground_factor
 			+ water_turn_rate * w_turn * water_speed_factor * sea)
+	# Saknas hjulen på ena sidan drar skeppet åt den sidan på land
+	target_yaw += part_wheel_pull() * clampf(speed / land_max_speed, -1.0, 1.0) * ground_factor
 	var yaw_rate := angular_velocity.dot(up)
 	var turn_strength := land_turn_strength * ground_factor + water_turn_strength * sea
 	apply_torque(up * (target_yaw - yaw_rate) * turn_strength)

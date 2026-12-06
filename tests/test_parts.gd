@@ -36,6 +36,14 @@ func _initialize() -> void:
 	check("Övre masten knäckt: långsammare (%.2f)" % sh.part_water_speed(), sh.part_water_speed() == Balance.MAST_TOP_LOST_WATER_SPEED)
 	sh.parts.damage("mast_lower", 999.0)
 	check("Hela masten borta: mycket långsamt (%.2f)" % sh.part_water_speed(), sh.part_water_speed() == Balance.NO_MAST_WATER_SPEED)
+	# Steg 4: hjul och roder
+	sh.parts.repair_all()
+	check("Alla hjul: full fart på land och ingen dragning", sh.part_land_speed() == 1.0 and sh.part_wheel_pull() == 0.0)
+	sh.parts.damage("wheel_left", 999.0)
+	check("Vänster hjul borta: långsammare (%.2f) och drar åt vänster (%.2f)" % [sh.part_land_speed(), sh.part_wheel_pull()],
+			sh.part_land_speed() == Balance.WHEEL_LOST_LAND_SPEED and sh.part_wheel_pull() > 0.0)
+	sh.parts.damage("rudder", 999.0)
+	check("Roder borta: svänger sämre (%.2f)" % sh.part_turn(), sh.part_turn() == Balance.RUDDER_LOST_TURN)
 	sh.free()
 	print("RESULTAT: %d fel" % _errors)
 	quit(1 if _errors > 0 else 0)
