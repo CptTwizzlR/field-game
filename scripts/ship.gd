@@ -98,6 +98,7 @@ const BroadsideAimScript := preload("res://scripts/broadside_aim.gd")
 var _aim: Node3D  ## Siktet för bredsidan (bara spelaren, Pace 16)
 var _trigger_held := {-1: false, 1: false}  # var L2/R2 (Q/E) nedtryckt förra fysiksteget?
 var _aiming := {-1: false, 1: false}        # siktar man just nu (skjuter när man släpper)?
+var _key_charge := {-1: 0.0, 1: 0.0}        # hur långt Q/E-siktet har vuxit (0–1)
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 @export_group("Bredsida")
@@ -641,10 +642,16 @@ func _physics_process(delta: float) -> void:
 		for side in [-1, 1]:
 			var action := "broadside_left" if side < 0 else "broadside_right"
 			var held := Input.is_action_pressed(action)
-			var strength := Input.get_action_strength(action) if Game.using_gamepad else -1.0
+			# Handkontroll: avtryckarens tryck. Tangentbord: siktet växer ut sakta medan man
+			# håller in Q/E (Pace 16 steg 5).
+			if held:
+				_key_charge[side] = minf(_key_charge[side] + delta / Balance.AIM_KEY_GROW_SECONDS, 1.0)
+			else:
+				_key_charge[side] = 0.0
+			var strength: float = Input.get_action_strength(action) if Game.using_gamepad else _key_charge[side]
 			var cannons := "cannons_left" if side < 0 else "cannons_right"
 			var can_aim: bool = _broadside_timer[side] <= 0.0 and not parts.is_gone(cannons)
-			_aim.show_side(side, held and can_aim, strength, delta)
+			_aim.show_side(side, held and can_aim, strength, delta, Game.using_gamepad)
 			if held and not _trigger_held[side] and parts.is_gone(cannons):
 				fire_broadside(side)  # säger att kanonerna är borta
 			if held and can_aim:

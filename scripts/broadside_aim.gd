@@ -52,14 +52,15 @@ func _ready() -> void:
 
 ## Visar eller gömmer siktet för en sida (anropas varje fysiksteg). `strength` 0–1 =
 ## hur hårt avtryckaren är intryckt: avståndet glider mjukt mot motsvarande räckvidd.
-func show_side(side: int, shown: bool, strength: float = -1.0, delta: float = 1.0 / 60.0) -> void:
+## `smooth` = glid mjukt (avtryckarens tryck); utan glider siktet inte (Q/E växer redan jämnt).
+func show_side(side: int, shown: bool, strength: float = -1.0, delta: float = 1.0 / 60.0, smooth: bool = true) -> void:
 	var goal := Balance.AIM_DEFAULT_RANGE if strength < 0.0 \
 			else lerpf(Balance.AIM_MIN_RANGE, Balance.AIM_MAX_RANGE, clampf(strength, 0.0, 1.0))
 	if shown and not _shown[side]:
 		distance[side] = goal  # börjar där trycket säger, glider sedan mjukt
 	_shown[side] = shown
 	if shown:
-		distance[side] = lerpf(distance[side], goal, 1.0 - exp(-Balance.AIM_SMOOTH * delta))
+		distance[side] = lerpf(distance[side], goal, 1.0 - exp(-Balance.AIM_SMOOTH * delta)) if smooth else goal
 		lift[side] = _lift_for(side, distance[side])
 	_dots[side].visible = shown
 	_ring[side].visible = shown

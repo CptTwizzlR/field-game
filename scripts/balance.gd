@@ -32,7 +32,8 @@ const BROADSIDE_SPREAD := Vector3(0.4, 0.08, 0.4)
 const AIM_DOTS := 14                 ## Prickar längs banan
 const AIM_MIN_RANGE := 5.0           ## Siktet närmast skeppet (lätt tryck på L2/R2), m
 const AIM_MAX_RANGE := 35.0          ## Siktet längst ut (helt intryckt), m
-const AIM_DEFAULT_RANGE := 21.0      ## Tangentbordets räckvidd (tills Q/E växer, steg 5)
+const AIM_DEFAULT_RANGE := 21.0      ## Räckvidd när siktet inte styrs (t.ex. skott utan sikte)
+const AIM_KEY_GROW_SECONDS := 1.5    ## Q/E: så lång tid tar det att hålla siktet från närmast till längst ut
 const AIM_SMOOTH := 8.0              ## Hur snabbt siktet följer trycket (högre = snabbare)
 const AIM_COLOR := Color(1.0, 0.85, 0.35, 0.85)   ## Bana och landningsring
 
