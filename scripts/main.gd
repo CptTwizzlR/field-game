@@ -95,6 +95,8 @@ func _ready() -> void:
 	var hud := HudScript.new()
 	hud.world_map = world_map
 	hud.harbor_pos = HARBOR_POS
+	hud.island_center = world.HOME_ISLAND.center
+	hud.island_radius = world.HOME_ISLAND.radius * (1.0 + world.HOME_ISLAND.shape) + 3.0
 	hud.places = settlements.places
 	add_child(hud)
 	Game.ship_sunk.connect(_on_player_sunk)

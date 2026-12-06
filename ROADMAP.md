@@ -34,7 +34,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 7** · Pace 20 · Steg 1 – Skapa ön
 - [x] **Next 8** · Pace 20 · Steg 2 – Flytta hamnen dit
 - [x] **Next 9** · Pace 20 · Steg 3 – Hemtrevligt
-- [ ] **Next 10** · Pace 20 · Steg 4 – Kartan och kompassen
+- [x] **Next 10** · Pace 20 · Steg 4 – Kartan och kompassen
 - [ ] **Next 11** · Pace 20 · Steg 5 – Kontrollera skatter, fiender och sparfilen
 - [ ] **Next 12** · Pace 16 · Steg 1 – Ny knapplayout på kontrollen
 - [ ] **Next 13** · Pace 16 · Steg 2 – Sikte
@@ -492,7 +492,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 1 – Skapa ön: en egen, ganska liten ö med vatten runt om nära startområdet – ett medvetet undantag från att resten av världen är sammanhängande land. Lagom avstånd till fastlandet så att man snabbt kommer ut på äventyr. Storlek och avstånd i balansfilen/tabell.
 - [x] Steg 2 – Flytta hamnen dit: dockan/hamnen och startplatsen ligger på ön. Hela ön är säker zon – fiender följer inte efter dit och skapas aldrig där.
 - [x] Steg 3 – Hemtrevligt: några träd, stenar och detaljer runt hamnen (t.ex. brygga, lyktor, tunnor) så att ön känns "lived in" och trygg.
-- [ ] Steg 4 – Kartan och kompassen: ön syns tydligt på minikartan och den stora kartan, och kompassen pekar dit.
+- [x] Steg 4 – Kartan och kompassen: ön syns tydligt på minikartan och den stora kartan, och kompassen pekar dit.
 - [ ] Steg 5 – Kontrollera att skatter, fiender och sparfilen fungerar med den nya hamnplatsen (gamla sparfiler flyttas rätt via migrering).
 
 *När hamnen växer (Pace 6) byggs den ut på samma ö.*
@@ -775,3 +775,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 7 · Pace 20 steg 1 – Hamnön finns: en egen, ganska liten ö i havet söder om hamnen, ca 25 m i radie med några vikar och uddar (inte rund), gräs och låga kullar (upp till ca 4 m). Sundet till fastlandet är ca 44 m, ungefär 10 s i startfarten. Nära ön ersätts landet av öns egen jämnt sluttande form, så att stranden blir lika flack som fastlandets (högst ca 30°) – skeppet kör upp på ön från vattnet från alla 8 testade håll. Inga floder eller insjöar på ön. Plats, storlek, form och lutning står i tabellen HOME_ISLAND i world.gd. Hamnen ligger fortfarande på fastlandet – den flyttas i steg 2.
 - 2026-12-06 – Next 8 · Pace 20 steg 2 – Hamnen ligger på hamnön, på öns strand mot sundet och fastlandet, med bryggan ut i sundet. Skeppet startar (och kommer tillbaka efter att ha sjunkit) på en plan hamnplatta strax innanför, vänt ut mot fastlandet. Hela ön är säker zon: ingen skada, fiender ger upp jakten och håller sig ute i vattnet (i testet aldrig närmare än ca 40 m från öns mitt). Inlämning och hamnmenyn sker som förut i ringen vid bryggan. Inga skatter, ruiner, vrak eller gamla bryggor slumpas ut på eller runt ön; fiender skapas fortfarande minst 110 m från hamnen. Fastlandets vägar börjar som förut vid stranden mitt emot ön. Hamnplattan (HARBOR_PAD) står bredvid HOME_ISLAND i world.gd.
 - 2026-12-06 – Next 9 · Pace 20 steg 3 – Hamnön är hemtrevlig: 8 träd, 6 buskar och några stenar är handplacerade runt ön (inte slumpade, ISLAND_DECOR i main.gd), och vid hamnen finns tre lyktor som lyser varmt (vid bryggans början och slut och vid husdörren), tunnor och lådor vid förrådshuset, en bänk vid flaggan och några staketstolpar längs stranden (harbor.gd). Fortfarande fritt kring hamnen och ringen, och skeppet kör upp på ön från alla håll.
+- 2026-12-06 – Next 10 · Pace 20 steg 4 – Hamnön har en guldfärgad ring runt sig på minikartan och den stora kartan (där står också namnet "Hamnön" vid hamnens hus, och teckenförklaringen säger "Hamnön (säker zon)"). Kompassen pekar mot hamnen på ön och visar "Hamnön 85 m".

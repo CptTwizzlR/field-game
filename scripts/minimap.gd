@@ -12,6 +12,8 @@ const HARBOR_COLOR := Color(1.0, 0.85, 0.35)
 var map: Node        ## world_map.gd
 var player: Node3D
 var harbor := Vector2.ZERO
+var island_center := Vector2.ZERO  ## Hamnön: en guldring runt ön (Pace 20 steg 4)
+var island_radius := 0.0
 
 
 func _ready() -> void:
@@ -42,6 +44,13 @@ func _draw() -> void:
 			var c: Color = enemy.get_meta("faction_color", ENEMY_COLOR)
 			draw_circle(p, 4.0, Color.BLACK)
 			draw_circle(p, 3.0, c)
+
+	# Hamnön: guldring runt ön, så att den syns tydligt
+	if island_radius > 0.0:
+		var ic := _to_screen(island_center, center)
+		var ir := island_radius * s.x / (VIEW_RADIUS * 2.0)
+		draw_arc(ic, ir, 0.0, TAU, 40, Color(0, 0, 0, 0.6), 4.0, true)
+		draw_arc(ic, ir, 0.0, TAU, 40, HARBOR_COLOR, 2.0, true)
 
 	# Hamnen (eller en pil mot den vid kanten)
 	var hp := _to_screen(harbor, center)

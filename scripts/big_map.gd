@@ -11,6 +11,8 @@ const HARBOR_COLOR := Color(1.0, 0.85, 0.35)
 var map: Node        ## world_map.gd
 var player: Node3D
 var harbor := Vector2.ZERO
+var island_center := Vector2.ZERO  ## Hamnön: en guldring runt ön (Pace 20 steg 4)
+var island_radius := 0.0
 var places: Array = []
 var world: Node
 
@@ -81,12 +83,17 @@ func _draw() -> void:
 				draw_circle(_to_map(ep), 4.0, Color.BLACK)
 				draw_circle(_to_map(ep), 3.0, c)
 
-	# Hamnen
+	# Hamnön med hamnen: guldring runt ön, husikon och namnet
+	if island_radius > 0.0:
+		var ic := _to_map(island_center)
+		var ir: float = maxf(_to_map(island_center + Vector2(island_radius, 0)).x - ic.x, 9.0)
+		draw_arc(ic, ir, 0.0, TAU, 40, Color(0, 0, 0, 0.6), 4.0, true)
+		draw_arc(ic, ir, 0.0, TAU, 40, HARBOR_COLOR, 2.0, true)
 	var hp := _to_map(harbor)
 	draw_rect(Rect2(hp - Vector2(6, 3), Vector2(12, 9)), HARBOR_COLOR)
 	draw_colored_polygon(PackedVector2Array([hp + Vector2(-8, -3), hp + Vector2(8, -3), hp + Vector2(0, -11)]), HARBOR_COLOR)
-	draw_string_outline(font, hp + Vector2(10, 6), "Hamnen", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color.BLACK)
-	draw_string(font, hp + Vector2(10, 6), "Hamnen", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HARBOR_COLOR)
+	draw_string_outline(font, hp + Vector2(14, 6), "Hamnön", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color.BLACK)
+	draw_string(font, hp + Vector2(14, 6), "Hamnön", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HARBOR_COLOR)
 
 	# Spelaren
 	if player:
@@ -115,7 +122,7 @@ func _draw_legend(font: Font, vs: Vector2) -> void:
 			draw_string(font, Vector2(x + 28, y + 15), b.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 			y += 26
 	var rows := [[map.ROAD, "Gammal väg"], [world.LAVA_COLOR if world else Color.ORANGE, "Lava"],
-			[map.HEAVY, "Tjockt vatten"], [ENEMY_COLOR, "Fiende i närheten"], [HARBOR_COLOR, "Hamnen"]]
+			[map.HEAVY, "Tjockt vatten"], [ENEMY_COLOR, "Fiende i närheten"], [HARBOR_COLOR, "Hamnön (säker zon)"]]
 	y += 8
 	for row in rows:
 		draw_rect(Rect2(x, y, 18, 18), row[0])

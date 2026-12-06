@@ -19,6 +19,8 @@ const CompassScript := preload("res://scripts/compass.gd")
 ## Sätts av main.gd innan HUD:en läggs till.
 var world_map: Node
 var harbor_pos := Vector2.ZERO
+var island_center := Vector2.ZERO  ## Hamnön (Pace 20) – ritas med en ring på kartorna
+var island_radius := 0.0
 var places: Array = []
 
 @export var show_seconds := 8.0
@@ -356,6 +358,8 @@ func _build_minimap() -> void:
 	_minimap = MinimapScript.new()
 	_minimap.map = world_map
 	_minimap.harbor = harbor_pos
+	_minimap.island_center = island_center
+	_minimap.island_radius = island_radius
 	_minimap.anchor_left = 1.0
 	_minimap.anchor_right = 1.0
 	_minimap.anchor_top = 1.0
@@ -395,6 +399,8 @@ func _build_big_map() -> void:
 	_big_map.map = world_map
 	_big_map.world = world_map.world if world_map else null
 	_big_map.harbor = harbor_pos
+	_big_map.island_center = island_center
+	_big_map.island_radius = island_radius
 	_big_map.places = places
 	add_child(_big_map)
 

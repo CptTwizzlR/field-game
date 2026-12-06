@@ -57,7 +57,7 @@ func _draw() -> void:
 	var x := mid + clampf(rel / SPAN, -1.0, 1.0) * (mid - 10.0)
 	var tip := Vector2(x, 28)
 	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-7, 10), tip + Vector2(7, 10)]), HARBOR_COLOR)
-	var label := "Hamnen %d m" % roundi(dist)
+	var label := "Hamnön %d m" % roundi(dist)
 	if absf(rel) > SPAN:
 		label = ("◀ " if rel < 0 else "") + label + (" ▶" if rel > 0 else "")
 		label = label.replace("◀ ", "< ").replace(" ▶", " >")  # pilarna saknas i typsnittet
