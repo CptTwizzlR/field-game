@@ -48,7 +48,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 21** · Pace 17 · Steg 4 – Hjul och roder
 - [x] **Next 22** · Pace 17 · Steg 5 – Kanoner och skrov
 - [x] **Next 23** · Pace 17 · Steg 6 – Avskjutna delar flyger av och blir plankor/vrakdelar
-- [ ] **Next 24** · Pace 17 · Steg 7 – Ditt eget skepp går sönder i delar
+- [x] **Next 24** · Pace 17 · Steg 7 – Ditt eget skepp går sönder i delar
 - [ ] **Next 25** · Pace 17 · Steg 8 – Skadeöversikt i HUD
 - [ ] **Next 26** · Pace 17 · Steg 9 – Reparera delar
 - [ ] **Next 27** · Pace 10 · Steg 1 – Delsystem
@@ -441,7 +441,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
 - [x] Steg 5 – Kanoner och skrov: en avskjuten kanonsida kan inte skjuta åt det hållet. När skrovets liv tar slut sjunker/förstörs skeppet som i dag.
 - [x] Steg 6 – Avskjutna delar flyger av med lite fysik och blir plankor/vrakdelar att plocka upp (kopplat till drops i Pace 4).
-- [ ] Steg 7 – Ditt eget skepp går sönder i samma delar och på samma sätt: tappar du masten blir du långsam på vatten, tappar du ett hjul drar skeppet åt sidan på land, och så vidare.
+- [x] Steg 7 – Ditt eget skepp går sönder i samma delar och på samma sätt: tappar du masten blir du långsam på vatten, tappar du ett hjul drar skeppet åt sidan på land, och så vidare.
 - [ ] Steg 8 – Skadeöversikt i HUD:en: en liten bild av ditt skepp där varje del visar sitt skick (hel, skadad, borta).
 - [ ] Steg 9 – Reparera delar: plankor/vrakdelar lagar skadade delar och bygger nya delar som har skjutits av. I hamnen repareras allt.
 
@@ -783,3 +783,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 21 · Pace 17 steg 4 – Hjul och roder: skjuts hjulen på ena sidan av försvinner de, skeppet blir långsammare på land (uppmätt 15 → 10 km/h, 70 %) och drar åt den sidan (ca 22° på 3 s rakt fram). Skeppen har fått ett synligt roder i aktern; skjuts det av svänger skeppet mycket sämre (uppmätt 152° → 53° på 3 s, 35 %). Värdena står i balansfilen (WHEEL_LOST_LAND_SPEED, WHEEL_LOST_PULL, RUDDER_LOST_TURN).
 - 2026-12-06 – Next 22 · Pace 17 steg 5 – Skeppen har tre synliga kanoner på varje sida. Skjuts en kanonsida av försvinner kanonerna och skeppet kan inte skjuta åt det hållet (spelaren får ett meddelande om att laga dem). När skrovets liv tar slut sjunker skeppet som förut; träffar på en del som redan är borta går helt in i skrovet. (Fienderna skjuter inte själva ännu – vapnen planeras i Pace 11/16.)
 - 2026-12-06 – Next 23 · Pace 17 steg 6 – En avskjuten del flyger av i delens färg med lite fysik (ut från skeppet, uppåt och snurrande; riktningen är seedad) och blir efter 2,5 s en drop att plocka upp: master och roder blir plankor, segel, hjul och kanoner blir vrakdelar (Balance.PART_DROPS). Testat: nedre masten + högra hjulen gav 2 plankor och 2 vrakdelar. Delarna stör inga skepp medan de flyger.
+- 2026-12-06 – Next 24 · Pace 17 steg 7 – Spelarens skepp går sönder i samma delar och på samma sätt (tappar man masten blir man långsam på vatten, ett hjul drar åt sidan på land osv.), med ett meddelande och vibration när en del tappas. Fienderna skjuter inte än, så skadan kommer när de rammar: den tar på den del som vetter mot fienden (fören, aktern, en kanonsida eller ett hjulpar) – i testet gav en fiende på högersidan skada på högra kanonerna och skrovet. Lava skadar skrovet. Skrovets liv är som förut spelarens liv. Sjunker skeppet kommer man tillbaka med ett helt skepp.

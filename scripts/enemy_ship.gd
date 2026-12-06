@@ -167,7 +167,14 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	# Skada spelaren när fienden är ikapp (bordning/ramning)
 	if state == State.CHASE and player and global_position.distance_to(player.global_position) < contact_range:
-		Game.damage(contact_dps * delta)
+		# Skadan tar på spelarens del som vetter mot fienden (Pace 17 steg 7)
+		var toward: Vector3 = (global_position - player.global_position)
+		toward.y = 0.0
+		var at: Vector3 = player.global_position + toward.normalized() * 0.3 * _s / 0.2 + Vector3.UP * 0.1 * _s / 0.2
+		if player.has_method("take_hit"):
+			player.take_hit(contact_dps * delta, at)
+		else:
+			Game.damage(contact_dps * delta)
 		if not Game.is_player_safe() and Game.invulnerable_time == 0.0:
 			Game.rumble(0.2, 0.5, 0.1)
 

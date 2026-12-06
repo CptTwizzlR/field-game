@@ -206,8 +206,13 @@ func set_in_harbor(inside: bool) -> void:
 
 # --- Liv och reparation -------------------------------------------------------
 
+## true om spelarens skepp kan ta skada just nu (inte i säker zon eller skyddstid).
+func can_take_damage() -> bool:
+	return hp > 0.0 and invulnerable_time <= 0.0 and not is_player_safe()
+
+
 func damage(amount: float) -> void:
-	if hp <= 0.0 or invulnerable_time > 0.0 or is_player_safe():
+	if not can_take_damage():
 		return
 	hp = maxf(hp - amount, 0.0)
 	health_changed.emit(hp, MAX_HP)

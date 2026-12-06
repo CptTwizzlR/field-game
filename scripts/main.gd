@@ -408,6 +408,7 @@ func _on_player_sunk() -> void:
 	Game.message.emit("Skeppet sjönk! Lasten gick förlorad.")
 	Game.rumble(1.0, 1.0, 0.8)
 	_ship.teleport(Transform3D(Basis(Vector3.UP, START_YAW), _ship_start_position()))
+	_ship.restore_all_parts()  # börjar om med ett helt skepp
 	Game.heal_full()
 	Game.invulnerable_time = 3.0  # en stunds skydd så man hinner komma undan
 

@@ -114,6 +114,7 @@ var _part_nodes := {}   # del -> synliga noder (Pace 17)
 var _part_mats := {}    # "del/variant" -> material som mörknar med skadan
 var _smoke := {}        # del -> rök när den är skadad
 var _hit_zone: Area3D
+var _last_hit := ""     # senaste skrovhalvan som träffades (för hur skadan fördelas)
 var _zone_shapes := {}  # del -> träffzonens former
 ## Ungefär var varje del sitter (modellens mått) – för rök och delar som flyger av.
 const PART_SPOTS := {
@@ -142,6 +143,10 @@ func _ready() -> void:
 	if is_player:
 		Game.upgrades_changed.connect(apply_upgrades)
 		apply_upgrades()
+		# Skrovets liv är spelarens liv (Game.hp): håll delarna i takt med det
+		Game.health_changed.connect(func(hp: float, _max: float) -> void:
+			parts.set_hull(hp, _last_hit)
+			update_damage_look())
 	# Dumplings-besättning på däck – piraterna har egna färger (Pace 19 steg 5)
 	crew = DumplingCrewScript.new()
 	crew.name = "Crew"
@@ -411,6 +416,45 @@ func _throw_debris(id: String) -> void:
 			if main.has_method("_spawn_drop"):
 				main._spawn_drop(kind, piece.global_position)
 			piece.queue_free())
+
+
+## Spelarens skepp tar en träff (Pace 17 steg 7): delen vid `at` (världskoordinater) tar
+## skadan, och skrovets del går till Game.hp. Utan träffpunkt tar skrovet skadan.
+func take_hit(amount: float, at: Variant = null) -> void:
+	if not Game.can_take_damage():
+		return
+	var part: String = part_at(at) if at is Vector3 else "hull_back"
+	_last_hit = part if part in ShipParts.HULL else ""
+	var lost := []
+	var to_hull := parts.damage(part, amount, lost)
+	apply_lost_parts(lost)
+	if not lost.is_empty():
+		Game.message.emit("Du tappade %s!" % ", ".join(lost.map(func(id): return Balance.SHIP_PARTS[id].name.to_lower())))
+		Game.rumble(0.8, 1.0, 0.4)
+	Game.damage(to_hull)
+	update_damage_look()
+
+
+## Allt lagat och tillbaka på plats (t.ex. när skeppet börjar om efter att ha sjunkit).
+func restore_all_parts() -> void:
+	parts.repair_all()
+	restore_parts_look()
+
+
+## Visar alla delar som finns igen (efter reparation): delar med liv kvar syns och kan träffas.
+func restore_parts_look() -> void:
+	for id in _part_nodes:
+		if parts.is_gone(id):
+			continue
+		for node in _part_nodes[id]:
+			node.visible = true
+		for col in _zone_shapes.get(id, []):
+			col.set_deferred("disabled", false)
+	if not parts.is_gone("mast_upper"):
+		for node in _part_nodes.sail:
+			node.scale.y = 1.0
+			node.position.y = 3.6
+	update_damage_look()
 
 
 ## Hur fort skeppet går på vatten med de delar som finns kvar (1 = allt helt).
