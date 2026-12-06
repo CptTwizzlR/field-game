@@ -43,7 +43,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 16** · Pace 16 · Steg 5 – Tangentbord och mus
 - [ ] **Next 17** · Pace 16 · Steg 6 – Knappsymbolerna i HUD:en
 - [x] **Next 18** · Pace 17 · Steg 1 – Skepp i delar
-- [ ] **Next 19** · Pace 17 · Steg 2 – Träffzoner
+- [x] **Next 19** · Pace 17 · Steg 2 – Träffzoner
 - [ ] **Next 20** · Pace 17 · Steg 3 – Masten i två delar
 - [ ] **Next 21** · Pace 17 · Steg 4 – Hjul och roder
 - [ ] **Next 22** · Pace 17 · Steg 5 – Kanoner och skrov
@@ -436,7 +436,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 > **Till Claude Code:** Ett steg per push. Delarnas liv och effekter i balansfilen/data (Pace 14).
 
 - [x] Steg 1 – Skepp i delar: varje skepp byggs av ca 5–10 delar med eget liv: skrov (fram och bak), nedre mast, övre mast, segel, hjulen (vänster och höger), roder och kanonerna (vänster och höger sida). Ingen synlig ändring än.
-- [ ] Steg 2 – Träffzoner: en kula skadar den del den träffar. Skadade delar visar det (mörknar, rök, sprickor) innan de lossnar.
+- [x] Steg 2 – Träffzoner: en kula skadar den del den träffar. Skadade delar visar det (mörknar, rök, sprickor) innan de lossnar.
 - [ ] Steg 3 – Masten i två delar: övre masten kan knäckas på mitten (seglet blir mindre och skeppet långsammare på vatten), eller så skjuts hela masten av vid nedre delen (inget segel – mycket långsamt på vatten).
 - [ ] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
 - [ ] Steg 5 – Kanoner och skrov: en avskjuten kanonsida kan inte skjuta åt det hållet. När skrovets liv tar slut sjunker/förstörs skeppet som i dag.
@@ -778,3 +778,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 10 · Pace 20 steg 4 – Hamnön har en guldfärgad ring runt sig på minikartan och den stora kartan (där står också namnet "Hamnön" vid hamnens hus, och teckenförklaringen säger "Hamnön (säker zon)"). Kompassen pekar mot hamnen på ön och visar "Hamnön 85 m".
 - 2026-12-06 – Next 11 · Pace 20 steg 5 – Kontrollerat med nytt test tests/test_island.gd: alla 60 skatter finns och ingen ligger på eller runt ön, fienderna skapas minst 125 m från hamnen, en fiende som jagar ger upp när spelaren kommer upp på ön och kommer aldrig närmare än ca 48 m från öns mitt, och efter att ha sjunkit är skeppet tillbaka på ön. Sparfilen innehåller inga positioner (bara förråd, material, uppgraderingar, frö och kapten), så formatet ändrades inte och ingen migrering behövdes – exempelfilerna för version 1 och 2 laddas och man startar på ön i hamnen. Alla steg i Pace 20 är klara – väntar på Ottos test.
 - 2026-12-06 – Next 18 · Pace 17 steg 1 – Varje skepp har tio delar med eget liv (scripts/ship_parts.gd, klassen ShipParts): skrov fram och bak, nedre och övre mast, segel, hjul vänster och höger, roder och kanoner vänster och höger. Skrovets två halvor är skeppets liv (sjunker när det tar slut, som i dag); träffar på andra delar skadar delen och 40 % går även in i skrovet. Går nedre masten försvinner övre masten och seglet med den. Fiendernas delar är starkare/svagare efter fiendens liv. Liv och andelar står i Balance.SHIP_PARTS. Ingen synlig ändring än; nytt test tests/test_parts.gd.
+- 2026-12-06 – Next 19 · Pace 17 steg 2 – En kula skadar den del den träffar: masten, seglet och hjulen har osynliga träffzoner (nytt kollisionslager WorldScale.LAYER_HITZONE som bara kanonkulor letar efter, så masten krockar inte med träd), och skrovets träffpunkt avgör om det är fören, aktern, en kanonsida eller rodret. Skadade delar mörknar efter hur skadade de är och ryker (grå moln) under 60 % liv. Skrovet och masten är nu två delar var i modellen (ser likadant ut). Kanonkulans träffradie sänkt från 0,3 till 0,12 m – den gamla var bredare än hela skeppet i dumplingskala, så man kunde inte träffa en viss del; bredsidan träffar fortfarande fienderna i testet.

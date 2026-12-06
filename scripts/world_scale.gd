@@ -23,6 +23,9 @@ const LAYER_CAMERA_ONLY := 2
 ## Lager 3 = marken (terräng och havsbotten). Kameran krockar bara med marken, så att
 ## den inte dras ned i trädkronor och tak (Pace 15).
 const LAYER_GROUND := 3
+## Lager 4 = skeppens träffzoner (mast, segel, hjul): osynliga ytor som bara kanonkulor
+## letar efter, så att man kan skjuta av en mast utan att masten krockar med träd (Pace 17).
+const LAYER_HITZONE := 4
 
 ## Siktavstånd i vanlig kamerahöjd: där avståndsdimman blir helt tät (används även för
 ## biomernas dimma och växtligheten).

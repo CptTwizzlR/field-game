@@ -110,6 +110,17 @@ var _impact_timer := 0.0
 var _reset_requested := false
 
 var _model: Node3D
+var _part_nodes := {}   # del -> synliga noder (Pace 17)
+var _part_mats := {}    # "del/variant" -> material som mörknar med skadan
+var _smoke := {}        # del -> rök när den är skadad
+var _hit_zone: Area3D
+## Ungefär var varje del sitter (modellens mått) – för rök och delar som flyger av.
+const PART_SPOTS := {
+	"hull_front": Vector3(0, 0.7, -2.0), "hull_back": Vector3(0, 1.4, 1.7),
+	"mast_lower": Vector3(0, 1.8, -0.4), "mast_upper": Vector3(0, 4.4, -0.4), "sail": Vector3(0, 3.6, -0.3),
+	"wheel_left": Vector3(-1.4, -0.5, 0), "wheel_right": Vector3(1.4, -0.5, 0),
+	"rudder": Vector3(0, 0.0, 2.6), "cannons_left": Vector3(-1.3, 0.6, 0), "cannons_right": Vector3(1.3, 0.6, 0),
+}
 var _wheel_pivots: Array[Node3D] = []
 var _wheel_spin: Array[Node3D] = []
 
@@ -184,10 +195,8 @@ func apply_upgrades() -> void:
 # --- Modell (platshållare tills Blender-modellen finns) ---------------------
 
 func _build_model() -> void:
-	var wood := _material(hull_color)
-	var dark_wood := _material(Color(0.3, 0.2, 0.12))
-	var sail_cloth := _material(sail_color)
-	var rubber := _material(Color(0.12, 0.12, 0.12))
+	for id in Balance.SHIP_PARTS:
+		_part_nodes[id] = []
 
 	# Kollision för skrovet
 	var shape := CollisionShape3D.new()
@@ -202,25 +211,29 @@ func _build_model() -> void:
 	_model.scale = Vector3.ONE * _s
 	add_child(_model)
 
-	# Skrov
-	_add_mesh(_box_mesh(Vector3(2.4, 1.0, 5.0), wood), Vector3(0, 0.2, 0))
+	# Skrov i två halvor (fram och bak), så att de kan ta skada var för sig (Pace 17)
+	_add_part_mesh("hull_front", _box_mesh(Vector3(2.4, 1.0, 2.5), _part_mat("hull_front", hull_color)), Vector3(0, 0.2, -1.25))
+	_add_part_mesh("hull_back", _box_mesh(Vector3(2.4, 1.0, 2.5), _part_mat("hull_back", hull_color)), Vector3(0, 0.2, 1.25))
 	# Fören: ett prisma som pekar framåt (-Z)
 	var bow := PrismMesh.new()
 	bow.size = Vector3(2.4, 1.4, 1.0)
-	bow.material = wood
-	var bow_node := _add_mesh(bow, Vector3(0, 0.2, -3.2))
+	bow.material = _part_mat("hull_front", hull_color)
+	var bow_node := _add_part_mesh("hull_front", bow, Vector3(0, 0.2, -3.2))
 	bow_node.rotation_degrees = Vector3(-90, 0, 0)
 	# Reling och hytt i aktern
-	_add_mesh(_box_mesh(Vector3(2.5, 0.2, 5.0), dark_wood), Vector3(0, 0.8, 0))
-	_add_mesh(_box_mesh(Vector3(1.8, 0.9, 1.4), dark_wood), Vector3(0, 1.15, 1.7))
-	# Mast och segel
-	var mast := CylinderMesh.new()
-	mast.top_radius = 0.09
-	mast.bottom_radius = 0.12
-	mast.height = 5.0
-	mast.material = dark_wood
-	_add_mesh(mast, Vector3(0, 3.1, -0.4))
-	_add_mesh(_box_mesh(Vector3(2.8, 2.6, 0.05), sail_cloth), Vector3(0, 3.6, -0.3))
+	_add_part_mesh("hull_front", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_front", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, -1.25))
+	_add_part_mesh("hull_back", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, 1.25))
+	_add_part_mesh("hull_back", _box_mesh(Vector3(1.8, 0.9, 1.4), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 1.15, 1.7))
+	# Mast i två delar (nedre och övre) och segel
+	for m in [["mast_lower", 0.12, 0.105, 1.85], ["mast_upper", 0.105, 0.09, 4.35]]:
+		var mast := CylinderMesh.new()
+		mast.bottom_radius = m[1]
+		mast.top_radius = m[2]
+		mast.height = 2.5
+		mast.material = _part_mat(m[0], Color(0.3, 0.2, 0.12))
+		_add_part_mesh(m[0], mast, Vector3(0, m[3], -0.4))
+	_add_part_mesh("sail", _box_mesh(Vector3(2.8, 2.6, 0.05), _part_mat("sail", sail_color)), Vector3(0, 3.6, -0.3))
+	_build_hit_zones()
 
 	# Hjul: pivot (fjädring + rullning) med ett liggande cylindernät i
 	for mount: Vector3 in _wheel_mounts:
@@ -234,17 +247,136 @@ func _build_model() -> void:
 		wheel.top_radius = wheel_radius / _s  # pivoten är redan skalad
 		wheel.bottom_radius = wheel_radius / _s
 		wheel.height = 0.3
-		wheel.material = rubber
+		var side := "wheel_left" if mount.x < 0.0 else "wheel_right"
+		wheel.material = _part_mat(side, Color(0.12, 0.12, 0.12), "rubber")
 		var wheel_node := MeshInstance3D.new()
 		wheel_node.mesh = wheel
 		wheel_node.rotation_degrees = Vector3(0, 0, 90)
 		spin.add_child(wheel_node)
+		_part_nodes[side].append(wheel_node)
 		# Ett eker-block så att man ser att hjulet snurrar
 		var spoke := MeshInstance3D.new()
-		spoke.mesh = _box_mesh(Vector3(0.32, 0.7, 0.12), wood)
+		spoke.mesh = _box_mesh(Vector3(0.32, 0.7, 0.12), _part_mat(side, hull_color, "spoke"))
 		spin.add_child(spoke)
+		_part_nodes[side].append(spoke)
 		_wheel_pivots.append(pivot)
 		_wheel_spin.append(spin)
+
+
+## Ett material som hör till en del: mörknar när delen tar skada. `variant` skiljer
+## olika färger inom samma del (t.ex. trä och gummi på hjulen).
+func _part_mat(part: String, color: Color, variant: String = "") -> StandardMaterial3D:
+	var key := part + "/" + variant
+	if not _part_mats.has(key):
+		var mat := _material(color)
+		mat.set_meta("base_color", color)
+		_part_mats[key] = mat
+	return _part_mats[key]
+
+
+func _add_part_mesh(part: String, mesh: Mesh, pos: Vector3) -> MeshInstance3D:
+	var node := _add_mesh(mesh, pos)
+	_part_nodes[part].append(node)
+	return node
+
+
+## Osynliga träffzoner för masten, seglet och hjulen (lager LAYER_HITZONE): kanonkulor kan
+## träffa dem fast de inte krockar med något annat. Skrovet träffas via skeppets vanliga
+## kollisionslåda.
+func _build_hit_zones() -> void:
+	_hit_zone = Area3D.new()
+	_hit_zone.name = "HitZones"
+	_hit_zone.collision_layer = 1 << (WorldScale.LAYER_HITZONE - 1)
+	_hit_zone.collision_mask = 0
+	_hit_zone.monitoring = false
+	add_child(_hit_zone)
+	var mast := CylinderShape3D.new()
+	mast.radius = 0.35 * _s
+	mast.height = 5.0 * _s
+	_add_zone_shape(mast, Vector3(0, 3.1, -0.4) * _s)
+	var sail := BoxShape3D.new()
+	sail.size = Vector3(2.8, 2.6, 0.4) * _s
+	_add_zone_shape(sail, Vector3(0, 3.6, -0.3) * _s)
+	for mount: Vector3 in _wheel_mounts:
+		var wheel := SphereShape3D.new()
+		wheel.radius = 0.55 * _s
+		_add_zone_shape(wheel, Vector3(mount.x * 1.25, mount.y - suspension_rest, mount.z))
+
+
+func _add_zone_shape(shape: Shape3D, pos: Vector3) -> void:
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.position = pos
+	_hit_zone.add_child(col)
+
+
+## Vilken del en träff i punkten `at` (världskoordinater) gäller.
+func part_at(at: Vector3) -> String:
+	var p := global_transform.affine_inverse() * at / _s  # i modellens mått
+	var side := "left" if p.x < 0.0 else "right"
+	if p.y > 2.2:  # uppe i riggen
+		if absf(p.x) < 0.3:
+			return "mast_upper" if p.y > 3.4 else "mast_lower"
+		return "sail" if p.y < 5.0 else "mast_upper"
+	if p.y > 0.9 and absf(p.x) < 0.4 and absf(p.z + 0.4) < 0.5:
+		return "mast_lower"
+	if p.y < 0.0 and absf(p.x) > 0.8 and absf(absf(p.z) - 1.8) < 0.8:
+		return "wheel_" + side
+	if p.z > 2.2 and p.y < 0.5:
+		return "rudder"
+	if absf(p.x) > 0.9 and p.y > 0.35 and absf(p.z) < 1.9:
+		return "cannons_" + side
+	return "hull_front" if p.z < 0.0 else "hull_back"
+
+
+## Visar skadan: delens färg mörknar efter hur skadad den är, och skadade delar ryker.
+## Delar som är borta göms (det sköts av _on_part_lost).
+func update_damage_look() -> void:
+	for key in _part_mats:
+		var part: String = key.get_slice("/", 0)
+		var mat: StandardMaterial3D = _part_mats[key]
+		var health: float = parts.hp[part] / parts.max_hp[part]
+		mat.albedo_color = (mat.get_meta("base_color") as Color).lerp(Color(0.08, 0.06, 0.05), (1.0 - health) * 0.75)
+	for part in Balance.SHIP_PARTS:
+		var smoking: bool = parts.state(part) == "damaged"
+		if smoking and not _smoke.has(part):
+			_smoke[part] = _make_smoke(part)
+		elif not smoking and _smoke.has(part):
+			_smoke[part].queue_free()
+			_smoke.erase(part)
+
+
+## Rök från en skadad del (små grå moln som stiger).
+func _make_smoke(part: String) -> CPUParticles3D:
+	var smoke := CPUParticles3D.new()
+	smoke.amount = 6
+	smoke.lifetime = 1.6
+	smoke.local_coords = false
+	smoke.direction = Vector3.UP
+	smoke.spread = 15.0
+	smoke.initial_velocity_min = 0.3 * _s / 0.2
+	smoke.initial_velocity_max = 0.6 * _s / 0.2
+	smoke.gravity = Vector3.ZERO
+	smoke.scale_amount_min = 0.6
+	smoke.scale_amount_max = 1.2
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.06
+	mesh.height = 0.12
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.25, 0.24, 0.23, 0.55)
+	mesh.material = mat
+	smoke.mesh = mesh
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1, 1, 1, 1))
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	smoke.color_ramp = gradient
+	smoke.position = PART_SPOTS.get(part, Vector3.ZERO) * _s
+	add_child(smoke)
+	return smoke
 
 
 func _material(color: Color) -> StandardMaterial3D:

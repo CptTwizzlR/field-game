@@ -121,11 +121,16 @@ func _process(_delta: float) -> void:
 		_hp_fill.position.x = -1.15 * (1.0 - f)
 
 
-## Anropas av kanonkulor.
-func take_damage(amount: float, _from: Node3D = null) -> void:
+## Anropas av kanonkulor. `at` = träffpunkten (världskoordinater), som avgör vilken del
+## som tar skada (Pace 17). Utan träffpunkt tar skrovet skadan.
+func take_damage(amount: float, _from: Node3D = null, at: Variant = null) -> void:
 	if _sinking:
 		return
-	hp -= amount
+	var part: String = part_at(at) if at is Vector3 else "hull_back"
+	var lost := []
+	hp -= parts.damage(part, amount, lost)
+	parts.set_hull(hp, part if part in ShipParts.HULL else "")
+	update_damage_look()
 	if crew:
 		crew.bump(0.6)  # besättningen plattas till av träffen
 	_hp_bar.visible = true
