@@ -50,6 +50,19 @@ static func captain_look(choice: Dictionary) -> Dictionary:
 	return {"dough": color, "size": size}
 
 
+## Piraternas Dumplings (Pace 19 steg 5): mörkare, slitna färger så att de skiljer sig från
+## spelarens besättning. Varje fiende får en av färgsättningarna (kapten, segel, kanon, utkik).
+const PIRATE_PALETTES := [
+	[Color(0.62, 0.3, 0.26), Color(0.45, 0.43, 0.46), Color(0.5, 0.52, 0.34), Color(0.36, 0.33, 0.4)],
+	[Color(0.4, 0.38, 0.42), Color(0.6, 0.46, 0.3), Color(0.55, 0.3, 0.3), Color(0.44, 0.5, 0.42)],
+	[Color(0.46, 0.52, 0.36), Color(0.36, 0.33, 0.4), Color(0.62, 0.3, 0.26), Color(0.55, 0.5, 0.42)],
+]
+const PIRATE_HAT := Color(0.25, 0.08, 0.07)   ## Piratkaptenens hatt: mörkröd
+const PIRATE_VIEW_DISTANCE := WorldScale.DETAIL_DISTANCE  ## Ritas bara nära kameran
+
+var pirate := false        ## true = besättning på ett fiendeskepp
+var pirate_palette := 0    ## Vilken färgsättning (index i PIRATE_PALETTES, räknas runt)
+
 ## Varje Dumpling: roll, plats på däck (m), riktning (rad), degfärg, storlek (1 = vanlig)
 ## och ev. kaptenshatt. Färg och storlek är bara utseende (Pace 19 steg 3).
 const CREW := [
@@ -70,14 +83,22 @@ var _mats := {}
 
 
 func _ready() -> void:
-	for info in CREW:
-		_add_cat(_with_captain(info))
+	for i in CREW.size():
+		_add_cat(_with_captain(CREW[i], i))
 	_finish_parts()
-	Game.captain_changed.connect(_rebuild_captain)
+	if not pirate:
+		Game.captain_changed.connect(_rebuild_captain)
 
 
 ## Kaptenen (första i CREW) får färgen och storleken som valts på startskärmen.
-func _with_captain(info: Dictionary) -> Dictionary:
+## Pirater får i stället sin färgsättning.
+func _with_captain(info: Dictionary, index: int) -> Dictionary:
+	if pirate:
+		var merged := info.duplicate()
+		var palette: Array = PIRATE_PALETTES[absi(pirate_palette) % PIRATE_PALETTES.size()]
+		merged.dough = palette[index]
+		merged.hat_color = PIRATE_HAT
+		return merged
 	if info.role != "captain":
 		return info
 	var merged := info.duplicate()
@@ -88,7 +109,7 @@ func _with_captain(info: Dictionary) -> Dictionary:
 ## Bygger om kaptenen när valet ändras (startskärmen visar valet direkt på skeppet).
 func _rebuild_captain() -> void:
 	_cats[0].queue_free()
-	_add_cat(_with_captain(CREW[0]), 0)
+	_add_cat(_with_captain(CREW[0], 0), 0)
 	_finish_parts()
 
 
@@ -134,6 +155,8 @@ func _finish_parts() -> void:
 		mesh.surface_set_material(0, mat)
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
+		if pirate:
+			node.visibility_range_end = PIRATE_VIEW_DISTANCE  # små detaljer – bara nära
 		parent.add_child(node)
 	_tools.clear()
 
@@ -186,8 +209,9 @@ func _add_cat(info: Dictionary, index: int = -1) -> void:
 		_part(body, _sphere(0.011, 0.006), Vector3(x, 0.05, -0.062), Color(0.98, 0.62, 0.6),
 				Vector3(PI / 2.0 - 0.6, 0, x * -8.0))
 	if info.get("hat", false):  # kaptenens trekantshatt på knuten
-		_part(body, _cyl(0.06, 0.06, 0.012), Vector3(0, 0.13, 0), Color(0.08, 0.07, 0.07))
-		_part(body, _cyl(0.03, 0.035, 0.04), Vector3(0, 0.155, 0), Color(0.08, 0.07, 0.07))
+		var hat: Color = info.get("hat_color", Color(0.08, 0.07, 0.07))
+		_part(body, _cyl(0.06, 0.06, 0.012), Vector3(0, 0.13, 0), hat)
+		_part(body, _cyl(0.03, 0.035, 0.04), Vector3(0, 0.155, 0), hat)
 	if index >= 0:  # ersätter en befintlig (kaptenen när valet ändras)
 		_cats[index] = root
 		_heads[index] = body
@@ -202,6 +226,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	if ship == null:
 		return
+	if pirate and ship.freeze:
+		return  # fiendeskeppet sover långt bort – ingen idé att animera
 	# Luta utåt i svängar: mer ju fortare man svänger och kör
 	var yaw_rate := ship.angular_velocity.dot(ship.global_basis.y)
 	var speed := ship.linear_velocity.length()

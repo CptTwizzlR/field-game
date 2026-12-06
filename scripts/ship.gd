@@ -93,7 +93,8 @@ var is_player := true
 
 const CannonballScript := preload("res://scripts/cannonball.gd")
 const CatCrewScript := preload("res://scripts/cat_crew.gd")
-var crew: Node3D  ## Kattbesättningen på däck (bara spelarens skepp)
+var crew: Node3D  ## Dumplings-besättningen på däck
+var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 @export_group("Bredsida")
 @export var broadside_cooldown := Balance.BROADSIDE_COOLDOWN  ## Sekunder mellan två salvor per sida
 @export var cannonball_speed := Balance.CANNONBALL_SPEED
@@ -127,10 +128,13 @@ func _ready() -> void:
 	if is_player:
 		Game.upgrades_changed.connect(apply_upgrades)
 		apply_upgrades()
-		crew = CatCrewScript.new()
-		crew.name = "Crew"
-		crew.ship = self
-		add_child(crew)
+	# Dumplings-besättning på däck – piraterna har egna färger (Pace 19 steg 5)
+	crew = CatCrewScript.new()
+	crew.name = "Crew"
+	crew.ship = self
+	crew.pirate = not is_player
+	crew.pirate_palette = crew_palette
+	add_child(crew)
 
 
 ## Skalar om skeppets mått och fysik efter WorldScale.SHIP_SCALE, så att

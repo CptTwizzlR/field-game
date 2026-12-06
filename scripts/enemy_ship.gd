@@ -71,6 +71,7 @@ func set_difficulty(d: float) -> void:
 
 
 func _ready() -> void:
+	crew_palette = patrol_seed  # piratfärger efter fiendens frö (bara utseende)
 	super._ready()
 	contact_range *= _s
 	add_to_group("enemy")
@@ -120,6 +121,8 @@ func take_damage(amount: float, _from: Node3D = null) -> void:
 	if _sinking:
 		return
 	hp -= amount
+	if crew:
+		crew.bump(0.6)  # besättningen plattas till av träffen
 	_hp_bar.visible = true
 	state = State.CHASE  # blir arg när den blir beskjuten
 	if hp <= 0.0:
