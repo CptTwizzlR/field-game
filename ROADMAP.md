@@ -35,7 +35,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 8** · Pace 20 · Steg 2 – Flytta hamnen dit
 - [x] **Next 9** · Pace 20 · Steg 3 – Hemtrevligt
 - [x] **Next 10** · Pace 20 · Steg 4 – Kartan och kompassen
-- [ ] **Next 11** · Pace 20 · Steg 5 – Kontrollera skatter, fiender och sparfilen
+- [x] **Next 11** · Pace 20 · Steg 5 – Kontrollera skatter, fiender och sparfilen
 - [ ] **Next 12** · Pace 16 · Steg 1 – Ny knapplayout på kontrollen
 - [ ] **Next 13** · Pace 16 · Steg 2 – Sikte
 - [ ] **Next 14** · Pace 16 · Steg 3 – Tryckkänsligt
@@ -493,7 +493,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 2 – Flytta hamnen dit: dockan/hamnen och startplatsen ligger på ön. Hela ön är säker zon – fiender följer inte efter dit och skapas aldrig där.
 - [x] Steg 3 – Hemtrevligt: några träd, stenar och detaljer runt hamnen (t.ex. brygga, lyktor, tunnor) så att ön känns "lived in" och trygg.
 - [x] Steg 4 – Kartan och kompassen: ön syns tydligt på minikartan och den stora kartan, och kompassen pekar dit.
-- [ ] Steg 5 – Kontrollera att skatter, fiender och sparfilen fungerar med den nya hamnplatsen (gamla sparfiler flyttas rätt via migrering).
+- [x] Steg 5 – Kontrollera att skatter, fiender och sparfilen fungerar med den nya hamnplatsen (gamla sparfiler flyttas rätt via migrering).
 
 *När hamnen växer (Pace 6) byggs den ut på samma ö.*
 
@@ -536,7 +536,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Fart, acceleration, svängar, lastutrymme (Pace 3)
 
 ### Port / Bas
-- 🔴 Hamnen på en egen, liten ö – trygg fristad (Pace 20)
+- 🟢 Hamnen på en egen, liten ö – trygg fristad (Pace 20)
 - 🟢 Enkel docka/hamn som startpunkt (Pace 2)
 - 🟢 Säker zon (Pace 4)
 - 🔴 Dockan som Blender-modell (Pace 5)
@@ -776,3 +776,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 8 · Pace 20 steg 2 – Hamnen ligger på hamnön, på öns strand mot sundet och fastlandet, med bryggan ut i sundet. Skeppet startar (och kommer tillbaka efter att ha sjunkit) på en plan hamnplatta strax innanför, vänt ut mot fastlandet. Hela ön är säker zon: ingen skada, fiender ger upp jakten och håller sig ute i vattnet (i testet aldrig närmare än ca 40 m från öns mitt). Inlämning och hamnmenyn sker som förut i ringen vid bryggan. Inga skatter, ruiner, vrak eller gamla bryggor slumpas ut på eller runt ön; fiender skapas fortfarande minst 110 m från hamnen. Fastlandets vägar börjar som förut vid stranden mitt emot ön. Hamnplattan (HARBOR_PAD) står bredvid HOME_ISLAND i world.gd.
 - 2026-12-06 – Next 9 · Pace 20 steg 3 – Hamnön är hemtrevlig: 8 träd, 6 buskar och några stenar är handplacerade runt ön (inte slumpade, ISLAND_DECOR i main.gd), och vid hamnen finns tre lyktor som lyser varmt (vid bryggans början och slut och vid husdörren), tunnor och lådor vid förrådshuset, en bänk vid flaggan och några staketstolpar längs stranden (harbor.gd). Fortfarande fritt kring hamnen och ringen, och skeppet kör upp på ön från alla håll.
 - 2026-12-06 – Next 10 · Pace 20 steg 4 – Hamnön har en guldfärgad ring runt sig på minikartan och den stora kartan (där står också namnet "Hamnön" vid hamnens hus, och teckenförklaringen säger "Hamnön (säker zon)"). Kompassen pekar mot hamnen på ön och visar "Hamnön 85 m".
+- 2026-12-06 – Next 11 · Pace 20 steg 5 – Kontrollerat med nytt test tests/test_island.gd: alla 60 skatter finns och ingen ligger på eller runt ön, fienderna skapas minst 125 m från hamnen, en fiende som jagar ger upp när spelaren kommer upp på ön och kommer aldrig närmare än ca 48 m från öns mitt, och efter att ha sjunkit är skeppet tillbaka på ön. Sparfilen innehåller inga positioner (bara förråd, material, uppgraderingar, frö och kapten), så formatet ändrades inte och ingen migrering behövdes – exempelfilerna för version 1 och 2 laddas och man startar på ön i hamnen. Alla steg i Pace 20 är klara – väntar på Ottos test.
