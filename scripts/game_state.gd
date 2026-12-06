@@ -40,7 +40,8 @@ var upgrade_levels := {}
 ## dumpling_crew.gd. Bara utseende – nollställs inte av en ny omgång (det är ett eget val).
 var captain := {"color": "dough", "size": "medium"}
 var offers: Array[String] = []
-var player_in_harbor := false
+var player_in_harbor := false  ## Vid bryggan (inlämning och hamnmeny)
+var player_on_island := false  ## Någonstans på hamnön (Pace 20)
 var using_gamepad := false    ## true om senaste inmatningen kom från en handkontroll
 
 
@@ -75,6 +76,7 @@ func reset() -> void:
 	hp = MAX_HP
 	invulnerable_time = 0.0
 	player_in_harbor = false
+	player_on_island = false
 	inventory_changed.emit()
 	health_changed.emit(hp, MAX_HP)
 	upgrades_changed.emit()
@@ -187,6 +189,15 @@ func lose_cargo() -> void:
 	inventory_changed.emit()
 
 
+func set_on_island(inside: bool) -> void:
+	player_on_island = inside
+
+
+## true i den säkra zonen: hela hamnön (och hamnen). Ingen skada, och fiender ger upp.
+func is_player_safe() -> bool:
+	return player_in_harbor or player_on_island
+
+
 func set_in_harbor(inside: bool) -> void:
 	if inside != player_in_harbor:
 		player_in_harbor = inside
@@ -196,7 +207,7 @@ func set_in_harbor(inside: bool) -> void:
 # --- Liv och reparation -------------------------------------------------------
 
 func damage(amount: float) -> void:
-	if hp <= 0.0 or invulnerable_time > 0.0 or player_in_harbor:
+	if hp <= 0.0 or invulnerable_time > 0.0 or is_player_safe():
 		return
 	hp = maxf(hp - amount, 0.0)
 	health_changed.emit(hp, MAX_HP)

@@ -236,8 +236,8 @@ func _build_piers() -> void:
 			break
 		var p := Vector2(_rng.randf_range(-limit, limit), _rng.randf_range(-limit, limit))
 		var h: float = world.height_at(p.x, p.y)
-		if absf(h - 0.3) > 0.25 or p.distance_to(start) < 80.0:
-			continue  # precis vid strandkanten, inte vid hamnen
+		if absf(h - 0.3) > 0.25 or p.distance_to(start) < 80.0 or world.on_home_island(p.x, p.y, 12.0):
+			continue  # precis vid strandkanten, inte vid hamnen eller på hamnön
 		# Riktning ut mot vattnet: åt det håll marken sluttar nedåt
 		var gx: float = world.height_at(p.x + 3.0, p.y) - world.height_at(p.x - 3.0, p.y)
 		var gz: float = world.height_at(p.x, p.y + 3.0) - world.height_at(p.x, p.y - 3.0)

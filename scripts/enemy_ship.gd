@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 	# Skada spelaren när fienden är ikapp (bordning/ramning)
 	if state == State.CHASE and player and global_position.distance_to(player.global_position) < contact_range:
 		Game.damage(contact_dps * delta)
-		if not Game.player_in_harbor and Game.invulnerable_time == 0.0:
+		if not Game.is_player_safe() and Game.invulnerable_time == 0.0:
 			Game.rumble(0.2, 0.5, 0.1)
 
 
@@ -167,10 +167,10 @@ func _update_state() -> void:
 	var dist := global_position.distance_to(player.global_position)
 	match state:
 		State.PATROL:
-			if dist < detect_range and not Game.player_in_harbor:
+			if dist < detect_range and not Game.is_player_safe():
 				state = State.CHASE
 		State.CHASE:
-			if dist > give_up_range or Game.player_in_harbor or Game.invulnerable_time > 0.0:
+			if dist > give_up_range or Game.is_player_safe() or Game.invulnerable_time > 0.0:
 				state = State.PATROL
 				_pick_waypoint()
 

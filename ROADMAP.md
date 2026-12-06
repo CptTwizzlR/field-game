@@ -32,7 +32,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 5** · Pace 19 · Steg 5 – Piraterna är Dumplings
 - [x] **Next 6** · Pace 19 · Steg 6 – Byt namn i koden och texten
 - [x] **Next 7** · Pace 20 · Steg 1 – Skapa ön
-- [ ] **Next 8** · Pace 20 · Steg 2 – Flytta hamnen dit
+- [x] **Next 8** · Pace 20 · Steg 2 – Flytta hamnen dit
 - [ ] **Next 9** · Pace 20 · Steg 3 – Hemtrevligt
 - [ ] **Next 10** · Pace 20 · Steg 4 – Kartan och kompassen
 - [ ] **Next 11** · Pace 20 · Steg 5 – Kontrollera skatter, fiender och sparfilen
@@ -490,7 +490,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 > **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg.
 
 - [x] Steg 1 – Skapa ön: en egen, ganska liten ö med vatten runt om nära startområdet – ett medvetet undantag från att resten av världen är sammanhängande land. Lagom avstånd till fastlandet så att man snabbt kommer ut på äventyr. Storlek och avstånd i balansfilen/tabell.
-- [ ] Steg 2 – Flytta hamnen dit: dockan/hamnen och startplatsen ligger på ön. Hela ön är säker zon – fiender följer inte efter dit och skapas aldrig där.
+- [x] Steg 2 – Flytta hamnen dit: dockan/hamnen och startplatsen ligger på ön. Hela ön är säker zon – fiender följer inte efter dit och skapas aldrig där.
 - [ ] Steg 3 – Hemtrevligt: några träd, stenar och detaljer runt hamnen (t.ex. brygga, lyktor, tunnor) så att ön känns "lived in" och trygg.
 - [ ] Steg 4 – Kartan och kompassen: ön syns tydligt på minikartan och den stora kartan, och kompassen pekar dit.
 - [ ] Steg 5 – Kontrollera att skatter, fiender och sparfilen fungerar med den nya hamnplatsen (gamla sparfiler flyttas rätt via migrering).
@@ -773,3 +773,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Planering – Next har nu fasta nummer: klara rader bockas av och ligger kvar (Next 1–5 klara), numren ändras aldrig. "Kör nästa" = första obockade raden.
 - 2026-12-06 – Next 6 · Pace 19 steg 6 – Namnbyte: scripts/cat_crew.gd heter nu dumpling_crew.gd (DumplingCrewScript i ship.gd, _dumplings/_bodies inuti), och kommentarerna säger dumplingskala/dumplingbåt i stället för kattskala/kattbåt/kattfart. Inga synliga texter i HUD eller menyer sa "katt". Factions djurart "katt" (data/factions/blue.tres) ligger kvar, eftersom Factions ska vara djur. Alla steg i Pace 19 är klara – väntar på Ottos test.
 - 2026-12-06 – Next 7 · Pace 20 steg 1 – Hamnön finns: en egen, ganska liten ö i havet söder om hamnen, ca 25 m i radie med några vikar och uddar (inte rund), gräs och låga kullar (upp till ca 4 m). Sundet till fastlandet är ca 44 m, ungefär 10 s i startfarten. Nära ön ersätts landet av öns egen jämnt sluttande form, så att stranden blir lika flack som fastlandets (högst ca 30°) – skeppet kör upp på ön från vattnet från alla 8 testade håll. Inga floder eller insjöar på ön. Plats, storlek, form och lutning står i tabellen HOME_ISLAND i world.gd. Hamnen ligger fortfarande på fastlandet – den flyttas i steg 2.
+- 2026-12-06 – Next 8 · Pace 20 steg 2 – Hamnen ligger på hamnön, på öns strand mot sundet och fastlandet, med bryggan ut i sundet. Skeppet startar (och kommer tillbaka efter att ha sjunkit) på en plan hamnplatta strax innanför, vänt ut mot fastlandet. Hela ön är säker zon: ingen skada, fiender ger upp jakten och håller sig ute i vattnet (i testet aldrig närmare än ca 40 m från öns mitt). Inlämning och hamnmenyn sker som förut i ringen vid bryggan. Inga skatter, ruiner, vrak eller gamla bryggor slumpas ut på eller runt ön; fiender skapas fortfarande minst 110 m från hamnen. Fastlandets vägar börjar som förut vid stranden mitt emot ön. Hamnplattan (HARBOR_PAD) står bredvid HOME_ISLAND i world.gd.

@@ -40,7 +40,8 @@ const HOME := Vector2(0, 40)
 const HOME_LAND_RADIUS := 230.0     ## Runt hemmet är det garanterat land …
 const HOME_SEA := Vector2(0, -160)  ## … och söder om det garanterat hav, så att hamnen får en kust
 
-## Hamnön (Pace 20): en egen, ganska liten ö i havet söder om hemmet – ett medvetet undantag
+## Hamnön (Pace 20): en egen, ganska liten ö ute i havet utanför fastlandets kust (åt -Z från
+## hemmet) – ett medvetet undantag
 ## från att resten av världen är sammanhängande land. Ändra här för att flytta eller ändra den.
 ## center = öns mitt
 ## radius = avstånd (m) från mitten till stranden (i snitt)
@@ -49,6 +50,11 @@ const HOME_SEA := Vector2(0, -160)  ## … och söder om det garanterat hav, så
 ##          runt ön; fastlandets kuster är ungefär lika flacka)
 ## blend  = hur långt ut (m) öns form gäller – därutanför tar den vanliga världen över, så att
 ##          sundet till fastlandet (ca 45 m, ca 10 s i startfarten) förblir öppet vatten
+## Hamnplattan: plan mark där skeppet startar, strax innanför hamnen på ön.
+## inland = hur långt in från stranden hamnen ligger (m), back = hur mycket längre in plattans
+## mitt ligger (så att bryggan når ut i vattnet), height = markhöjden,
+## inner/outer = helt plant inom / övergång ut till (m).
+const HARBOR_PAD := {"inland": 2.0, "back": 4.0, "height": 0.6, "inner": 4.0, "outer": 8.0}
 const HOME_ISLAND := {"center": Vector2(0, -124), "radius": 25.0, "shape": 0.25, "slope": 0.008, "blend": 58.0}
 
 ## Underlag: hur marken påverkar körningen på land. 1.0 = som vanligt.
@@ -245,6 +251,10 @@ func height_at(x: float, z: float) -> float:
 		if inland > 0.0:
 			h += _biome_shape(x, z, inland)
 		h = _carve_water(x, z, h, land)
+	# Hamnplattan på ön: plan mark runt hamnen så att skeppet står still vid start
+	var pad := Vector2(x, z).distance_to(island_harbor_pos() - _toward_mainland() * HARBOR_PAD.back)
+	if pad < HARBOR_PAD.outer:
+		h = lerpf(HARBOR_PAD.height, h, smoothstep(HARBOR_PAD.inner, HARBOR_PAD.outer, pad))
 	return h
 
 
@@ -404,9 +414,22 @@ func random_land_point(rng: RandomNumberGenerator, min_height: float = 0.7) -> V
 	var limit := WorldScale.world_limit() * EDGE_OCEAN
 	for attempt in 200:
 		var p := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
-		if height_at(p.x, p.y) >= min_height and is_good_spot(p.x, p.y):
-			return p
+		if height_at(p.x, p.y) >= min_height and is_good_spot(p.x, p.y) and not on_home_island(p.x, p.y, 10.0):
+			return p  # hamnön är reserverad för hamnen
 	return Vector2.INF
+
+
+## Hamnens plats på ön: på öns strand mot sundet och fastlandet, en bit upp på land.
+func island_harbor_pos() -> Vector2:
+	var c: Vector2 = HOME_ISLAND.center
+	var dir := _toward_mainland()
+	var r := island_radius_toward(c.x + dir.x, c.y + dir.y)  # öns radie åt det hållet
+	return c + dir * (r - HARBOR_PAD.inland)
+
+
+## Riktningen från ön mot fastlandet (hemmet).
+func _toward_mainland() -> Vector2:
+	return (HOME - HOME_ISLAND.center).normalized()
 
 
 ## Strandkanten: går från `from` i riktningen `dir` tills land blir hav.

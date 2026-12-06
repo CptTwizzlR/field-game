@@ -25,6 +25,8 @@ const WATER_LEVEL := 0.0
 ## havet åt -Z. Skeppet startar en bit upp på land i hamnen.
 var HARBOR_POS := Vector2(0, -38)
 var SHIP_START := Vector2(0, -32)
+## Skeppet startar vänt ut mot sundet och fastlandet (+Z; skeppets framåt är -Z, så PI)
+const START_YAW := PI
 const TREASURE_MIN_DIST_HARBOR := 22.0
 const WRECK_MIN_DEPTH := 2.6         ## Sjunkna vrak med skatter ligger minst så här djupt
 const ENEMY_MIN_DIST_HARBOR := 110.0  ## Fiender dyker upp en bit från hamnen
@@ -51,14 +53,17 @@ func _ready() -> void:
 	_add_sun()
 	world = WorldScript.new()
 	world.name = "World"
-	# Hamnen vid stranden, skeppet 4 m upp på land
-	HARBOR_POS = world.find_shore(world.HOME, Vector2(0, -1)) + Vector2(0, 2)
-	SHIP_START = HARBOR_POS + Vector2(0, 4)  # inne i hamnens zon (radie 6 m)
-	# Vägarna planeras innan terrängen byggs, så att marken får vägfärg
+	# Hamnen ligger på hamnön (Pace 20), på öns strand mot fastlandet; skeppet startar
+	# 4 m upp på land (på hamnplattan), inne i hamnens zon (radie 6 m)
+	HARBOR_POS = world.island_harbor_pos()
+	SHIP_START = HARBOR_POS - world._toward_mainland() * 4.0
+	# Vägarna planeras innan terrängen byggs, så att marken får vägfärg. De börjar vid
+	# fastlandets strand mitt emot ön.
+	var mainland_shore: Vector2 = world.find_shore(world.HOME, Vector2(0, -1))
 	settlements = SettlementsScript.new()
 	settlements.name = "Settlements"
 	settlements.world = world
-	settlements.start = HARBOR_POS + Vector2(0, 20)
+	settlements.start = mainland_shore + Vector2(0, 22)
 	settlements.plan_roads()
 	world.roads = settlements
 	add_child(world)
@@ -102,6 +107,12 @@ func _ready() -> void:
 		start.ship = ship
 		start.hud = hud
 		add_child(start)
+
+
+## Hela hamnön är säker zon (Pace 20): ingen skada, och fiender följer inte efter dit.
+func _physics_process(_delta: float) -> void:
+	if _ship:
+		Game.set_on_island(world.on_home_island(_ship.global_position.x, _ship.global_position.z, 3.0))
 
 
 ## Markens höjd i en punkt (frågar världen).
@@ -193,8 +204,9 @@ func _add_obstacles() -> void:
 
 ## Placerar en ruin om det finns plats (inte i hamnen, inte ovanpå en annan ruin).
 func _place_ruin(kind: String, p: Vector2, y: float, rng: RandomNumberGenerator) -> bool:
-	if p.distance_to(HARBOR_POS) < 22.0 or settlements.road_distance(p.x, p.y) < 6.0:
-		return false
+	if p.distance_to(HARBOR_POS) < 22.0 or settlements.road_distance(p.x, p.y) < 6.0 \
+			or world.on_home_island(p.x, p.y, 12.0):
+		return false  # inte i hamnen, på vägar eller på hamnön
 	var built: Array = Ruins.build(kind, rng)
 	var size: float = built[1]
 	if _near_obstacle(p.x, p.y, size):
@@ -213,6 +225,7 @@ func _add_harbor() -> void:
 	harbor.name = "Harbor"
 	harbor.set_script(HarborScript)
 	harbor.position = Vector3(HARBOR_POS.x, 0.0, HARBOR_POS.y)
+	harbor.rotation.y = PI  # bryggan pekar ut i sundet, mot fastlandet (+Z)
 	add_child(harbor)
 
 
@@ -233,8 +246,8 @@ func _spawn_treasure() -> void:
 				z = lp.y
 		elif height_at(x, z) > -WRECK_MIN_DEPTH:
 			continue  # vraken ligger på botten, så djupt att de är under ytan
-		if Vector2(x, z).distance_to(HARBOR_POS) < TREASURE_MIN_DIST_HARBOR:
-			continue
+		if Vector2(x, z).distance_to(HARBOR_POS) < TREASURE_MIN_DIST_HARBOR or world.on_home_island(x, z, 15.0):
+			continue  # inga skatter på eller runt hamnön
 		if _near_obstacle(x, z) or not world.is_good_spot(x, z, 25.0):
 			continue
 		var h := height_at(x, z)
@@ -308,7 +321,10 @@ func _spawn_enemy(max_dist: float = INF) -> void:
 	enemy.position = pos
 	enemy.rotation.y = rng.randf() * TAU
 	enemy.home = pos
-	enemy.harbor_pos = Vector3(HARBOR_POS.x, 0, HARBOR_POS.y)
+	# Fienderna håller sig borta från hela hamnön (säker zon)
+	var island: Vector2 = world.HOME_ISLAND.center
+	enemy.harbor_pos = Vector3(island.x, 0, island.y)
+	enemy.harbor_radius = world.HOME_ISLAND.radius * (1.0 + world.HOME_ISLAND.shape) + 4.0
 	enemy.player = _ship
 	enemy.patrol_seed = SeededRandom.stream("patrol").randi()  # egen patrullslump per fiende
 	# Lättare fiender nära hamnen, svårare längre ut
@@ -356,7 +372,7 @@ func _on_player_sunk() -> void:
 	Game.lose_cargo()
 	Game.message.emit("Skeppet sjönk! Lasten gick förlorad.")
 	Game.rumble(1.0, 1.0, 0.8)
-	_ship.teleport(Transform3D(Basis.IDENTITY, _ship_start_position()))
+	_ship.teleport(Transform3D(Basis(Vector3.UP, START_YAW), _ship_start_position()))
 	Game.heal_full()
 	Game.invulnerable_time = 3.0  # en stunds skydd så man hinner komma undan
 
@@ -371,6 +387,7 @@ func _add_ship() -> RigidBody3D:
 	ship.add_to_group("player")
 	ship.set_script(ShipScript)
 	ship.position = _ship_start_position()
+	ship.rotation.y = START_YAW
 	add_child(ship)
 	return ship
 
