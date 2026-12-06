@@ -3,16 +3,72 @@
 Spelets uppdateringar kallas **Pace** (Pace 1, Pace 2 …). Varje Pace är en spelbar
 version som publiceras på GitHub Pages när den är klar.
 
-> **Till Claude Code:** Läs den här filen innan du börjar jobba. Implementera uppgifterna i
-> den Pace som har status 🔨 *Pågår*, uppifrån och ned. Bocka av (`- [x]`) varje uppgift när
+> **Till Claude Code:** Läs den här filen innan du börjar jobba. Jobba efter listan **Next** nedan –
+> "kör Next 1" = översta raden. Pacerna visar samma steg sorterade per område. Bocka av (`- [x]`) varje uppgift när
 > den fungerar och är pushad, och skriv en kort rad i *Logg* längst ned. Lägg inte till egna
 > uppgifter i en Pace – föreslå dem under *Idéer (parkerade)* i stället. Uppdatera även
 > statusen (🟢/🟡/🔴) under *Funktioner per kategori* när en uppgift blir klar.
 
 ## Status-nycklar
 - 📝 Planerad – beskriven men inte påbörjad
-- 🔨 Pågår – den här jobbar vi med nu (bara **en** Pace åt gången)
+- 🔨 Pågår – minst ett steg är klart eller står först i Next
 - ✅ Klar – allt avbockat, testat och publicerat
+
+---
+
+## Next – i tur och ordning
+
+> **Till Claude Code:** Det här är arbetskön. **"Kör Next 1"** betyder: gör den översta raden.
+> ("Kör Next 1–3" = de tre översta, en push per rad.) Detaljerna står i respektive Pace.
+> När en rad är klar och pushad: bocka av steget i dess Pace, **ta bort raden här** (resten flyttas
+> upp ett snäpp), och skriv en rad i *Logg*. Lägg aldrig till eller flytta rader i Next själv – det
+> gör chatten när Otto släpper nya uppdateringar.
+
+1. **Pace 19 · Steg 1** – Dumpling-platshållare
+2. **Pace 19 · Steg 2** – Squishiga rörelser
+3. **Pace 19 · Steg 3** – Färger och storlekar
+4. **Pace 19 · Steg 4** – Välj din Dumpling
+5. **Pace 19 · Steg 5** – Piraterna är Dumplings
+6. **Pace 19 · Steg 6** – Byt namn i koden och texten
+7. **Pace 20 · Steg 1** – Skapa ön
+8. **Pace 20 · Steg 2** – Flytta hamnen dit
+9. **Pace 20 · Steg 3** – Hemtrevligt
+10. **Pace 20 · Steg 4** – Kartan och kompassen
+11. **Pace 20 · Steg 5** – Kontrollera skatter, fiender och sparfilen
+12. **Pace 16 · Steg 1** – Ny knapplayout på kontrollen
+13. **Pace 16 · Steg 2** – Sikte
+14. **Pace 16 · Steg 3** – Tryckkänsligt
+15. **Pace 16 · Steg 4** – Släpp för att skjuta
+16. **Pace 16 · Steg 5** – Tangentbord och mus
+17. **Pace 16 · Steg 6** – Knappsymbolerna i HUD:en
+18. **Pace 17 · Steg 1** – Skepp i delar
+19. **Pace 17 · Steg 2** – Träffzoner
+20. **Pace 17 · Steg 3** – Masten i två delar
+21. **Pace 17 · Steg 4** – Hjul och roder
+22. **Pace 17 · Steg 5** – Kanoner och skrov
+23. **Pace 17 · Steg 6** – Avskjutna delar flyger av och blir plankor/vrakdelar
+24. **Pace 17 · Steg 7** – Ditt eget skepp går sönder i delar
+25. **Pace 17 · Steg 8** – Skadeöversikt i HUD
+26. **Pace 17 · Steg 9** – Reparera delar
+27. **Pace 10 · Steg 1** – Delsystem
+28. **Pace 10 · Steg 2** – Varje del har nivå 1–4 med värden
+29. **Pace 10 · Steg 3** – Däck presterar olika på olika underlag
+30. **Pace 10 · Steg 4** – Segel och skrov presterar olika på olika slags vatten
+31. **Pace 10 · Steg 5** – Pansar, ramm och lastrum
+32. **Pace 10 · Steg 6** – Hamnmeny för skeppet
+33. **Pace 10 · Steg 7** – Delarna syns på skeppet
+34. **Pace 6 · Steg 1** – Hamnuppgraderingar
+35. **Pace 6 · Steg 2** – Hamnnivå som sparas och syns
+36. **Pace 6 · Steg 3** – Första NPC-handlaren
+37. **Pace 6 · Steg 4** – Handel med NPC
+38. **Pace 6 · Steg 5** – Eget sortiment per handlare
+39. **Pace 5 · Steg 1** – Spelarens piratskepp med hjul som Blender-modell
+40. **Pace 5 · Steg 2** – Dumplings-besättningen som Blender-modeller
+41. **Pace 5 · Steg 3** – Dockan/hamnen som Blender-modell
+42. **Pace 5 · Steg 4** – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
+
+*Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
+Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
 
 ---
 
@@ -153,10 +209,10 @@ balansen är lätt att justera.*
 
 *Världens skala, biomer och stämning ligger i Pace 9 – Världen.*
 
-- [ ] Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för en kattbesättning
-- [ ] Dumplings-besättningen som Blender-modeller (ersätter platshållarna från Pace 19)
-- [ ] Dockan/hamnen som Blender-modell
-- [ ] Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
+- [ ] Steg 1 – Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för en kattbesättning
+- [ ] Steg 2 – Dumplings-besättningen som Blender-modeller (ersätter platshållarna från Pace 19)
+- [ ] Steg 3 – Dockan/hamnen som Blender-modell
+- [ ] Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
 
 ---
 
@@ -164,11 +220,11 @@ balansen är lätt att justera.*
 **Mål:** Hamnen ska kännas levande och värd att investera i.
 **Klart när:** Man kan uppgradera hamnen och då dyker en ny handlare upp som köper/säljer något annat.
 
-- [ ] Hamnuppgraderingar: en egen meny vid dockan där man lägger skatter på hamnen (inte på skeppet)
-- [ ] Hamnnivå som sparas och syns (t.ex. nivå 1–3)
-- [ ] Första NPC-handlaren låses upp vid hamnnivå 2 och står synligt i hamnen
-- [ ] Handel med NPC: köp och sälj varor (t.ex. sälj cargo och vrakdelar, köp reservdelar)
-- [ ] Varje handlare har ett eget sortiment, så nya handlare ger nya möjligheter
+- [ ] Steg 1 – Hamnuppgraderingar: en egen meny vid dockan där man lägger skatter på hamnen (inte på skeppet)
+- [ ] Steg 2 – Hamnnivå som sparas och syns (t.ex. nivå 1–3)
+- [ ] Steg 3 – Första NPC-handlaren låses upp vid hamnnivå 2 och står synligt i hamnen
+- [ ] Steg 4 – Handel med NPC: köp och sälj varor (t.ex. sälj cargo och vrakdelar, köp reservdelar)
+- [ ] Steg 5 – Varje handlare har ett eget sortiment, så nya handlare ger nya möjligheter
 
 ---
 
@@ -265,13 +321,13 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 **Mål:** Skeppet byggs av delar som kan uppgraderas, i Black Flag-anda (se *Skeppets delar* ovan).
 **Klart när:** Otto kan uppgradera rörelse-, försvars- och lastdelar vid hamnen och märka skillnad – och olika däck/segel/skrov passar olika biomer.
 
-- [ ] Delsystem: skeppet har platser för däck, drivlina, segel, skrov, roder, pansar, ramm och lastrum
-- [ ] Varje del har nivå 1–4 med värden (fart, acceleration, svängradie, grepp, liv …) i en tabell
-- [ ] Däck presterar olika på olika underlag (t.ex. bra i öken, dåligt i snö)
-- [ ] Segel och skrov presterar olika på olika slags vatten
-- [ ] Pansar ger mer liv, ramm ger skada vid kollision, lastrum ger större last
-- [ ] Hamnmeny för skeppet: se alla delar, uppgradera och jämför värden före/efter
-- [ ] Delarna syns på skeppet (åtminstone olika färg/form som placeholder)
+- [ ] Steg 1 – Delsystem: skeppet har platser för däck, drivlina, segel, skrov, roder, pansar, ramm och lastrum
+- [ ] Steg 2 – Varje del har nivå 1–4 med värden (fart, acceleration, svängradie, grepp, liv …) i en tabell
+- [ ] Steg 3 – Däck presterar olika på olika underlag (t.ex. bra i öken, dåligt i snö)
+- [ ] Steg 4 – Segel och skrov presterar olika på olika slags vatten
+- [ ] Steg 5 – Pansar ger mer liv, ramm ger skada vid kollision, lastrum ger större last
+- [ ] Steg 6 – Hamnmeny för skeppet: se alla delar, uppgradera och jämför värden före/efter
+- [ ] Steg 7 – Delarna syns på skeppet (åtminstone olika färg/form som placeholder)
 
 ---
 
@@ -568,9 +624,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ## Så jobbar vi med roadmapen
 1. **Otto + Claude (chatten)** planerar. Nya idéer hamnar först som *Väntande uppdateringar* – de
    finns **inte** i repot (bara i Claude-projektet och på roadmap-sidan), så Claude Code ser dem inte.
-   När Otto säger "släpp" flyttar chatten in dem här i en enda commit, och bara till Pacer som är
-   📝 Planerade – aldrig in i en Pace som är 🔨 Pågår.
-2. **Claude Code** implementerar Pacen som är 🔨, en uppgift i taget, pushar och bockar av.
+   När Otto säger "släpp" skriver chatten in stegen i en Pace **och lägger dem sist i Next** (eller
+   där Otto vill), i en enda commit. Chatten ändrar aldrig ett steg som står först i Next.
+2. **Claude Code** gör det Otto säger, t.ex. "kör Next 1" – ett steg per push – bockar av i Pacen och tar bort raden ur Next.
 3. **Otto** testar webbversionen. När allt funkar sätts Pacen till ✅ och nästa till 🔨.
 
 4. **Fördjupa innan du lägger till.** Ett system ska kännas riktigt roligt innan nästa påbörjas.
@@ -707,3 +763,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-30 – Pace 18 justering (Ottos önskan: tilta upp mer inzoomat) – Egen tilt upp mot horisonten får nu vara 32° (tilt_extra_up; mot rakt uppifrån fortfarande 25°), och taket för vinkeln är höjt från 70° till 80° (tilt_max). Helt inzoomat kan man alltså tilta från 50° till 80° – nästan en vy bakom skeppet ut mot horisonten. Kameran vrider sig nu runt skeppet på samma avstånd när man tiltar (avståndet bestäms av zoomen), i stället för att åka längre bort. Inga blå skärmar i 224 vyer med full tilt uppåt.
 - 2026-11-30 – Pace 18 justering (Ottos önskan: se mer framför skeppet fullt inzoomat) – Zoomens vinkel helt inzoomat höjd från 50° till 65° från lodrätt (tilt_close), så att kameran är vinklad mer framåt och man ser fram mot horisonten utan att tilta själv. Övergången till max utzoomat (25°) är fortfarande jämn, så startläget (8 m) blir 48° i stället för 39°. Egen tilt uppåt räcker till 80°.
 - 2026-12-06 – Planering – Släppt från Väntande: Dumplings i stället för katter (Pace 19) och hamnön (Pace 20).
+- 2026-12-06 – Planering – Ny arbetskö **Next**: alla steg i en lång lista i tur och ordning (42 steg). "Kör Next 1" = översta raden. Pace 5, 6 och 10 fick stegnummer.
