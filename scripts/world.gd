@@ -40,6 +40,17 @@ const HOME := Vector2(0, 40)
 const HOME_LAND_RADIUS := 230.0     ## Runt hemmet är det garanterat land …
 const HOME_SEA := Vector2(0, -160)  ## … och söder om det garanterat hav, så att hamnen får en kust
 
+## Hamnön (Pace 20): en egen, ganska liten ö i havet söder om hemmet – ett medvetet undantag
+## från att resten av världen är sammanhängande land. Ändra här för att flytta eller ändra den.
+## center = öns mitt
+## radius = avstånd (m) från mitten till stranden (i snitt)
+## shape  = hur oregelbunden kusten är (0 = rund, 0,25 = några vikar och uddar)
+## slope  = hur fort marken sluttar mot vattnet (lägre = flackare strand och grundare vatten
+##          runt ön; fastlandets kuster är ungefär lika flacka)
+## blend  = hur långt ut (m) öns form gäller – därutanför tar den vanliga världen över, så att
+##          sundet till fastlandet (ca 45 m, ca 10 s i startfarten) förblir öppet vatten
+const HOME_ISLAND := {"center": Vector2(0, -124), "radius": 25.0, "shape": 0.25, "slope": 0.008, "blend": 58.0}
+
 ## Underlag: hur marken påverkar körningen på land. 1.0 = som vanligt.
 ## grip = grepp i sidled (lägre = mer glid), speed = toppfart/dragkraft,
 ## turn = svänghastighet, drag = rullmotstånd.
@@ -193,7 +204,31 @@ func land_value(x: float, z: float) -> float:
 	# Land runt hemmet och hav söder om det, så att hamnen får en strand
 	v += (1.0 - smoothstep(HOME_LAND_RADIUS * 0.4, HOME_LAND_RADIUS, Vector2(x, z).distance_to(HOME))) * 0.35
 	v -= (1.0 - smoothstep(60.0, 170.0, Vector2(x, z).distance_to(HOME_SEA))) * 0.6
+	# Hamnön: nära ön ersätts landet av öns egen, jämnt sluttande form
+	var d := Vector2(x, z).distance_to(HOME_ISLAND.center)
+	if d < HOME_ISLAND.blend:
+		var island_v: float = (island_radius_toward(x, z) - d) * HOME_ISLAND.slope
+		v = lerpf(v, island_v, 1.0 - smoothstep(HOME_ISLAND.blend * 0.7, HOME_ISLAND.blend, d))
 	return v
+
+
+## Öns strandradie åt hållet mot (x, z): varierar runt om (några vikar och uddar), så att
+## ön inte blir en rund platta. `shape` i HOME_ISLAND = hur mycket den varierar.
+func island_radius_toward(x: float, z: float) -> float:
+	var a := (Vector2(x, z) - HOME_ISLAND.center).angle()
+	var n := 0.5 * sin(3.0 * a + 1.3) + 0.3 * sin(5.0 * a + 0.4) + 0.2 * sin(2.0 * a + 2.2)
+	return HOME_ISLAND.radius * (1.0 + HOME_ISLAND.shape * n)
+
+
+## Hur mycket av hamnön som finns i en punkt: 1 på ön, 0 en bit ut i vattnet.
+func island_amount(x: float, z: float) -> float:
+	var r: float = HOME_ISLAND.radius
+	return 1.0 - smoothstep(r, r + 20.0, Vector2(x, z).distance_to(HOME_ISLAND.center))
+
+
+## true om punkten ligger på (eller strax intill) hamnön.
+func on_home_island(x: float, z: float, margin: float = 0.0) -> bool:
+	return Vector2(x, z).distance_to(HOME_ISLAND.center) < HOME_ISLAND.radius + margin
 
 
 ## Markens höjd i en punkt.
@@ -248,6 +283,7 @@ func _volcano_shape(x: float, z: float) -> float:
 ## Skär ut floder/kanaler och insjöar i landet (men inte vid hamnen eller uppe i bergen).
 func _carve_water(x: float, z: float, h: float, land: float) -> float:
 	land *= smoothstep(140.0, 260.0, Vector2(x, z).distance_to(HOME))
+	land *= 1.0 - island_amount(x, z)  # inga floder eller insjöar på hamnön
 	land *= 1.0 - smoothstep(3.0, 7.0, h)  # floderna tar slut där landet blir högt
 	if land <= 0.0:
 		return h
@@ -274,6 +310,7 @@ func biome_weights(x: float, z: float) -> PackedFloat32Array:
 		volcano = maxf(volcano, 1.0 - smoothstep(VOLCANO_RADIUS * 0.55, VOLCANO_RADIUS, Vector2(x, z).distance_to(v)))
 	# Runt hamnen är det gräs
 	var home := smoothstep(HOME_GRASS_RADIUS * 0.6, HOME_GRASS_RADIUS, Vector2(x, z).distance_to(HOME))
+	home *= 1.0 - island_amount(x, z)  # hamnön är alltid gräs
 	var w := PackedFloat32Array([0.0, desert * home, swamp * home, snow * home, mountain * home, volcano])
 	# Vulkanen tar över sitt område helt
 	for i in range(1, 5):

@@ -31,7 +31,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 4** · Pace 19 · Steg 4 – Välj din Dumpling
 - [x] **Next 5** · Pace 19 · Steg 5 – Piraterna är Dumplings
 - [x] **Next 6** · Pace 19 · Steg 6 – Byt namn i koden och texten
-- [ ] **Next 7** · Pace 20 · Steg 1 – Skapa ön
+- [x] **Next 7** · Pace 20 · Steg 1 – Skapa ön
 - [ ] **Next 8** · Pace 20 · Steg 2 – Flytta hamnen dit
 - [ ] **Next 9** · Pace 20 · Steg 3 – Hemtrevligt
 - [ ] **Next 10** · Pace 20 · Steg 4 – Kartan och kompassen
@@ -481,7 +481,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 20 – Hamnön 📝 Planerad
+## Pace 20 – Hamnön 🔨 Pågår
 **Mål:** Spelarens hamn ligger på en egen, ganska liten ö som känns som en trygg fristad.
 **Klart när:** Otto startar på en liten ö med hamnen, ser vatten runt om och känner att ön är hans säkra plats.
 
@@ -489,7 +489,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 > **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg.
 
-- [ ] Steg 1 – Skapa ön: en egen, ganska liten ö med vatten runt om nära startområdet – ett medvetet undantag från att resten av världen är sammanhängande land. Lagom avstånd till fastlandet så att man snabbt kommer ut på äventyr. Storlek och avstånd i balansfilen/tabell.
+- [x] Steg 1 – Skapa ön: en egen, ganska liten ö med vatten runt om nära startområdet – ett medvetet undantag från att resten av världen är sammanhängande land. Lagom avstånd till fastlandet så att man snabbt kommer ut på äventyr. Storlek och avstånd i balansfilen/tabell.
 - [ ] Steg 2 – Flytta hamnen dit: dockan/hamnen och startplatsen ligger på ön. Hela ön är säker zon – fiender följer inte efter dit och skapas aldrig där.
 - [ ] Steg 3 – Hemtrevligt: några träd, stenar och detaljer runt hamnen (t.ex. brygga, lyktor, tunnor) så att ön känns "lived in" och trygg.
 - [ ] Steg 4 – Kartan och kompassen: ön syns tydligt på minikartan och den stora kartan, och kompassen pekar dit.
@@ -772,3 +772,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Pace 19 steg 5 – Fiendeskeppen har Dumplings-besättningar i mörkare, slitna piratfärger (tre färgsättningar, PIRATE_PALETTES i cat_crew.gd), och piratkaptenen har en mörkröd hatt. De plattas till när fiendeskeppet träffas. För prestandan ritas fiendebesättningarna bara inom 170 m och animeras inte när fiendeskeppet sover långt bort – ritanrop och bildrutetid oförändrade.
 - 2026-12-06 – Planering – Next har nu fasta nummer: klara rader bockas av och ligger kvar (Next 1–5 klara), numren ändras aldrig. "Kör nästa" = första obockade raden.
 - 2026-12-06 – Next 6 · Pace 19 steg 6 – Namnbyte: scripts/cat_crew.gd heter nu dumpling_crew.gd (DumplingCrewScript i ship.gd, _dumplings/_bodies inuti), och kommentarerna säger dumplingskala/dumplingbåt i stället för kattskala/kattbåt/kattfart. Inga synliga texter i HUD eller menyer sa "katt". Factions djurart "katt" (data/factions/blue.tres) ligger kvar, eftersom Factions ska vara djur. Alla steg i Pace 19 är klara – väntar på Ottos test.
+- 2026-12-06 – Next 7 · Pace 20 steg 1 – Hamnön finns: en egen, ganska liten ö i havet söder om hamnen, ca 25 m i radie med några vikar och uddar (inte rund), gräs och låga kullar (upp till ca 4 m). Sundet till fastlandet är ca 44 m, ungefär 10 s i startfarten. Nära ön ersätts landet av öns egen jämnt sluttande form, så att stranden blir lika flack som fastlandets (högst ca 30°) – skeppet kör upp på ön från vattnet från alla 8 testade håll. Inga floder eller insjöar på ön. Plats, storlek, form och lutning står i tabellen HOME_ISLAND i world.gd. Hamnen ligger fortfarande på fastlandet – den flyttas i steg 2.
