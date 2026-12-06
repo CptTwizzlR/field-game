@@ -1,22 +1,25 @@
 extends Node3D
-## Kattbesättningen på däck (Pace 13) – enkla platshållare tills Blender-modellerna finns (Pace 5).
+## Dumplings-besättningen på däck (Pace 19) – enkla platshållare tills Blender-modellerna
+## finns (Pace 5). (Filen heter fortfarande cat_crew.gd – den byter namn i Pace 19 steg 6.)
 ##
-## Fyra katter: kaptenen (spelaren) vid rodret, en vid seglet, en vid kanonerna och en utkik
-## i fören. De sitter/står still och andas lite, lutar sig utåt i svängar och vickar till
-## vid smällar. Utkiken vrider på huvudet och spanar.
+## Fyra Dumplings: kaptenen (spelaren) vid rodret, en vid seglet, en vid kanonerna och en
+## utkik i fören. En Dumpling är en rund, mjuk bao: lite tillplattad kropp, veck som samlas
+## i en knut på toppen och ett enkelt ansikte (två prickar och en liten mun). De andas lite,
+## lutar sig utåt i svängar och vickar till vid smällar. Utkiken vänder sig och spanar.
 ##
 ## Noden är barn till skeppet och använder riktiga mått (meter), inte skeppets modellskala.
-## Katterna är ca 30 cm långa – lite mindre än en riktig katt, så att fyra får plats.
+## En Dumpling är ca 15 cm bred och 12 cm hög.
 
 const LEAN_AMOUNT := 0.05   ## Hur mycket de lutar sig i svängar (rad per rad/s × m/s)
 const MAX_LEAN := 0.45
+const DOUGH := Color(0.96, 0.9, 0.78)  ## Degfärg (alla lika i steg 1; färger kommer i steg 3)
 
-## Varje katt: roll, plats på däck (m), riktning (rad), päls, ev. detalj, sittande/stående.
+## Varje Dumpling: roll, plats på däck (m), riktning (rad) och ev. kaptenshatt.
 const CREW := [
-	{"role": "captain", "pos": Vector3(0.0, 0.32, 0.3), "yaw": 0.0, "fur": Color(0.85, 0.5, 0.2), "hat": true, "sit": false},
-	{"role": "sail", "pos": Vector3(0.11, 0.15, -0.02), "yaw": -0.6, "fur": Color(0.55, 0.55, 0.58), "sit": false},
-	{"role": "cannon", "pos": Vector3(-0.13, 0.15, 0.08), "yaw": PI / 2.0, "fur": Color(0.15, 0.14, 0.14), "sit": true},
-	{"role": "lookout", "pos": Vector3(0.0, 0.15, -0.46), "yaw": 0.0, "fur": Color(0.92, 0.9, 0.86), "sit": true},
+	{"role": "captain", "pos": Vector3(0.0, 0.32, 0.3), "yaw": 0.0, "hat": true},
+	{"role": "sail", "pos": Vector3(0.11, 0.15, -0.02), "yaw": -0.6},
+	{"role": "cannon", "pos": Vector3(-0.13, 0.15, 0.08), "yaw": PI / 2.0},
+	{"role": "lookout", "pos": Vector3(0.0, 0.15, -0.46), "yaw": 0.0},
 ]
 
 var ship: RigidBody3D
@@ -42,8 +45,8 @@ func _mat(color: Color) -> StandardMaterial3D:
 	return _mats[color]
 
 
-## Delarna samlas per katt i två SurfaceTools (kropp och huvud) och blir till två
-## modeller – så att varje katt bara kostar två ritanrop i stället för ett per del.
+## Delarna samlas per Dumpling i en SurfaceTool och blir till en modell – så att varje
+## Dumpling bara kostar ett ritanrop i stället för ett per del.
 var _tools := {}  # förälder-nod -> SurfaceTool
 
 
@@ -97,39 +100,39 @@ func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
 	return m
 
 
-## En katt av enkla former: kropp, huvud med öron och nos, svans – och kaptenshatt.
+## En Dumpling av enkla former: bao-kropp, veck som möts i en knut på toppen och ett
+## ansikte framtill (-Z). Allt sitter på en "kropps"-nod som kan plattas till och studsa.
 func _add_cat(info: Dictionary) -> void:
-	var cat := Node3D.new()
-	cat.name = "Cat_" + info.role
-	cat.position = info.pos
-	cat.rotation.y = info.yaw
-	add_child(cat)
-	var fur: Color = info.fur
-	var sit: bool = info.sit
-	# Kropp: liggande ägg när den står, upprätt när den sitter
-	if sit:
-		_part(cat, _sphere(0.07, 0.17), Vector3(0, 0.08, 0.02), fur)
-	else:
-		_part(cat, _sphere(0.065, 0.28), Vector3(0, 0.1, 0.02), fur, Vector3(PI / 2.0, 0, 0))
-		for leg in [Vector3(-0.04, 0.03, -0.08), Vector3(0.04, 0.03, -0.08), Vector3(-0.04, 0.03, 0.1), Vector3(0.04, 0.03, 0.1)]:
-			_part(cat, _cyl(0.015, 0.015, 0.07), leg, fur)
-	# Huvud med öron och nos
-	var head := Node3D.new()
-	head.position = Vector3(0, 0.2 if sit else 0.16, -0.03 if sit else -0.13)
-	cat.add_child(head)
-	_part(head, _sphere(0.055, 0.1), Vector3.ZERO, fur)
-	for x in [-0.03, 0.03]:
-		_part(head, _cyl(0.0, 0.02, 0.045), Vector3(x, 0.055, 0.005), fur)
-	_part(head, _sphere(0.012, 0.02), Vector3(0, -0.005, -0.052), Color(0.9, 0.55, 0.6))
-	for x in [-0.02, 0.02]:  # ögon
-		_part(head, _sphere(0.009, 0.018), Vector3(x, 0.015, -0.047), Color(0.1, 0.1, 0.05))
-	if info.get("hat", false):  # kaptenens trekantshatt
-		_part(head, _cyl(0.07, 0.07, 0.015), Vector3(0, 0.05, 0), Color(0.08, 0.07, 0.07))
-		_part(head, _cyl(0.035, 0.04, 0.045), Vector3(0, 0.075, 0), Color(0.08, 0.07, 0.07))
-	# Svans
-	_part(cat, _cyl(0.012, 0.016, 0.16), Vector3(0, 0.1, 0.15), fur, Vector3(-0.9, 0, 0))
-	_cats.append(cat)
-	_heads.append(head)
+	var root := Node3D.new()
+	root.name = "Dumpling_" + info.role
+	root.position = info.pos
+	root.rotation.y = info.yaw
+	add_child(root)
+	var body := Node3D.new()  # skalas och vrids (andning, utkikens spaning)
+	root.add_child(body)
+	var dough: Color = DOUGH
+	var fold := dough.darkened(0.12)
+	# Kroppen: en tillplattad boll
+	_part(body, _sphere(0.075, 0.11), Vector3(0, 0.055, 0), dough)
+	# Vecken: åtta avlånga bullar runt toppen som lutar in mot mitten
+	for k in 8:
+		var a := TAU * k / 8.0
+		var dir := Vector3(sin(a), 0, cos(a))
+		var rot := Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, -0.75)  # luta in mot mitten
+		_part(body, _sphere(0.016, 0.05), dir * 0.032 + Vector3(0, 0.1, 0), fold, rot.get_euler())
+	_part(body, _sphere(0.017, 0.028), Vector3(0, 0.122, 0), fold)  # knuten
+	# Ansiktet framtill: två ögonprickar, en liten mun och rosa kinder
+	for x in [-0.022, 0.022]:
+		_part(body, _sphere(0.008, 0.014), Vector3(x, 0.064, -0.071), Color(0.08, 0.06, 0.05))
+	_part(body, _sphere(0.007, 0.006), Vector3(0, 0.047, -0.074), Color(0.35, 0.12, 0.1))
+	for x in [-0.042, 0.042]:
+		_part(body, _sphere(0.011, 0.006), Vector3(x, 0.05, -0.062), Color(0.98, 0.62, 0.6),
+				Vector3(PI / 2.0 - 0.6, 0, x * -8.0))
+	if info.get("hat", false):  # kaptenens trekantshatt på knuten
+		_part(body, _cyl(0.06, 0.06, 0.012), Vector3(0, 0.13, 0), Color(0.08, 0.07, 0.07))
+		_part(body, _cyl(0.03, 0.035, 0.04), Vector3(0, 0.155, 0), Color(0.08, 0.07, 0.07))
+	_cats.append(root)
+	_heads.append(body)
 
 
 func _process(delta: float) -> void:
@@ -146,11 +149,11 @@ func _process(delta: float) -> void:
 		cat.rotation.z = _lean * (0.8 + 0.1 * i)
 		# Andas: lite upp och ner, i olika takt
 		cat.scale = Vector3.ONE * (1.0 + sin(_time * 2.0 + i * 1.3) * 0.02)
-	# Utkiken spanar åt sidorna
+	# Utkiken vänder sig åt sidorna och spanar
 	_heads[3].rotation.y = sin(_time * 0.6) * 0.8
 
 
-## Anropas av skeppet vid en smäll: alla vickar till och hoppar lite.
+## Anropas av skeppet vid en smäll: alla Dumplings vickar till och hoppar lite.
 func bump(strength: float) -> void:
 	for i in _cats.size():
 		var cat := _cats[i]
