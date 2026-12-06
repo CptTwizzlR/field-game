@@ -19,14 +19,15 @@ const SQUISH_DAMPING := 9.0
 const SQUISH_BUMP := 3.2      ## Hur hårt en smäll plattar till dem
 const SQUISH_TURN := 0.8      ## Hur mycket de plattas till i svängar (per radian lutning)
 const BREATH := 0.035         ## Andning när skeppet står still (andel)
-const DOUGH := Color(0.96, 0.9, 0.78)  ## Degfärg (alla lika i steg 1; färger kommer i steg 3)
+const DOUGH := Color(0.96, 0.9, 0.78)  ## Vanlig degfärg
 
-## Varje Dumpling: roll, plats på däck (m), riktning (rad) och ev. kaptenshatt.
+## Varje Dumpling: roll, plats på däck (m), riktning (rad), degfärg, storlek (1 = vanlig)
+## och ev. kaptenshatt. Färg och storlek är bara utseende (Pace 19 steg 3).
 const CREW := [
-	{"role": "captain", "pos": Vector3(0.0, 0.32, 0.3), "yaw": 0.0, "hat": true},
-	{"role": "sail", "pos": Vector3(0.11, 0.15, -0.02), "yaw": -0.6},
-	{"role": "cannon", "pos": Vector3(-0.13, 0.15, 0.08), "yaw": PI / 2.0},
-	{"role": "lookout", "pos": Vector3(0.0, 0.15, -0.46), "yaw": 0.0},
+	{"role": "captain", "pos": Vector3(0.0, 0.32, 0.3), "yaw": 0.0, "dough": DOUGH, "size": 1.0, "hat": true},
+	{"role": "sail", "pos": Vector3(0.11, 0.15, -0.02), "yaw": -0.6, "dough": Color(0.98, 0.74, 0.78), "size": 0.85},
+	{"role": "cannon", "pos": Vector3(-0.13, 0.15, 0.08), "yaw": PI / 2.0, "dough": Color(0.72, 0.84, 0.58), "size": 1.15},
+	{"role": "lookout", "pos": Vector3(0.0, 0.15, -0.46), "yaw": 0.0, "dough": Color(0.8, 0.71, 0.93), "size": 0.75},
 ]
 
 var ship: RigidBody3D
@@ -116,10 +117,11 @@ func _add_cat(info: Dictionary) -> void:
 	root.name = "Dumpling_" + info.role
 	root.position = info.pos
 	root.rotation.y = info.yaw
+	root.scale = Vector3.ONE * float(info.get("size", 1.0))
 	add_child(root)
 	var body := Node3D.new()  # skalas och vrids (andning, utkikens spaning)
 	root.add_child(body)
-	var dough: Color = DOUGH
+	var dough: Color = info.get("dough", DOUGH)
 	var fold := dough.darkened(0.12)
 	# Kroppen: en tillplattad boll
 	_part(body, _sphere(0.075, 0.11), Vector3(0, 0.055, 0), dough)

@@ -24,46 +24,45 @@ version som publiceras på GitHub Pages när den är klar.
 > upp ett snäpp), och skriv en rad i *Logg*. Lägg aldrig till eller flytta rader i Next själv – det
 > gör chatten när Otto släpper nya uppdateringar.
 
-1. **Pace 19 · Steg 3** – Färger och storlekar
-2. **Pace 19 · Steg 4** – Välj din Dumpling
-3. **Pace 19 · Steg 5** – Piraterna är Dumplings
-4. **Pace 19 · Steg 6** – Byt namn i koden och texten
-5. **Pace 20 · Steg 1** – Skapa ön
-6. **Pace 20 · Steg 2** – Flytta hamnen dit
-7. **Pace 20 · Steg 3** – Hemtrevligt
-8. **Pace 20 · Steg 4** – Kartan och kompassen
-9. **Pace 20 · Steg 5** – Kontrollera skatter, fiender och sparfilen
-10. **Pace 16 · Steg 1** – Ny knapplayout på kontrollen
-11. **Pace 16 · Steg 2** – Sikte
-12. **Pace 16 · Steg 3** – Tryckkänsligt
-13. **Pace 16 · Steg 4** – Släpp för att skjuta
-14. **Pace 16 · Steg 5** – Tangentbord och mus
-15. **Pace 16 · Steg 6** – Knappsymbolerna i HUD:en
-16. **Pace 17 · Steg 1** – Skepp i delar
-17. **Pace 17 · Steg 2** – Träffzoner
-18. **Pace 17 · Steg 3** – Masten i två delar
-19. **Pace 17 · Steg 4** – Hjul och roder
-20. **Pace 17 · Steg 5** – Kanoner och skrov
-21. **Pace 17 · Steg 6** – Avskjutna delar flyger av och blir plankor/vrakdelar
-22. **Pace 17 · Steg 7** – Ditt eget skepp går sönder i delar
-23. **Pace 17 · Steg 8** – Skadeöversikt i HUD
-24. **Pace 17 · Steg 9** – Reparera delar
-25. **Pace 10 · Steg 1** – Delsystem
-26. **Pace 10 · Steg 2** – Varje del har nivå 1–4 med värden
-27. **Pace 10 · Steg 3** – Däck presterar olika på olika underlag
-28. **Pace 10 · Steg 4** – Segel och skrov presterar olika på olika slags vatten
-29. **Pace 10 · Steg 5** – Pansar, ramm och lastrum
-30. **Pace 10 · Steg 6** – Hamnmeny för skeppet
-31. **Pace 10 · Steg 7** – Delarna syns på skeppet
-32. **Pace 6 · Steg 1** – Hamnuppgraderingar
-33. **Pace 6 · Steg 2** – Hamnnivå som sparas och syns
-34. **Pace 6 · Steg 3** – Första NPC-handlaren
-35. **Pace 6 · Steg 4** – Handel med NPC
-36. **Pace 6 · Steg 5** – Eget sortiment per handlare
-37. **Pace 5 · Steg 1** – Spelarens piratskepp med hjul som Blender-modell
-38. **Pace 5 · Steg 2** – Dumplings-besättningen som Blender-modeller
-39. **Pace 5 · Steg 3** – Dockan/hamnen som Blender-modell
-40. **Pace 5 · Steg 4** – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
+1. **Pace 19 · Steg 4** – Välj din Dumpling
+2. **Pace 19 · Steg 5** – Piraterna är Dumplings
+3. **Pace 19 · Steg 6** – Byt namn i koden och texten
+4. **Pace 20 · Steg 1** – Skapa ön
+5. **Pace 20 · Steg 2** – Flytta hamnen dit
+6. **Pace 20 · Steg 3** – Hemtrevligt
+7. **Pace 20 · Steg 4** – Kartan och kompassen
+8. **Pace 20 · Steg 5** – Kontrollera skatter, fiender och sparfilen
+9. **Pace 16 · Steg 1** – Ny knapplayout på kontrollen
+10. **Pace 16 · Steg 2** – Sikte
+11. **Pace 16 · Steg 3** – Tryckkänsligt
+12. **Pace 16 · Steg 4** – Släpp för att skjuta
+13. **Pace 16 · Steg 5** – Tangentbord och mus
+14. **Pace 16 · Steg 6** – Knappsymbolerna i HUD:en
+15. **Pace 17 · Steg 1** – Skepp i delar
+16. **Pace 17 · Steg 2** – Träffzoner
+17. **Pace 17 · Steg 3** – Masten i två delar
+18. **Pace 17 · Steg 4** – Hjul och roder
+19. **Pace 17 · Steg 5** – Kanoner och skrov
+20. **Pace 17 · Steg 6** – Avskjutna delar flyger av och blir plankor/vrakdelar
+21. **Pace 17 · Steg 7** – Ditt eget skepp går sönder i delar
+22. **Pace 17 · Steg 8** – Skadeöversikt i HUD
+23. **Pace 17 · Steg 9** – Reparera delar
+24. **Pace 10 · Steg 1** – Delsystem
+25. **Pace 10 · Steg 2** – Varje del har nivå 1–4 med värden
+26. **Pace 10 · Steg 3** – Däck presterar olika på olika underlag
+27. **Pace 10 · Steg 4** – Segel och skrov presterar olika på olika slags vatten
+28. **Pace 10 · Steg 5** – Pansar, ramm och lastrum
+29. **Pace 10 · Steg 6** – Hamnmeny för skeppet
+30. **Pace 10 · Steg 7** – Delarna syns på skeppet
+31. **Pace 6 · Steg 1** – Hamnuppgraderingar
+32. **Pace 6 · Steg 2** – Hamnnivå som sparas och syns
+33. **Pace 6 · Steg 3** – Första NPC-handlaren
+34. **Pace 6 · Steg 4** – Handel med NPC
+35. **Pace 6 · Steg 5** – Eget sortiment per handlare
+36. **Pace 5 · Steg 1** – Spelarens piratskepp med hjul som Blender-modell
+37. **Pace 5 · Steg 2** – Dumplings-besättningen som Blender-modeller
+38. **Pace 5 · Steg 3** – Dockan/hamnen som Blender-modell
+39. **Pace 5 · Steg 4** – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -471,7 +470,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 - [x] Steg 1 – Dumpling-platshållare: byt katterna mot Dumplings – rund bao-form med veckad topp och ett enkelt ansikte (två prickar och en liten mun). Samma platser som förut: kaptenen (spelaren) vid rodret, en vid seglet, en vid kanonerna och en utkik.
 - [x] Steg 2 – Squishiga rörelser: Dumplings plattas till och studsar tillbaka vid smällar, landningar och i svängar, och "andas" lite (svag pulsering) när de står still.
-- [ ] Steg 3 – Färger och storlekar: besättningens Dumplings får olika färger och storlekar. Bara utseende – påverkar inte spelet.
+- [x] Steg 3 – Färger och storlekar: besättningens Dumplings får olika färger och storlekar. Bara utseende – påverkar inte spelet.
 - [ ] Steg 4 – Välj din Dumpling: en enkel startskärm (före spelet, och vid "Ny omgång") där man väljer färg och storlek på sin kapten. Valet sparas i sparfilen (höj sparversionen och lägg till migrering). Går att styra med både tangentbord/mus och handkontroll.
 - [ ] Steg 5 – Piraterna är Dumplings: de vanliga fiendeskeppen får Dumplings-besättningar i andra färger. (Factions blir djur senare, i Pace 7.)
 - [ ] Steg 6 – Byt namn i koden och texten: `cat_crew` → t.ex. `dumpling_crew`, och "katt" → "Dumpling" i HUD/menyer.
@@ -764,3 +763,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Planering – Ny arbetskö **Next**: alla steg i en lång lista i tur och ordning (42 steg). "Kör Next 1" = översta raden. Pace 5, 6 och 10 fick stegnummer.
 - 2026-12-06 – Pace 19 steg 1 – Katterna på däck är utbytta mot Dumplings (platshållare tills Blender-modellerna i Pace 5): en tillplattad, rund bao-kropp, åtta veck som lutar in mot en knut på toppen och ett ansikte framtill – två ögonprickar, en liten mun och rosa kinder. Kaptenen vid rodret har kvar sin trekantshatt; de andra står vid seglet, vid kanonerna och i fören (utkiken vänder sig och spanar). Alla har samma degfärg tills steg 3. Varje Dumpling är en enda modell (ett ritanrop). Filen heter fortfarande cat_crew.gd tills steg 6.
 - 2026-12-06 – Pace 19 steg 2 – Dumplingsen är squishiga: varje har en fjäder som plattar till kroppen (lägre och bredare) och studsar tillbaka med en liten översväng. Smällar och hårda landningar plattar till dem (till ca 82 % höjd vid en kraftig smäll), i svängar plattas de till lite efter hur mycket de lutar, och när skeppet står still andas de med en svag pulsering (±3 %). Värdena står överst i cat_crew.gd (SQUISH_STIFFNESS, SQUISH_DAMPING, SQUISH_BUMP, SQUISH_TURN, BREATH).
+- 2026-12-06 – Pace 19 steg 3 – Besättningen har olika färger och storlekar: kaptenen vanlig deg (väljs i steg 4), vid seglet en rosa och lite mindre (0,85), vid kanonerna en matchagrön och större (1,15) och utkiken lila (taro) och minst (0,75). Bara utseende – påverkar inte spelet. Värdena står i CREW-tabellen i cat_crew.gd.
