@@ -220,6 +220,8 @@ const VALUE_COLOR := Color(1, 1, 1)
 const GOLD := Color(1.0, 0.85, 0.35)
 
 var _status: PanelContainer
+var _damage_view: Control
+const DamageViewScript := preload("res://scripts/damage_view.gd")
 var _values := {}             # rad -> Label med värdet
 var _wake_timer := 0.0
 var _faded := false
@@ -265,7 +267,15 @@ func _build_status() -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 2)
-	box.add_child(grid)
+	# Raderna till vänster, skadeöversikten (skeppets delar) till höger (Pace 17 steg 8)
+	var stats_row := HBoxContainer.new()
+	stats_row.add_theme_constant_override("separation", 12)
+	box.add_child(stats_row)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats_row.add_child(grid)
+	_damage_view = DamageViewScript.new()
+	_damage_view.ship = get_tree().get_first_node_in_group("player")
+	stats_row.add_child(_damage_view)
 	for row in [["speed", "Fart", VALUE_COLOR], ["cargo", "Last", GOLD], ["storage", "Förråd", VALUE_COLOR],
 			["materials", "Material", VALUE_COLOR], ["cannons", "Kanoner", VALUE_COLOR]]:
 		grid.add_child(_name_label(row[1]))
