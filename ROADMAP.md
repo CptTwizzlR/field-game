@@ -22,9 +22,13 @@ version som publiceras på GitHub Pages när den är klar.
 **Övergripande beskrivning:** Spelaren är en farkost – ett piratskepp med hjul, alltså ett
 amfibieskepp – som seglar på vatten och rullar fram på land.
 
-**Spelaren är en katt:** Man spelar en katt (ungefär i en riktig katts storlek), kapten för en
-besättning på 3–4 katter. Skeppet är litet nog för en kattbesättning, medan världen har samma
-storlek som förut – så träd, stenar, ruiner och hus känns stora.
+**Spelaren är en Dumpling:** Man spelar en liten, mjuk "squishy"-dumpling (ungefär i en katts
+storlek), kapten för en besättning av Dumplings. Man väljer sin Dumpling (färg och storlek – bara
+utseende) när man startar. Skeppet är litet nog för besättningen, medan världen har samma storlek
+som förut – så träd, stenar, ruiner och hus känns stora. Vanliga fiender (pirater) är också
+Dumplings, medan Factions är djur (t.ex. katter).
+
+**Hemmahamnen:** Spelarens hamn ligger på en egen, ganska liten ö – en trygg fristad.
 
 - Genre/känsla: Fallout och Anno kombinerat, med en touch av Mad Max. Världen ska kännas
   något övergiven.
@@ -150,7 +154,7 @@ balansen är lätt att justera.*
 *Världens skala, biomer och stämning ligger i Pace 9 – Världen.*
 
 - [ ] Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för en kattbesättning
-- [ ] Katterna i besättningen som Blender-modeller (ersätter platshållarna från Pace 13)
+- [ ] Dumplings-besättningen som Blender-modeller (ersätter platshållarna från Pace 19)
 - [ ] Dockan/hamnen som Blender-modell
 - [ ] Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
 
@@ -403,6 +407,41 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
+## Pace 19 – Dumplings 📝 Planerad
+**Mål:** Spelaren och besättningen är Dumplings i stället för katter – små, mjuka och studsiga.
+**Klart när:** Otto kan välja sin Dumpling vid start, ser sin Dumplings-besättning studsa på däck, och piraterna är också Dumplings.
+
+*Utgångsläge: kattbesättningen finns i `scripts/cat_crew.gd` (Pace 13). Skalan (SHIP_SCALE 0,2) ändras inte.*
+
+> **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. En egen design – inspirerad av squishy dumpling-leksaker (bao-form, veckad topp, enkelt gulligt ansikte) men kopiera inget särskilt märke.
+
+- [ ] Steg 1 – Dumpling-platshållare: byt katterna mot Dumplings – rund bao-form med veckad topp och ett enkelt ansikte (två prickar och en liten mun). Samma platser som förut: kaptenen (spelaren) vid rodret, en vid seglet, en vid kanonerna och en utkik.
+- [ ] Steg 2 – Squishiga rörelser: Dumplings plattas till och studsar tillbaka vid smällar, landningar och i svängar, och "andas" lite (svag pulsering) när de står still.
+- [ ] Steg 3 – Färger och storlekar: besättningens Dumplings får olika färger och storlekar. Bara utseende – påverkar inte spelet.
+- [ ] Steg 4 – Välj din Dumpling: en enkel startskärm (före spelet, och vid "Ny omgång") där man väljer färg och storlek på sin kapten. Valet sparas i sparfilen (höj sparversionen och lägg till migrering). Går att styra med både tangentbord/mus och handkontroll.
+- [ ] Steg 5 – Piraterna är Dumplings: de vanliga fiendeskeppen får Dumplings-besättningar i andra färger. (Factions blir djur senare, i Pace 7.)
+- [ ] Steg 6 – Byt namn i koden och texten: `cat_crew` → t.ex. `dumpling_crew`, och "katt" → "Dumpling" i HUD/menyer.
+
+---
+
+## Pace 20 – Hamnön 📝 Planerad
+**Mål:** Spelarens hamn ligger på en egen, ganska liten ö som känns som en trygg fristad.
+**Klart när:** Otto startar på en liten ö med hamnen, ser vatten runt om och känner att ön är hans säkra plats.
+
+*Utgångsläge: hamnen och den säkra zonen finns i `scripts/harbor.gd`, mitt i det sammanhängande landet från Pace 9.*
+
+> **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg.
+
+- [ ] Steg 1 – Skapa ön: en egen, ganska liten ö med vatten runt om nära startområdet – ett medvetet undantag från att resten av världen är sammanhängande land. Lagom avstånd till fastlandet så att man snabbt kommer ut på äventyr. Storlek och avstånd i balansfilen/tabell.
+- [ ] Steg 2 – Flytta hamnen dit: dockan/hamnen och startplatsen ligger på ön. Hela ön är säker zon – fiender följer inte efter dit och skapas aldrig där.
+- [ ] Steg 3 – Hemtrevligt: några träd, stenar och detaljer runt hamnen (t.ex. brygga, lyktor, tunnor) så att ön känns "lived in" och trygg.
+- [ ] Steg 4 – Kartan och kompassen: ön syns tydligt på minikartan och den stora kartan, och kompassen pekar dit.
+- [ ] Steg 5 – Kontrollera att skatter, fiender och sparfilen fungerar med den nya hamnplatsen (gamla sparfiler flyttas rätt via migrering).
+
+*När hamnen växer (Pace 6) byggs den ut på samma ö.*
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -410,7 +449,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ### Spelare / Farkost
 - 🔴 Ditt skepp går sönder i samma delar, med skadeöversikt i HUD:en och reparation per del (Pace 17)
 - 🔴 Kamera nästan uppifrån (ca 10° från lodrätt), mer utzoomad, med zoom (Pace 15)
-- 🔴 Spelaren är en katt – kapten för en besättning på 3–4 katter (Pace 13)
+- 🟢 Kattbesättning på däck (Pace 13)
+- 🔴 Spelaren och besättningen är Dumplings – välj din Dumpling vid start (Pace 19)
 - 🟢 Skeppet i kattstorlek och kattperspektiv på kameran (Pace 13)
 - 🟢 Toppfart ca 10 km/h utan uppgraderingar (Pace 13)
 - 🔴 Toppfart 15 km/h som start (Pace 18)
@@ -439,6 +479,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Fart, acceleration, svängar, lastutrymme (Pace 3)
 
 ### Port / Bas
+- 🔴 Hamnen på en egen, liten ö – trygg fristad (Pace 20)
 - 🟢 Enkel docka/hamn som startpunkt (Pace 2)
 - 🟢 Säker zon (Pace 4)
 - 🔴 Dockan som Blender-modell (Pace 5)
@@ -446,6 +487,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
 
 ### Fiender
+- 🔴 Piraterna (vanliga fiender) är Dumplings (Pace 19)
 - 🔴 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
 - 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
 - 🔴 Fiender skjuter (Pace 7)
@@ -664,3 +706,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-11-30 – Pace 18 justering (Ottos önskan: mindre dimma inzoomat) – Dimman räknades bara som gånger kamerans avstånd, så helt inzoomat började den 4 m bort och var tät vid 10 m. Nu börjar den aldrig närmare än 18 m och blir tät tidigast vid 65 m (fog_begin_min/fog_end_min i CAMERA-tabellen; tätare biomer drar in det lite). Utzoomat är dimman som förut (43–81 m vid 30 m höjd). Inzoomat ritas nu ungefär lika mycket som utzoomat.
 - 2026-11-30 – Pace 18 justering (Ottos önskan: tilta upp mer inzoomat) – Egen tilt upp mot horisonten får nu vara 32° (tilt_extra_up; mot rakt uppifrån fortfarande 25°), och taket för vinkeln är höjt från 70° till 80° (tilt_max). Helt inzoomat kan man alltså tilta från 50° till 80° – nästan en vy bakom skeppet ut mot horisonten. Kameran vrider sig nu runt skeppet på samma avstånd när man tiltar (avståndet bestäms av zoomen), i stället för att åka längre bort. Inga blå skärmar i 224 vyer med full tilt uppåt.
 - 2026-11-30 – Pace 18 justering (Ottos önskan: se mer framför skeppet fullt inzoomat) – Zoomens vinkel helt inzoomat höjd från 50° till 65° från lodrätt (tilt_close), så att kameran är vinklad mer framåt och man ser fram mot horisonten utan att tilta själv. Övergången till max utzoomat (25°) är fortfarande jämn, så startläget (8 m) blir 48° i stället för 39°. Egen tilt uppåt räcker till 80°.
+- 2026-12-06 – Planering – Släppt från Väntande: Dumplings i stället för katter (Pace 19) och hamnön (Pace 20).
