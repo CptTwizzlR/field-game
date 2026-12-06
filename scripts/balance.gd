@@ -50,6 +50,11 @@ const SHIP_PARTS := {
 const PART_HULL_SHARE := 0.4     ## Andel av skadan på andra delar som också går in i skrovet
 const PART_DAMAGED_AT := 0.6     ## Under så här stor andel liv räknas en del som skadad
 
+## Vad avskjutna delar gör (gånger det vanliga):
+const MAST_TOP_LOST_WATER_SPEED := 0.7   ## Övre masten knäckt: mindre segel, långsammare på vatten
+const NO_SAIL_WATER_SPEED := 0.4         ## Seglet sönder (masten kvar)
+const NO_MAST_WATER_SPEED := 0.3         ## Hela masten borta: inget segel, mycket långsamt på vatten
+
 
 # --- Last och uppgraderingar --------------------------------------------------
 

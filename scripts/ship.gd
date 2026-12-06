@@ -114,6 +114,7 @@ var _part_nodes := {}   # del -> synliga noder (Pace 17)
 var _part_mats := {}    # "del/variant" -> material som mörknar med skadan
 var _smoke := {}        # del -> rök när den är skadad
 var _hit_zone: Area3D
+var _zone_shapes := {}  # del -> träffzonens former
 ## Ungefär var varje del sitter (modellens mått) – för rök och delar som flyger av.
 const PART_SPOTS := {
 	"hull_front": Vector3(0, 0.7, -2.0), "hull_back": Vector3(0, 1.4, 1.7),
@@ -293,21 +294,25 @@ func _build_hit_zones() -> void:
 	var mast := CylinderShape3D.new()
 	mast.radius = 0.35 * _s
 	mast.height = 5.0 * _s
-	_add_zone_shape(mast, Vector3(0, 3.1, -0.4) * _s)
+	_add_zone_shape(mast, Vector3(0, 3.1, -0.4) * _s, "mast_lower")
 	var sail := BoxShape3D.new()
 	sail.size = Vector3(2.8, 2.6, 0.4) * _s
-	_add_zone_shape(sail, Vector3(0, 3.6, -0.3) * _s)
+	_add_zone_shape(sail, Vector3(0, 3.6, -0.3) * _s, "sail")
 	for mount: Vector3 in _wheel_mounts:
 		var wheel := SphereShape3D.new()
 		wheel.radius = 0.55 * _s
-		_add_zone_shape(wheel, Vector3(mount.x * 1.25, mount.y - suspension_rest, mount.z))
+		_add_zone_shape(wheel, Vector3(mount.x * 1.25, mount.y - suspension_rest, mount.z),
+				"wheel_left" if mount.x < 0.0 else "wheel_right")
 
 
-func _add_zone_shape(shape: Shape3D, pos: Vector3) -> void:
+func _add_zone_shape(shape: Shape3D, pos: Vector3, part: String) -> void:
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	col.position = pos
 	_hit_zone.add_child(col)
+	if not _zone_shapes.has(part):
+		_zone_shapes[part] = []
+	_zone_shapes[part].append(col)
 
 
 ## Vilken del en träff i punkten `at` (världskoordinater) gäller.
@@ -327,6 +332,34 @@ func part_at(at: Vector3) -> String:
 	if absf(p.x) > 0.9 and p.y > 0.35 and absf(p.z) < 1.9:
 		return "cannons_" + side
 	return "hull_front" if p.z < 0.0 else "hull_back"
+
+
+## Delar som just gick sönder: göm dem (och visa vad som händer, t.ex. mindre segel).
+func apply_lost_parts(lost: Array) -> void:
+	for id in lost:
+		for node in _part_nodes.get(id, []):
+			node.visible = false
+		for col in _zone_shapes.get(id, []):  # det som är borta kan inte träffas
+			col.set_deferred("disabled", true)
+		if _smoke.has(id):
+			_smoke[id].queue_free()
+			_smoke.erase(id)
+	# Övre masten knäckt men seglet kvar: seglet blir mindre (bara nedre halvan)
+	if parts.is_gone("mast_upper") and not parts.is_gone("sail"):
+		for node in _part_nodes.sail:
+			node.scale.y = 0.55
+			node.position.y = 2.3 + 2.6 * 0.55 / 2.0
+
+
+## Hur fort skeppet går på vatten med de delar som finns kvar (1 = allt helt).
+func part_water_speed() -> float:
+	if parts.is_gone("mast_lower"):
+		return Balance.NO_MAST_WATER_SPEED
+	if parts.is_gone("sail"):
+		return Balance.NO_SAIL_WATER_SPEED
+	if parts.is_gone("mast_upper"):
+		return Balance.MAST_TOP_LOST_WATER_SPEED
+	return 1.0
 
 
 ## Visar skadan: delens färg mörknar efter hur skadad den är, och skadade delar ryker.
@@ -466,7 +499,7 @@ func _physics_process(delta: float) -> void:
 	var speed_mult: float = _surface.get("speed", 1.0)
 	var turn_mult: float = _surface.get("turn", 1.0)
 	var drag_mult: float = _surface.get("drag", 1.0)
-	var w_speed: float = _water.get("speed", 1.0)
+	var w_speed: float = _water.get("speed", 1.0) * part_water_speed()  # avskjuten mast/segel
 	var w_drag: float = _water.get("drag", 1.0)
 	var w_turn: float = _water.get("turn", 1.0)
 	var w_grip: float = _water.get("grip", 1.0)

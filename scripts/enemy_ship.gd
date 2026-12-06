@@ -130,6 +130,7 @@ func take_damage(amount: float, _from: Node3D = null, at: Variant = null) -> voi
 	var lost := []
 	hp -= parts.damage(part, amount, lost)
 	parts.set_hull(hp, part if part in ShipParts.HULL else "")
+	apply_lost_parts(lost)
 	update_damage_look()
 	if crew:
 		crew.bump(0.6)  # besättningen plattas till av träffen
