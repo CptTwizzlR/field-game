@@ -318,7 +318,9 @@ func _process_status(delta: float) -> void:
 		_values.speed.text = "%d km/h  ·  %s" % [roundi(ship.linear_velocity.length() * 3.6), ground]
 		var l: float = ship.broadside_reload(-1)
 		var r: float = ship.broadside_reload(1)
-		_values.cannons.text = "vänster %s  ·  höger %s" % [_reload_text(l), _reload_text(r)]
+		var lt := "borta" if ship.parts.is_gone("cannons_left") else _reload_text(l)
+		var rt := "borta" if ship.parts.is_gone("cannons_right") else _reload_text(r)
+		_values.cannons.text = "vänster %s  ·  höger %s" % [lt, rt]
 		if l > _last_reload[-1] or r > _last_reload[1]:
 			_wake()  # nyss sköt man
 		_last_reload = {-1: l, 1: r}

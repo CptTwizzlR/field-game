@@ -50,7 +50,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 23** · Pace 17 · Steg 6 – Avskjutna delar flyger av och blir plankor/vrakdelar
 - [x] **Next 24** · Pace 17 · Steg 7 – Ditt eget skepp går sönder i delar
 - [x] **Next 25** · Pace 17 · Steg 8 – Skadeöversikt i HUD
-- [ ] **Next 26** · Pace 17 · Steg 9 – Reparera delar
+- [x] **Next 26** · Pace 17 · Steg 9 – Reparera delar
 - [ ] **Next 27** · Pace 10 · Steg 1 – Delsystem
 - [ ] **Next 28** · Pace 10 · Steg 2 – Varje del har nivå 1–4 med värden
 - [ ] **Next 29** · Pace 10 · Steg 3 – Däck presterar olika på olika underlag
@@ -443,7 +443,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 6 – Avskjutna delar flyger av med lite fysik och blir plankor/vrakdelar att plocka upp (kopplat till drops i Pace 4).
 - [x] Steg 7 – Ditt eget skepp går sönder i samma delar och på samma sätt: tappar du masten blir du långsam på vatten, tappar du ett hjul drar skeppet åt sidan på land, och så vidare.
 - [x] Steg 8 – Skadeöversikt i HUD:en: en liten bild av ditt skepp där varje del visar sitt skick (hel, skadad, borta).
-- [ ] Steg 9 – Reparera delar: plankor/vrakdelar lagar skadade delar och bygger nya delar som har skjutits av. I hamnen repareras allt.
+- [x] Steg 9 – Reparera delar: plankor/vrakdelar lagar skadade delar och bygger nya delar som har skjutits av. I hamnen repareras allt.
 
 ---
 
@@ -504,7 +504,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Spelare / Farkost
-- 🔴 Ditt skepp går sönder i samma delar, med skadeöversikt i HUD:en och reparation per del (Pace 17)
+- 🟢 Ditt skepp går sönder i samma delar, med skadeöversikt i HUD:en och reparation per del (Pace 17)
 - 🔴 Kamera nästan uppifrån (ca 10° från lodrätt), mer utzoomad, med zoom (Pace 15)
 - 🟢 Kattbesättning på däck (Pace 13)
 - 🟢 Spelaren och besättningen är Dumplings – välj din Dumpling vid start (Pace 19)
@@ -545,7 +545,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Fiender
 - 🟢 Piraterna (vanliga fiender) är Dumplings (Pace 19)
-- 🔴 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
+- 🟢 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
 - 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
 - 🔴 Fiender skjuter (Pace 7)
 - 🔴 Drops som blir bättre ju högre level (Pace 7)
@@ -785,3 +785,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 23 · Pace 17 steg 6 – En avskjuten del flyger av i delens färg med lite fysik (ut från skeppet, uppåt och snurrande; riktningen är seedad) och blir efter 2,5 s en drop att plocka upp: master och roder blir plankor, segel, hjul och kanoner blir vrakdelar (Balance.PART_DROPS). Testat: nedre masten + högra hjulen gav 2 plankor och 2 vrakdelar. Delarna stör inga skepp medan de flyger.
 - 2026-12-06 – Next 24 · Pace 17 steg 7 – Spelarens skepp går sönder i samma delar och på samma sätt (tappar man masten blir man långsam på vatten, ett hjul drar åt sidan på land osv.), med ett meddelande och vibration när en del tappas. Fienderna skjuter inte än, så skadan kommer när de rammar: den tar på den del som vetter mot fienden (fören, aktern, en kanonsida eller ett hjulpar) – i testet gav en fiende på högersidan skada på högra kanonerna och skrovet. Lava skadar skrovet. Skrovets liv är som förut spelarens liv. Sjunker skeppet kommer man tillbaka med ett helt skepp.
 - 2026-12-06 – Next 25 · Pace 17 steg 8 – Skadeöversikt i statuspanelen nere till vänster (scripts/damage_view.gd): en liten bild av skeppet ovanifrån (fören uppåt) med skrov fram och bak, mast (nedre = ring, övre = prick), segel, kanonsidor, hjul och roder – grön = hel, orange = skadad, grå = borta. Uppdateras fyra gånger i sekunden.
+- 2026-12-06 – Next 26 · Pace 17 steg 9 – Reparera delar: en planka eller vrakdel (T / ▢) bygger först upp delar som har skjutits av (de syns och fungerar igen), sedan lagas den mest skadade delen – skrovet räknas med. Meddelandet säger vad som lagades ("Byggde upp hjul höger igen med 1 planka"). Kör man in i hamnen repareras allt. Kanonraden i HUD:en visar "borta" för en avskjuten sida. Alla steg i Pace 17 är klara – väntar på Ottos test.

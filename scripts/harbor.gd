@@ -91,6 +91,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
 	Game.set_in_harbor(true)
+	Game.repair_all_in_harbor()  # i hamnen repareras allt (Pace 17)
 	if Game.deposit_cargo() > 0:
 		Game.rumble(0.4, 0.7, 0.4)  # längre, tyngre vibration som kvitto
 		# Ringen blinkar till som kvitto

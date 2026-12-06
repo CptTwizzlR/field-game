@@ -435,6 +435,30 @@ func take_hit(amount: float, at: Variant = null) -> void:
 	update_damage_look()
 
 
+## Vilken del som mest behöver lagas: först delar som är borta, sedan den med minst liv
+## kvar (andel). "hull" = skrovet (spelarens liv), "" = allt är helt.
+func most_needed_repair() -> String:
+	var best := ""
+	var best_share := 1.0
+	for id in parts.hp:
+		if id in ShipParts.HULL:
+			continue
+		var share: float = parts.hp[id] / parts.max_hp[id]
+		if share < best_share:
+			best = id
+			best_share = share
+	var hull_share := Game.hp / Game.MAX_HP
+	if hull_share < best_share and best_share > 0.0:
+		return "hull"  # skrovet är värst (men delar som är borta byggs alltid först)
+	return best
+
+
+## Lagar en del (bygger en ny om den var borta) och visar den igen.
+func repair_part(id: String, amount: float) -> void:
+	parts.repair(id, amount)
+	restore_parts_look()
+
+
 ## Allt lagat och tillbaka på plats (t.ex. när skeppet börjar om efter att ha sjunkit).
 func restore_all_parts() -> void:
 	parts.repair_all()

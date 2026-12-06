@@ -226,20 +226,46 @@ func heal_full() -> void:
 
 
 ## Lagar skeppet med en planka (eller en vrakdel om plankorna är slut).
+## Lagar skeppet med en planka (eller en vrakdel om plankorna är slut), Pace 17 steg 9:
+## först byggs delar som har skjutits av, sedan lagas den mest skadade delen (skrovet räknas
+## som en del – dess liv är Game.hp).
 func repair_with_material() -> void:
-	if hp >= MAX_HP:
-		message.emit("Skrovet är redan helt")
+	var ship := get_tree().get_first_node_in_group("player")
+	var part: String = "hull" if ship == null else ship.most_needed_repair()
+	if part == "":
+		message.emit("Skeppet är redan helt")
 		return
 	var kind := "plank" if materials.plank > 0 else ("wreck" if materials.wreck > 0 else "")
 	if kind == "":
 		message.emit("Inga plankor eller vrakdelar att laga med")
 		return
 	materials[kind] -= 1
-	hp = minf(hp + (Balance.REPAIR_PLANK if kind == "plank" else Balance.REPAIR_WRECK), MAX_HP)
-	health_changed.emit(hp, MAX_HP)
+	var amount := Balance.REPAIR_PLANK if kind == "plank" else Balance.REPAIR_WRECK
+	var text := "Lagade skrovet med %s" % describe(kind, 1)
+	if part == "hull":
+		hp = minf(hp + amount, MAX_HP)
+		health_changed.emit(hp, MAX_HP)
+	else:
+		var was_gone: bool = ship.parts.is_gone(part)
+		ship.repair_part(part, amount)
+		var name: String = Balance.SHIP_PARTS[part].name.to_lower()
+		text = ("Byggde upp %s igen med %s" if was_gone else "Lagade %s med %s") % [name, describe(kind, 1)]
 	inventory_changed.emit()
-	message.emit("Lagade skrovet med %s" % describe(kind, 1))
+	message.emit(text)
 	rumble(0.5, 0.2, 0.25)
+
+
+## I hamnen repareras allt (Pace 17 steg 9). Returnerar true om något behövde lagas.
+func repair_all_in_harbor() -> bool:
+	var ship := get_tree().get_first_node_in_group("player")
+	var needed: bool = hp < MAX_HP or (ship != null and ship.most_needed_repair() != "")
+	if not needed:
+		return false
+	if ship:
+		ship.restore_all_parts()
+	heal_full()
+	message.emit("Skeppet lagades i hamnen")
+	return true
 
 
 # --- Uppgraderingar -----------------------------------------------------------
