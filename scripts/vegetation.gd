@@ -105,8 +105,17 @@ func _build_tile(origin: Vector2) -> void:
 			transforms[kind].append(Transform3D(basis, Vector3(x, h - 0.1, z)))
 	if transforms.is_empty():
 		return
+	place(transforms, "Vegetation_%d_%d" % [int(origin.x), int(origin.y)])
+
+
+## Lägger ut saker på givna platser: sort -> lista med Transform3D (en MultiMesh per sort,
+## med kollision som för de slumpade). Används för rutorna och för hamnöns handplacerade
+## träd och stenar (Pace 20 steg 3).
+func place(transforms: Dictionary, group_name: String) -> void:
+	if _material == null:
+		_material = PropMaterial.vertex_colored(0.9)
 	var body := StaticBody3D.new()
-	body.name = "Vegetation_%d_%d" % [int(origin.x), int(origin.y)]
+	body.name = group_name
 	var soft := StaticBody3D.new()  # buskar/vass: bara kameran krockar med dem
 	soft.collision_layer = 1 << (WorldScale.LAYER_CAMERA_ONLY - 1)
 	soft.collision_mask = 0

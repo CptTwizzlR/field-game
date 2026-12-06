@@ -294,6 +294,39 @@ func _add_vegetation() -> void:
 		return false
 	add_child(vegetation)
 	vegetation.build(250.0)
+	_decorate_island()
+
+
+## Hamnöns handplacerade träd, buskar och stenar (Pace 20 steg 3), så att ön känns
+## "lived in" och trygg. [i sidled, framåt mot fastlandet] i meter från öns mitt, sort, storlek.
+## Hamnen ligger ca 23 m framåt, så där hålls det fritt.
+const ISLAND_DECOR := [
+	[-12, -6, "tree", 1.1], [-7, -14, "tree", 0.95], [4, -16, "tree", 1.2], [12, -9, "tree", 1.0],
+	[15, 1, "tree", 0.9], [-16, 3, "tree", 1.05], [-3, -4, "tree", 1.25], [8, 4, "tree", 0.85],
+	[-6, 3, "bush", 1.0], [6, -4, "bush", 0.9], [-11, 11, "bush", 1.1], [11, 12, "bush", 1.0],
+	[-2, -20, "bush", 0.9], [17, -5, "bush", 0.8], [-18, -4, "boulder", 0.5], [16, 9, "boulder", 0.35],
+	[1, -21, "boulder", 0.45], [-9, -19, "pebble:boulder", 0.22], [9, -18, "pebble:boulder", 0.2],
+	[-14, 12, "pebble:boulder", 0.25], [13, 15, "pebble:boulder", 0.2],
+]
+
+
+func _decorate_island() -> void:
+	var c: Vector2 = world.HOME_ISLAND.center
+	var fwd: Vector2 = world._toward_mainland()
+	var side := Vector2(-fwd.y, fwd.x)
+	var groups := {}
+	for d in ISLAND_DECOR:
+		var p: Vector2 = c + side * float(d[0]) + fwd * float(d[1])
+		var h := height_at(p.x, p.y)
+		if h < 0.8 or world.slope_at(p.x, p.y) > 25.0:
+			continue  # inte i strandkanten eller i en brant
+		var yaw := float(d[0] * 7 + d[1] * 3) * 0.37  # olika vridning, utan slump
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * float(d[3])), Vector3(p.x, h - 0.1, p.y))
+		if not groups.has(d[2]):
+			groups[d[2]] = []
+		groups[d[2]].append(xf)
+		_obstacles.append(Vector3(p.x, 1.0, p.y))  # inga skatter eller annat ovanpå
+	vegetation.place(groups, "IslandDecor")
 
 
 # --- Fiender ---------------------------------------------------------------

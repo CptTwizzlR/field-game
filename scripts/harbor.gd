@@ -43,6 +43,8 @@ func _ready() -> void:
 	_add_box(Vector3(0.15, 7.0, 0.15), Vector3(-6.0, 4.5, 2.0), dark_wood)
 	_add_box(Vector3(1.8, 1.1, 0.05), Vector3(-5.05, 7.3, 2.0), _mat(Color(0.9, 0.85, 0.75)))
 
+	_add_cozy_details(wood, dark_wood)
+
 	# Inlämningszon: genomskinlig ring på marken + skylt
 	var ring := CylinderMesh.new()
 	ring.top_radius = zone_radius
@@ -100,6 +102,47 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		Game.set_in_harbor(false)
+
+
+## Det som gör hamnen hemtrevlig (Pace 20 steg 3): lyktor som lyser varmt, tunnor och
+## lådor vid förrådshuset, en bänk vid flaggan och några staketstolpar. Mått i modellens skala.
+func _add_cozy_details(wood: Material, dark_wood: Material) -> void:
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.8, 0.45)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.72, 0.35)
+	glow.emission_energy_multiplier = 1.6
+	# Lyktor: vid bryggans början och slut, och vid husets dörr
+	for p in [Vector3(6.6, 0.0, 2.6), Vector3(11.4, 0.73, -13.0), Vector3(-6.6, 0.0, 8.0)]:
+		_add_box(Vector3(0.22, 2.4, 0.22), p + Vector3(0, 1.2, 0), dark_wood)
+		_add_box(Vector3(0.8, 0.12, 0.8), p + Vector3(0, 2.45, 0), dark_wood)   # tak över lyktan
+		_add_box(Vector3(0.55, 0.6, 0.55), p + Vector3(0, 2.05, 0), glow)       # lyktan
+	# Tunnor och lådor vid förrådshuset
+	var barrel := _mat(Color(0.5, 0.33, 0.18))
+	for p in [Vector3(-13.9, 0.6, 2.6), Vector3(-12.8, 0.6, 2.9), Vector3(-13.4, 1.8, 2.75)]:
+		_add_cylinder(0.5, 1.2, p, barrel)
+	for p in [Vector3(-6.4, 0.5, 9.2), Vector3(-5.3, 0.5, 9.4), Vector3(-5.9, 1.5, 9.3)]:
+		_add_box(Vector3(1.0, 1.0, 1.0), p, wood)
+	# Bänk vid flaggan
+	_add_box(Vector3(2.6, 0.18, 0.7), Vector3(-3.6, 0.9, 3.8), wood)
+	for x in [-4.7, -2.5]:
+		_add_box(Vector3(0.18, 0.9, 0.6), Vector3(x, 0.45, 3.8), dark_wood)
+	# Några staketstolpar längs stranden bredvid bryggan
+	for i in 5:
+		_add_box(Vector3(0.2, 1.3, 0.2), Vector3(13.5 + i * 2.2, 0.65, 1.5 + (i % 2) * 0.3), dark_wood)
+
+
+func _add_cylinder(radius: float, height: float, pos: Vector3, mat: Material) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius * 0.9
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 10
+	mesh.material = mat
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = pos
+	_model.add_child(node)
 
 
 func _mat(color: Color) -> Material:
