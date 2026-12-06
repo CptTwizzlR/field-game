@@ -21,6 +21,35 @@ const SQUISH_TURN := 0.8      ## Hur mycket de plattas till i svängar (per radi
 const BREATH := 0.035         ## Andning när skeppet står still (andel)
 const DOUGH := Color(0.96, 0.9, 0.78)  ## Vanlig degfärg
 
+## Kaptenens utseende väljs på startskärmen (Pace 19 steg 4): färg och storlek, bara utseende.
+const CAPTAIN_COLORS := [
+	{"id": "dough", "name": "Deg", "color": DOUGH},
+	{"id": "pink", "name": "Rosa", "color": Color(0.98, 0.74, 0.78)},
+	{"id": "matcha", "name": "Matcha", "color": Color(0.72, 0.84, 0.58)},
+	{"id": "taro", "name": "Taro", "color": Color(0.8, 0.71, 0.93)},
+	{"id": "pumpkin", "name": "Pumpa", "color": Color(0.98, 0.7, 0.4)},
+	{"id": "sesame", "name": "Sesam", "color": Color(0.42, 0.4, 0.42)},
+]
+const CAPTAIN_SIZES := [
+	{"id": "small", "name": "Liten", "size": 0.85},
+	{"id": "medium", "name": "Mellan", "size": 1.0},
+	{"id": "large", "name": "Stor", "size": 1.2},
+]
+
+
+## Färg och storlek för ett kaptensval {"color": id, "size": id} (okända id = standard).
+static func captain_look(choice: Dictionary) -> Dictionary:
+	var color: Color = DOUGH
+	var size := 1.0
+	for c in CAPTAIN_COLORS:
+		if c.id == choice.get("color", ""):
+			color = c.color
+	for s in CAPTAIN_SIZES:
+		if s.id == choice.get("size", ""):
+			size = s.size
+	return {"dough": color, "size": size}
+
+
 ## Varje Dumpling: roll, plats på däck (m), riktning (rad), degfärg, storlek (1 = vanlig)
 ## och ev. kaptenshatt. Färg och storlek är bara utseende (Pace 19 steg 3).
 const CREW := [
@@ -42,7 +71,24 @@ var _mats := {}
 
 func _ready() -> void:
 	for info in CREW:
-		_add_cat(info)
+		_add_cat(_with_captain(info))
+	_finish_parts()
+	Game.captain_changed.connect(_rebuild_captain)
+
+
+## Kaptenen (första i CREW) får färgen och storleken som valts på startskärmen.
+func _with_captain(info: Dictionary) -> Dictionary:
+	if info.role != "captain":
+		return info
+	var merged := info.duplicate()
+	merged.merge(captain_look(Game.captain), true)
+	return merged
+
+
+## Bygger om kaptenen när valet ändras (startskärmen visar valet direkt på skeppet).
+func _rebuild_captain() -> void:
+	_cats[0].queue_free()
+	_add_cat(_with_captain(CREW[0]), 0)
 	_finish_parts()
 
 
@@ -112,7 +158,7 @@ func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
 
 ## En Dumpling av enkla former: bao-kropp, veck som möts i en knut på toppen och ett
 ## ansikte framtill (-Z). Allt sitter på en "kropps"-nod som kan plattas till och studsa.
-func _add_cat(info: Dictionary) -> void:
+func _add_cat(info: Dictionary, index: int = -1) -> void:
 	var root := Node3D.new()
 	root.name = "Dumpling_" + info.role
 	root.position = info.pos
@@ -142,6 +188,10 @@ func _add_cat(info: Dictionary) -> void:
 	if info.get("hat", false):  # kaptenens trekantshatt på knuten
 		_part(body, _cyl(0.06, 0.06, 0.012), Vector3(0, 0.13, 0), Color(0.08, 0.07, 0.07))
 		_part(body, _cyl(0.03, 0.035, 0.04), Vector3(0, 0.155, 0), Color(0.08, 0.07, 0.07))
+	if index >= 0:  # ersätter en befintlig (kaptenen när valet ändras)
+		_cats[index] = root
+		_heads[index] = body
+		return
 	_cats.append(root)
 	_heads.append(body)
 	_squish.append(0.0)

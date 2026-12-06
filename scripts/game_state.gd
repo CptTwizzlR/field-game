@@ -19,6 +19,7 @@ signal input_device_changed(gamepad: bool)
 signal message(text: String)           ## Kort meddelande mitt på skärmen
 ## Gräva/fiska: kind = "dig"/"fish"/"" (ingen plats nära), state = "ready"/"stop"/"wrong", progress 0–1
 signal hunt_changed(kind: String, state: String, progress: float)
+signal captain_changed                 ## Kaptenens utseende ändrades (startskärmen)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
 ## Balanssiffrorna ligger i Balance (scripts/balance.gd); de här är bara genvägar.
@@ -35,6 +36,9 @@ var materials := {}   ## Material ombord: sort -> antal (förloras inte när ske
 var hp := MAX_HP
 var invulnerable_time := 0.0  ## Skyddstid efter att man börjat om
 var upgrade_levels := {}
+## Kaptenens utseende (Pace 19 steg 4): {"color": id, "size": id}, se CAPTAIN_COLORS/SIZES i
+## cat_crew.gd. Bara utseende – nollställs inte av en ny omgång (det är ett eget val).
+var captain := {"color": "dough", "size": "medium"}
 var offers: Array[String] = []
 var player_in_harbor := false
 var using_gamepad := false    ## true om senaste inmatningen kom från en handkontroll
@@ -93,12 +97,19 @@ func load_save() -> bool:
 	SeededRandom.reset(int(data.get("world_seed", SeededRandom.DEFAULT_SEED)))
 	reset()
 	SaveGame.apply(self, data)
+	captain_changed.emit()
 	# Erbjudandena väljs om, eftersom några uppgraderingar kan vara fullt köpta
 	offers.clear()
 	_refill_offers()
 	inventory_changed.emit()
 	upgrades_changed.emit()
 	return true
+
+
+## Väljer kaptenens färg och storlek (från startskärmen).
+func set_captain(color_id: String, size_id: String) -> void:
+	captain = {"color": color_id, "size": size_id}
+	captain_changed.emit()
 
 
 ## Svensk benämning, t.ex. "3 tunnor" eller "1 planka".

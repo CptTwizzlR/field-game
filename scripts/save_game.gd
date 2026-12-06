@@ -2,20 +2,18 @@ class_name SaveGame
 ## Sparfilen (Pace 14 steg 6): en JSON-fil i user://, som fungerar även på webben
 ## (där sparas den i webbläsarens lagring).
 ##
-## Innehåll: versionsnummer, världsfrö, hamnens förråd, material och uppgraderingar.
+## Innehåll: versionsnummer, världsfrö, hamnens förråd, material, uppgraderingar och
+## kaptenens utseende (från version 2).
 ##
 ## Ändras formatet (Pace 14 steg 7):
 ##   1. Höj VERSION.
-##   2. Lägg till en funktion _migrate_from_N i MIGRATIONS som gör om en fil från
-##      version N till N + 1 (t.ex. ger ett nytt fält ett startvärde).
+##   2. Lägg till ett fall i _migrate_from() som gör om en fil från version N till
+##      N + 1 (t.ex. ger ett nytt fält ett startvärde).
 ##   3. Spara en exempelfil för den nya versionen i tests/saves/save_vN.json.
 ## En gammal sparfil uppgraderas då steg för steg (1 → 2 → 3 …) i stället för att kastas.
 
-const VERSION := 1
-
-## Migreringar: version -> funktion som gör om en fil från den versionen till nästa.
-## Version 1 är den första, så än så länge finns inga.
-const MIGRATIONS := {}
+## 1 = Pace 14. 2 = Pace 19: kaptenens utseende ("captain").
+const VERSION := 2
 const DEFAULT_PATH := "user://save.json"
 ## Var sparfilen ligger (testerna byter till en egen fil så att den riktiga inte rörs).
 static var path := DEFAULT_PATH
@@ -29,6 +27,7 @@ static func make(game: Node) -> Dictionary:
 		"storage": game.storage.duplicate(),
 		"materials": game.materials.duplicate(),
 		"upgrades": game.upgrade_levels.duplicate(),
+		"captain": game.captain.duplicate(),
 	}
 
 
@@ -73,13 +72,23 @@ static func migrate(data: Dictionary) -> Dictionary:
 		push_warning("Sparfilen är från en nyare version (%d) – startar en ny omgång" % version)
 		return {}
 	while version < VERSION:
-		if not MIGRATIONS.has(version):
+		var next := _migrate_from(version, data)
+		if next.is_empty():
 			push_warning("Ingen migrering från version %d – startar en ny omgång" % version)
 			return {}
-		data = MIGRATIONS[version].call(data)
+		data = next
 		version += 1
 		data.save_version = version
 	return data
+
+
+## Gör om en sparfil från `version` till nästa version. Tom om det inte går.
+static func _migrate_from(version: int, data: Dictionary) -> Dictionary:
+	match version:
+		1:  # Pace 19: kaptenen får standardutseendet (vanlig deg, mellanstorlek)
+			data.captain = {"color": "dough", "size": "medium"}
+			return data
+	return {}
 
 
 ## Lägger in en (migrerad) sparfil i spelet. Okända sorter hoppas över och saknade
@@ -89,5 +98,7 @@ static func apply(game: Node, data: Dictionary) -> void:
 		game.storage[kind] = int(data.get("storage", {}).get(kind, 0))
 	for kind in game.materials:
 		game.materials[kind] = int(data.get("materials", {}).get(kind, 0))
+	var cap: Dictionary = data.get("captain", {})
+	game.captain = {"color": str(cap.get("color", "dough")), "size": str(cap.get("size", "medium"))}
 	for id in game.upgrade_levels:
 		game.upgrade_levels[id] = clampi(int(data.get("upgrades", {}).get(id, 0)), 0, Balance.UPGRADE_MAX_LEVEL)

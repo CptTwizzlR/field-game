@@ -18,6 +18,7 @@ const WorldMapScript := preload("res://scripts/world_map.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
+const StartScreenScript := preload("res://scripts/start_screen.gd")
 
 const WATER_LEVEL := 0.0
 ## Hamnen ligger vid stranden söder om världens "hem" (räknas fram när världen finns),
@@ -92,6 +93,15 @@ func _ready() -> void:
 	hud.places = settlements.places
 	add_child(hud)
 	Game.ship_sunk.connect(_on_player_sunk)
+	# Startskärmen "Välj din Dumpling" (testerna hoppar över den med --no-save / --no-start-screen)
+	var args := OS.get_cmdline_user_args()
+	if not (args.has("--no-save") or args.has("--no-start-screen")):
+		var start := StartScreenScript.new()
+		start.name = "StartScreen"
+		start.camera_rig = get_node("FollowCamera")
+		start.ship = ship
+		start.hud = hud
+		add_child(start)
 
 
 ## Markens höjd i en punkt (frågar världen).

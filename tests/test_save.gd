@@ -28,7 +28,8 @@ func _run() -> void:
 	SeededRandom.world_seed = 4242
 	check("Sparar till user://", SaveGame.save(game, TEST_PATH))
 	var data := SaveGame.read(TEST_PATH)
-	check("save_version = %s" % data.get("save_version"), data.get("save_version") == 1)
+	check("save_version = %s" % data.get("save_version"), int(data.get("save_version")) == SaveGame.VERSION)
+	check("Kaptenens val sparas", data.has("captain"))
 	check("Världsfröet sparat", int(data.get("world_seed", 0)) == 4242)
 	check("Förrådet sparat", int(data.storage.treasure) == 7 and int(data.storage.barrel) == 2)
 	check("Materialen sparade", int(data.materials.plank) == 3)
@@ -51,6 +52,11 @@ func _run() -> void:
 		var migrated := SaveGame.load_migrated("res://tests/saves/" + f)
 		check("%s laddas och blir version %d" % [f, SaveGame.VERSION],
 				not migrated.is_empty() and int(migrated.save_version) == SaveGame.VERSION)
+	# Version 1 (före Dumplings) får standardkaptenen vid migreringen
+	var v1 := SaveGame.load_migrated("res://tests/saves/save_v1.json")
+	check("Version 1 → 2 ger kaptenen standardutseende", v1.get("captain", {}) == {"color": "dough", "size": "medium"})
+	SaveGame.path = "res://tests/saves/save_v2.json"
+	check("Version 2 laddar kaptenens val (taro, liten)", game.load_save() and game.captain == {"color": "taro", "size": "small"})
 	# Hela laddningen in i spelet, med exempelfilen för version 1
 	SaveGame.path = "res://tests/saves/save_v1.json"
 	check("load_save() hittar sparfilen", game.load_save())

@@ -1,7 +1,7 @@
 # Automatiska tester
 
 Körs med Godot utan fönster från projektmappen. `-- --no-save` gör att spelet startar
-en ren omgång i stället för att ladda sparfilen. Varje test skriver `RESULTAT: 0 fel`
+en ren omgång i stället för att ladda sparfilen, utan startskärmen "Välj din Dumpling". Varje test skriver `RESULTAT: 0 fel`
 när allt stämmer.
 
 ```
