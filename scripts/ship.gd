@@ -225,6 +225,18 @@ func _build_model() -> void:
 	_add_part_mesh("hull_front", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_front", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, -1.25))
 	_add_part_mesh("hull_back", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, 1.25))
 	_add_part_mesh("hull_back", _box_mesh(Vector3(1.8, 0.9, 1.4), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 1.15, 1.7))
+	# Kanoner: tre på varje sida, där bredsidan skjuter ifrån (Pace 17)
+	for side in [-1, 1]:
+		var part := "cannons_left" if side < 0 else "cannons_right"
+		for i in 3:
+			var barrel := CylinderMesh.new()
+			barrel.top_radius = 0.09
+			barrel.bottom_radius = 0.13
+			barrel.height = 0.6
+			barrel.radial_segments = 8
+			barrel.material = _part_mat(part, Color(0.12, 0.12, 0.13))
+			var node := _add_part_mesh(part, barrel, Vector3(side * 1.25, 0.72, -1.4 + i * 1.4))
+			node.rotation_degrees = Vector3(0, 0, -90 * side)  # pipan pekar ut åt sidan
 	# Roder i aktern (Pace 17)
 	_add_part_mesh("rudder", _box_mesh(Vector3(0.12, 0.9, 0.7), _part_mat("rudder", Color(0.3, 0.2, 0.12))), Vector3(0, 0.05, 2.85))
 	# Mast i två delar (nedre och övre) och segel
@@ -587,6 +599,12 @@ func _physics_process(delta: float) -> void:
 ## Returnerar false om kanonerna på den sidan laddar om.
 func fire_broadside(side: int) -> bool:
 	if _broadside_timer[side] > 0.0:
+		return false
+	# Är kanonerna på den sidan avskjutna går det inte att skjuta åt det hållet (Pace 17)
+	var cannons := "cannons_left" if side < 0 else "cannons_right"
+	if parts and parts.is_gone(cannons):
+		if is_player:
+			Game.message.emit("Kanonerna på %s sida är borta – laga dem med plankor eller i hamnen" % ("vänster" if side < 0 else "höger"))
 		return false
 	_broadside_timer[side] = broadside_cooldown
 	var right := global_basis.x

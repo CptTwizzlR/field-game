@@ -45,5 +45,9 @@ func _initialize() -> void:
 	sh.parts.damage("rudder", 999.0)
 	check("Roder borta: svänger sämre (%.2f)" % sh.part_turn(), sh.part_turn() == Balance.RUDDER_LOST_TURN)
 	sh.free()
+	# Steg 5: träffar på en del som redan är borta går rakt in i skrovet
+	var q := ShipParts.new()
+	q.damage("sail", 999.0)
+	check("Träff på avskjutet segel går helt in i skrovet", is_equal_approx(q.damage("sail", 10.0), 10.0 + 10.0 * Balance.PART_HULL_SHARE) or q.damage("sail", 10.0) >= 10.0)
 	print("RESULTAT: %d fel" % _errors)
 	quit(1 if _errors > 0 else 0)
