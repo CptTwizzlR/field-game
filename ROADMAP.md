@@ -37,7 +37,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 10** · Pace 20 · Steg 4 – Kartan och kompassen
 - [x] **Next 11** · Pace 20 · Steg 5 – Kontrollera skatter, fiender och sparfilen
 - [x] **Next 12** · Pace 16 · Steg 1 – Ny knapplayout på kontrollen
-- [ ] **Next 13** · Pace 16 · Steg 2 – Sikte
+- [x] **Next 13** · Pace 16 · Steg 2 – Sikte
 - [ ] **Next 14** · Pace 16 · Steg 3 – Tryckkänsligt
 - [ ] **Next 15** · Pace 16 · Steg 4 – Släpp för att skjuta
 - [ ] **Next 16** · Pace 16 · Steg 5 – Tangentbord och mus
@@ -421,7 +421,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 > **Till Claude Code:** Ett steg per push. Siktets värden (räckvidd, kurva, färger) i balansfilen/tabell.
 
 - [x] Steg 1 – Ny knapplayout på kontrollen (tills vidare): R1 = gasa, L1 = bromsa/backa. L2 och R2 frigörs till kanonerna. Tangentbordet ändras inte för körning (W/S).
-- [ ] Steg 2 – Sikte: håll in L2 (vänster bredsida) eller R2 (höger bredsida) så visas ett sikte ut från skeppets sida – en båge/linje i vattnet eller på marken och en markering där kulorna landar.
+- [x] Steg 2 – Sikte: håll in L2 (vänster bredsida) eller R2 (höger bredsida) så visas ett sikte ut från skeppets sida – en båge/linje i vattnet eller på marken och en markering där kulorna landar.
 - [ ] Steg 3 – Tryckkänsligt: ju hårdare man trycker in L2/R2, desto längre ut går siktet (från nära skeppet till max räckvidd). Siktet följer mjukt.
 - [ ] Steg 4 – Släpp för att skjuta: när man släpper L2/R2 avfyras bredsidan mot där siktet var. Kort omladdning syns i siktet/HUD:en, och siktet går inte att få fram igen förrän kanonerna laddat om.
 - [ ] Steg 5 – Tangentbord och mus: håll in Q (vänster) eller E (höger) – siktet växer ut sakta medan man håller – och släpp för att skjuta. Samma sikte som på kontrollen.
@@ -788,3 +788,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 26 · Pace 17 steg 9 – Reparera delar: en planka eller vrakdel (T / ▢) bygger först upp delar som har skjutits av (de syns och fungerar igen), sedan lagas den mest skadade delen – skrovet räknas med. Meddelandet säger vad som lagades ("Byggde upp hjul höger igen med 1 planka"). Kör man in i hamnen repareras allt. Kanonraden i HUD:en visar "borta" för en avskjuten sida. Alla steg i Pace 17 är klara – väntar på Ottos test.
 - 2026-12-06 – Next 27 · Pace 10 steg 1 – Skeppets delsystem: åtta platser för delar som datafiler i data/ship_slots/ – däck, drivlina, segel, skrov, roder (Rörelse), pansar, ramm (Försvar) och lastrum (Övrigt), med namn och vad de påverkar. Varje plats har en nivå (Game.ship_slots, alla börjar på 1, högst 4 – Balance.SHIP_SLOT_*). Nivåerna sparas: sparfilen har nu version 3, och en äldre fil får nivå 1 på allt vid migreringen (exempelfil tests/saves/save_v3.json, testat). Inget ändras i spelet än – värdena per nivå kommer i Pace 10 steg 2.
 - 2026-12-06 – Next 12 · Pace 16 steg 1 – Ny knapplayout på handkontrollen: R1 = gasa, L1 = bromsa/backa, L2 = vänster bredsida, R2 = höger bredsida (bredsidan skjuter fortfarande direkt när man trycker – sikte och släpp-för-att-skjuta kommer i steg 2–4). Bredsidans dödzon är låg (0,1) så att ett lätt tryck räknas. Tangentbordet är oförändrat (W/S, Q/E). Knappsymbolerna i HUD:en byts i steg 6.
+- 2026-12-06 – Next 13 · Pace 16 steg 2 – Sikte: medan man håller in L2/R2 (eller Q/E) visas kulornas bana ut från skeppets sida som gula prickar och en ring där de landar (scripts/broadside_aim.gd). Banan räknas med samma fysik som kanonkulorna, och skottet har samma startfart som siktet (launch_velocity) – i testet landade kulorna inom ca 1,5 m från ringen. Spridningen är mindre i höjdled än förut (annars hamnade kulorna upp till 3 m fel) och ligger i balansfilen (BROADSIDE_SPREAD), liksom siktets färg och antal prickar. Bredsidan skjuter än så länge fortfarande när man trycker (släpp för att skjuta kommer i steg 4).

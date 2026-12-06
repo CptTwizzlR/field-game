@@ -24,6 +24,14 @@ const BROADSIDE_COOLDOWN := 1.4   ## Omladdning: sekunder mellan två salvor per
 const CANNONBALL_SPEED := 48.0    ## Skotthastighet (m/s)
 const CANNONBALL_DAMAGE := 20.0   ## Skada per träff
 
+## Siktet för bredsidan (Pace 16): räckvidd i meter från skeppets sida.
+const AIM_LIFT := 2.0                ## Kulans fart uppåt när den skjuts utan sikte (m/s)
+## Spridning (±m/s) i sidled, höjdled och framåt – liten i höjdled, annars hamnar kulorna
+## långt från siktet (höjden avgör hur länge de flyger)
+const BROADSIDE_SPREAD := Vector3(0.4, 0.08, 0.4)
+const AIM_DOTS := 14                 ## Prickar längs banan
+const AIM_COLOR := Color(1.0, 0.85, 0.35, 0.85)   ## Bana och landningsring
+
 ## Reparation: liv som ett material lagar
 const REPAIR_PLANK := 20.0
 const REPAIR_WRECK := 35.0

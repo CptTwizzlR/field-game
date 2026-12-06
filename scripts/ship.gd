@@ -94,6 +94,8 @@ var is_player := true
 const CannonballScript := preload("res://scripts/cannonball.gd")
 const DumplingCrewScript := preload("res://scripts/dumpling_crew.gd")
 var parts: ShipParts  ## Skeppets delar med eget liv (Pace 17)
+const BroadsideAimScript := preload("res://scripts/broadside_aim.gd")
+var _aim: Node3D  ## Siktet för bredsidan (bara spelaren, Pace 16)
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 @export_group("Bredsida")
@@ -147,6 +149,10 @@ func _ready() -> void:
 		Game.health_changed.connect(func(hp: float, _max: float) -> void:
 			parts.set_hull(hp, _last_hit)
 			update_damage_look())
+	if is_player:
+		_aim = BroadsideAimScript.new()
+		_aim.ship = self
+		add_child(_aim)
 	# Dumplings-besättning på däck – piraterna har egna färger (Pace 19 steg 5)
 	crew = DumplingCrewScript.new()
 	crew.name = "Crew"
@@ -630,6 +636,10 @@ func _physics_process(delta: float) -> void:
 			fire_broadside(-1)
 		if Input.is_action_just_pressed("broadside_right"):
 			fire_broadside(1)
+		# Siktet syns medan man håller in L2/R2 (Q/E)
+		if _aim:
+			_aim.show_side(-1, Input.is_action_pressed("broadside_left"))
+			_aim.show_side(1, Input.is_action_pressed("broadside_right"))
 		if Input.is_action_just_pressed("repair"):
 			Game.repair_with_material()
 		_check_impact(delta)
@@ -723,7 +733,6 @@ func fire_broadside(side: int) -> bool:
 			Game.message.emit("Kanonerna på %s sida är borta – laga dem med plankor eller i hamnen" % ("vänster" if side < 0 else "höger"))
 		return false
 	_broadside_timer[side] = broadside_cooldown
-	var right := global_basis.x
 	var spread := SeededRandom.stream("cannon")  # spridningen påverkar träffar → seedad
 	for i in 3:
 		var local := Vector3(side * 1.35, 0.55, -1.4 + i * 1.4) * _s
@@ -731,9 +740,9 @@ func fire_broadside(side: int) -> bool:
 		ball.set_script(CannonballScript)
 		ball.shooter = self
 		ball.damage = cannonball_damage
-		# Flack bana så att kulorna träffar ett lågt skrov i bredsidans räckvidd (ca 8–22 m)
-		ball.velocity = linear_velocity + right * side * cannonball_speed + Vector3.UP * 2.0 \
-				+ Vector3(spread.randf_range(-0.6, 0.6), spread.randf_range(-0.3, 0.3), spread.randf_range(-0.6, 0.6))
+		# Samma bana som siktet visar (launch_velocity), plus lite spridning
+		ball.velocity = launch_velocity(side) \
+				+ Vector3(spread.randf_range(-1, 1), spread.randf_range(-1, 1), spread.randf_range(-1, 1)) * Balance.BROADSIDE_SPREAD
 		get_parent().add_child(ball)
 		ball.global_position = global_transform * local
 	if is_player:
@@ -742,6 +751,16 @@ func fire_broadside(side: int) -> bool:
 
 
 ## Hur länge (sekunder) kanonerna på en sida laddar om, 0 = redo.
+## Kulans startfart för en bredsida: ut åt sidan med skeppets fart, och lite uppåt.
+func launch_velocity(side: int, lift: float = Balance.AIM_LIFT) -> Vector3:
+	return linear_velocity + global_basis.x * side * cannonball_speed + Vector3.UP * lift
+
+
+## Var bredsidan skjuts ifrån (mittersta kanonen på den sidan), i världskoordinater.
+func cannon_origin(side: int) -> Vector3:
+	return global_transform * (Vector3(side * 1.35, 0.55, 0.0) * _s)
+
+
 func broadside_reload(side: int) -> float:
 	return _broadside_timer[side]
 
