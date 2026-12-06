@@ -81,6 +81,11 @@ func _ready() -> void:
 	_build_hp_bar()
 
 
+## Fiendens delar är starkare eller svagare efter fiendens liv (spelarens skepp = MAX_HP).
+func _part_scale() -> float:
+	return max_hp / Balance.MAX_HP
+
+
 func _build_hp_bar() -> void:
 	_hp_bar = Node3D.new()
 	_hp_bar.position = Vector3(0, 6.0, 0) * _s

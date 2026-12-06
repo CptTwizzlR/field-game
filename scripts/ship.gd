@@ -93,6 +93,7 @@ var is_player := true
 
 const CannonballScript := preload("res://scripts/cannonball.gd")
 const DumplingCrewScript := preload("res://scripts/dumpling_crew.gd")
+var parts: ShipParts  ## Skeppets delar med eget liv (Pace 17)
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 @export_group("Bredsida")
@@ -122,6 +123,7 @@ func _ready() -> void:
 	_world = get_tree().get_first_node_in_group("world")
 	center_of_mass = Vector3(0, -0.5, 0) * _s  # låg tyngdpunkt så skeppet inte välter
 	_build_model()
+	parts = ShipParts.new(_part_scale())
 	for key in ["land_engine_force", "land_max_speed", "land_turn_rate", "land_grip",
 			"water_engine_force", "water_max_speed", "water_turn_rate", "water_grip"]:
 		_base_stats[key] = get(key)
@@ -135,6 +137,11 @@ func _ready() -> void:
 	crew.pirate = not is_player
 	crew.pirate_palette = crew_palette
 	add_child(crew)
+
+
+## Hur starka delarna är jämfört med spelarens skepp (fiender ändrar efter sitt liv).
+func _part_scale() -> float:
+	return 1.0
 
 
 ## Skalar om skeppets mått och fysik efter WorldScale.SHIP_SCALE, så att

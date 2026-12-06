@@ -12,6 +12,7 @@ godot --headless -s res://tests/test_new_game.gd -- --no-save   # ny omgång med
 godot --headless -s res://tests/test_camera.gd    -- --no-save   # zoomen styr kamerans vinkel
 godot --headless -s res://tests/test_camera_ground.gd -- --no-save   # kameran fastnar inte under marken
 godot --headless -s res://tests/test_island.gd   -- --no-save   # hamnön: skatter, fiender, start och sparfiler
+godot --headless -s res://tests/test_parts.gd    -- --no-save   # skeppens delar: liv, skador och reparation
 ```
 
 `tests/saves/` har en exempelsparfil per version. Mappen `tests/` tas inte med i webbversionen.

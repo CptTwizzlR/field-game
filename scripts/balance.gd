@@ -29,6 +29,28 @@ const REPAIR_PLANK := 20.0
 const REPAIR_WRECK := 35.0
 
 
+# --- Skeppets delar (Pace 17) -------------------------------------------------
+
+## Varje skepp byggs av delar med eget liv. hp = liv för spelarens skepp (MAX_HP 100);
+## fiendernas delar skalas efter fiendens liv. Skrovets två halvor delar på skeppets liv –
+## när skrovet tar slut sjunker skeppet. Träffar på andra delar skadar delen, och
+## PART_HULL_SHARE av skadan går också in i skrovet.
+const SHIP_PARTS := {
+	"hull_front": {"name": "Skrov fram", "hp": 50.0},
+	"hull_back": {"name": "Skrov bak", "hp": 50.0},
+	"mast_lower": {"name": "Nedre mast", "hp": 45.0},
+	"mast_upper": {"name": "Övre mast", "hp": 30.0},
+	"sail": {"name": "Segel", "hp": 35.0},
+	"wheel_left": {"name": "Hjul vänster", "hp": 35.0},
+	"wheel_right": {"name": "Hjul höger", "hp": 35.0},
+	"rudder": {"name": "Roder", "hp": 30.0},
+	"cannons_left": {"name": "Kanoner vänster", "hp": 40.0},
+	"cannons_right": {"name": "Kanoner höger", "hp": 40.0},
+}
+const PART_HULL_SHARE := 0.4     ## Andel av skadan på andra delar som också går in i skrovet
+const PART_DAMAGED_AT := 0.6     ## Under så här stor andel liv räknas en del som skadad
+
+
 # --- Last och uppgraderingar --------------------------------------------------
 
 const BASE_CAPACITY := 5   ## Platser i lastrummet utan uppgradering

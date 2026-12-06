@@ -42,7 +42,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 15** · Pace 16 · Steg 4 – Släpp för att skjuta
 - [ ] **Next 16** · Pace 16 · Steg 5 – Tangentbord och mus
 - [ ] **Next 17** · Pace 16 · Steg 6 – Knappsymbolerna i HUD:en
-- [ ] **Next 18** · Pace 17 · Steg 1 – Skepp i delar
+- [x] **Next 18** · Pace 17 · Steg 1 – Skepp i delar
 - [ ] **Next 19** · Pace 17 · Steg 2 – Träffzoner
 - [ ] **Next 20** · Pace 17 · Steg 3 – Masten i två delar
 - [ ] **Next 21** · Pace 17 · Steg 4 – Hjul och roder
@@ -429,13 +429,13 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 17 – Skeppen går sönder i delar 📝 Planerad
+## Pace 17 – Skeppen går sönder i delar 🔨 Pågår
 **Mål:** Alla skepp – fiendernas och ditt eget – går sönder på olika sätt beroende på var de träffas: masten, hjulen och annat kan skjutas av.
 **Klart när:** Otto kan skjuta av en fiendes mast eller hjul och se att fienden blir långsammare eller sämre på att svänga – och känner samma sak när hans eget skepp blir träffat.
 
 > **Till Claude Code:** Ett steg per push. Delarnas liv och effekter i balansfilen/data (Pace 14).
 
-- [ ] Steg 1 – Skepp i delar: varje skepp byggs av ca 5–10 delar med eget liv: skrov (fram och bak), nedre mast, övre mast, segel, hjulen (vänster och höger), roder och kanonerna (vänster och höger sida). Ingen synlig ändring än.
+- [x] Steg 1 – Skepp i delar: varje skepp byggs av ca 5–10 delar med eget liv: skrov (fram och bak), nedre mast, övre mast, segel, hjulen (vänster och höger), roder och kanonerna (vänster och höger sida). Ingen synlig ändring än.
 - [ ] Steg 2 – Träffzoner: en kula skadar den del den träffar. Skadade delar visar det (mörknar, rök, sprickor) innan de lossnar.
 - [ ] Steg 3 – Masten i två delar: övre masten kan knäckas på mitten (seglet blir mindre och skeppet långsammare på vatten), eller så skjuts hela masten av vid nedre delen (inget segel – mycket långsamt på vatten).
 - [ ] Steg 4 – Hjul och roder: ett avskjutet hjul gör skeppet långsammare och får det att dra åt sidan på land; ett avskjutet roder gör det svårt att svänga.
@@ -777,3 +777,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 9 · Pace 20 steg 3 – Hamnön är hemtrevlig: 8 träd, 6 buskar och några stenar är handplacerade runt ön (inte slumpade, ISLAND_DECOR i main.gd), och vid hamnen finns tre lyktor som lyser varmt (vid bryggans början och slut och vid husdörren), tunnor och lådor vid förrådshuset, en bänk vid flaggan och några staketstolpar längs stranden (harbor.gd). Fortfarande fritt kring hamnen och ringen, och skeppet kör upp på ön från alla håll.
 - 2026-12-06 – Next 10 · Pace 20 steg 4 – Hamnön har en guldfärgad ring runt sig på minikartan och den stora kartan (där står också namnet "Hamnön" vid hamnens hus, och teckenförklaringen säger "Hamnön (säker zon)"). Kompassen pekar mot hamnen på ön och visar "Hamnön 85 m".
 - 2026-12-06 – Next 11 · Pace 20 steg 5 – Kontrollerat med nytt test tests/test_island.gd: alla 60 skatter finns och ingen ligger på eller runt ön, fienderna skapas minst 125 m från hamnen, en fiende som jagar ger upp när spelaren kommer upp på ön och kommer aldrig närmare än ca 48 m från öns mitt, och efter att ha sjunkit är skeppet tillbaka på ön. Sparfilen innehåller inga positioner (bara förråd, material, uppgraderingar, frö och kapten), så formatet ändrades inte och ingen migrering behövdes – exempelfilerna för version 1 och 2 laddas och man startar på ön i hamnen. Alla steg i Pace 20 är klara – väntar på Ottos test.
+- 2026-12-06 – Next 18 · Pace 17 steg 1 – Varje skepp har tio delar med eget liv (scripts/ship_parts.gd, klassen ShipParts): skrov fram och bak, nedre och övre mast, segel, hjul vänster och höger, roder och kanoner vänster och höger. Skrovets två halvor är skeppets liv (sjunker när det tar slut, som i dag); träffar på andra delar skadar delen och 40 % går även in i skrovet. Går nedre masten försvinner övre masten och seglet med den. Fiendernas delar är starkare/svagare efter fiendens liv. Liv och andelar står i Balance.SHIP_PARTS. Ingen synlig ändring än; nytt test tests/test_parts.gd.

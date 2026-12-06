@@ -1,0 +1,31 @@
+extends SceneTree
+## Test av skeppets delar (Pace 17). Körs med:
+##   godot --headless -s res://tests/test_parts.gd -- --no-save
+## Skriver "RESULTAT: 0 fel" när allt stämmer.
+
+var _errors := 0
+
+
+func check(text: String, ok: bool) -> void:
+	print(("OK   " if ok else "FEL  ") + text)
+	if not ok:
+		_errors += 1
+
+
+func _initialize() -> void:
+	# Steg 1: delarna finns, med liv, och skrovet är skeppets liv
+	var p := ShipParts.new()
+	check("Tio delar (%d)" % p.hp.size(), p.hp.size() == 10)
+	check("Skrovet = spelarens liv (%.0f)" % p.hull_max(), is_equal_approx(p.hull_max(), Balance.MAX_HP))
+	check("Alla delar hela från början", p.hp.keys().all(func(id): return p.state(id) == "ok"))
+	var strong := ShipParts.new(1.6)
+	check("Fiendens delar skalas efter dess liv", is_equal_approx(strong.max_hp.sail, Balance.SHIP_PARTS.sail.hp * 1.6))
+	var lost := []
+	var to_hull := p.damage("sail", 10.0, lost)
+	check("Träff i seglet skadar seglet och en del av skrovet (%.1f)" % to_hull, is_equal_approx(to_hull, 10.0 * Balance.PART_HULL_SHARE) and p.hp.sail < p.max_hp.sail)
+	p.damage("mast_lower", 1000.0, lost)
+	check("Nedre masten borta tar övre masten och seglet med sig (%s)" % str(lost), p.is_gone("mast_upper") and p.is_gone("sail") and lost.has("mast_lower"))
+	p.repair_all()
+	check("Allt lagat", p.hp.keys().all(func(id): return p.state(id) == "ok"))
+	print("RESULTAT: %d fel" % _errors)
+	quit(1 if _errors > 0 else 0)
