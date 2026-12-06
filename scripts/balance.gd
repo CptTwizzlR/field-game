@@ -58,6 +58,14 @@ const WHEEL_LOST_LAND_SPEED := 0.7       ## Hjulen på ena sidan borta: långsam
 const WHEEL_LOST_PULL := 0.45            ## … och drar åt den sidan (rad/s vid full fart)
 const RUDDER_LOST_TURN := 0.35           ## Rodret borta: svänger mycket sämre
 
+## Avskjutna delar flyger av och blir till material att plocka upp (Pace 17 steg 6).
+const PART_DROPS := {
+	"mast_lower": "plank", "mast_upper": "plank", "rudder": "plank",
+	"sail": "wreck", "wheel_left": "wreck", "wheel_right": "wreck",
+	"cannons_left": "wreck", "cannons_right": "wreck",
+}
+const DEBRIS_SECONDS := 2.5     ## Så länge en avskjuten del flyger innan den blir en drop
+
 
 # --- Last och uppgraderingar --------------------------------------------------
 

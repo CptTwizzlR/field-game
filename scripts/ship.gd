@@ -358,11 +358,59 @@ func apply_lost_parts(lost: Array) -> void:
 		if _smoke.has(id):
 			_smoke[id].queue_free()
 			_smoke.erase(id)
+		_throw_debris(id)
 	# Övre masten knäckt men seglet kvar: seglet blir mindre (bara nedre halvan)
 	if parts.is_gone("mast_upper") and not parts.is_gone("sail"):
 		for node in _part_nodes.sail:
 			node.scale.y = 0.55
 			node.position.y = 2.3 + 2.6 * 0.55 / 2.0
+
+
+## Ungefärlig storlek (modellens mått) på delarna när de flyger av.
+const DEBRIS_SIZE := {
+	"mast_lower": Vector3(0.22, 2.5, 0.22), "mast_upper": Vector3(0.2, 2.5, 0.2),
+	"sail": Vector3(2.4, 1.6, 0.06), "wheel_left": Vector3(0.3, 0.9, 0.9), "wheel_right": Vector3(0.3, 0.9, 0.9),
+	"rudder": Vector3(0.12, 0.9, 0.7), "cannons_left": Vector3(0.6, 0.25, 0.25), "cannons_right": Vector3(0.6, 0.25, 0.25),
+}
+
+
+## En avskjuten del flyger av med lite fysik och blir sedan en planka eller vrakdel som går
+## att plocka upp (Balance.PART_DROPS). Riktningen är seedad – den avgör var dropsen hamnar.
+func _throw_debris(id: String) -> void:
+	if not DEBRIS_SIZE.has(id) or get_parent() == null:
+		return
+	var rng := SeededRandom.stream("debris")
+	var piece := RigidBody3D.new()
+	piece.collision_layer = 0  # stör inga skepp
+	piece.collision_mask = WorldScale.LAYER_SOLID | (1 << (WorldScale.LAYER_GROUND - 1))
+	piece.mass = 5.0
+	var size: Vector3 = DEBRIS_SIZE[id] * _s
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mat: StandardMaterial3D = _part_mats.get(id + "/", _part_mats.get(id + "/rubber"))
+	mesh.material = mat
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	piece.add_child(node)
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	col.shape = box
+	piece.add_child(col)
+	get_parent().add_child(piece)
+	piece.global_transform = global_transform.translated_local(PART_SPOTS.get(id, Vector3.ZERO) * _s)
+	# Ut från skeppet, uppåt och lite snurr
+	var out := global_basis * Vector3(rng.randf_range(-1.0, 1.0), 0, rng.randf_range(-1.0, 1.0)).normalized()
+	piece.linear_velocity = linear_velocity + out * rng.randf_range(1.5, 3.0) + Vector3.UP * rng.randf_range(2.5, 4.0)
+	piece.angular_velocity = Vector3(rng.randf_range(-6, 6), rng.randf_range(-6, 6), rng.randf_range(-6, 6))
+	# Blir en drop efter en stund
+	var kind: String = Balance.PART_DROPS.get(id, "plank")
+	var main := get_parent()
+	get_tree().create_timer(Balance.DEBRIS_SECONDS, false).timeout.connect(func() -> void:
+		if is_instance_valid(piece):
+			if main.has_method("_spawn_drop"):
+				main._spawn_drop(kind, piece.global_position)
+			piece.queue_free())
 
 
 ## Hur fort skeppet går på vatten med de delar som finns kvar (1 = allt helt).
