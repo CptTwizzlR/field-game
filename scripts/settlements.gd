@@ -207,7 +207,7 @@ func _build_fences(road: PackedVector2Array) -> void:
 		var dir := (b - a).normalized()
 		var side := Vector2(-dir.y, dir.x) * (3.2 if _rng.randf() < 0.5 else -3.2)
 		var length := a.distance_to(b)
-		var node := StaticBody3D.new()  # stolparna är hinder för en kattbåt
+		var node := StaticBody3D.new()  # stolparna är hinder för en dumplingbåt
 		node.name = "Fence"
 		add_child(node)
 		var k := 6.0

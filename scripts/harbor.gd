@@ -7,8 +7,8 @@ extends Node3D
 ## Placera noden vid strandlinjen; -Z pekar ut mot havet.
 
 @export var zone_radius := 6.0
-## Kattskala (Pace 13): brygga, hus och flagga byggs i den här skalan, så att en
-## kattbåt kan lägga till vid bryggan (däcket ca 25 cm över vattnet).
+## Dumplingskala: brygga, hus och flagga byggs i den här skalan, så att en
+## dumplingbåt kan lägga till vid bryggan (däcket ca 25 cm över vattnet).
 const MODEL_SCALE := 0.4
 
 var _model: Node3D

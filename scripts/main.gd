@@ -334,7 +334,7 @@ func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 		drops.append("wreck")
 	for i in drops.size():
 		var angle := TAU * i / drops.size() + rng.randf() * 0.5
-		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.6, 2.0)  # kattskala
+		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.6, 2.0)  # dumplingskala
 		_spawn_drop(drops[i], at + offset)
 	Game.message.emit("Fienden sjönk!")
 	get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)

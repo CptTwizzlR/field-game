@@ -92,7 +92,7 @@ const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 ## shot_speed   = kanonkulornas fart (m/s)
 ## reload       = sekunder mellan två salvor
 ## size         = skeppets storlek gånger spelarens (1,0 = lika stort)
-## length       = skrovets längd i meter (i kattskala, spelarens är ca 1,3 m)
+## length       = skrovets längd i meter (i dumplingskala, spelarens är ca 1,3 m)
 ## treasure / cargo / plank = antal drops (från x till y), wreck = chans för en vrakdel
 const ENEMY_LEVELS := [
 	{"hp": 50.0,  "shot_speed": 34.0, "reload": 2.4, "size": 0.9, "length": 1.15, "treasure": Vector2i(1, 1), "cargo": Vector2i(0, 1), "plank": Vector2i(1, 2), "wreck": 0.2},

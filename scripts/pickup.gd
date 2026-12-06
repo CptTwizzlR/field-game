@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(shape)
 
 	_model = Node3D.new()
-	_model.scale = Vector3.ONE * WorldScale.ITEM_SCALE  # kattskala
+	_model.scale = Vector3.ONE * WorldScale.ITEM_SCALE  # dumplingskala
 	add_child(_model)
 	_build_model()
 

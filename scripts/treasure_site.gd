@@ -63,7 +63,7 @@ func _box(size: Vector3, pos: Vector3, rot_y: float, mat: Material) -> void:
 ## Nedgrävd skatt: ett kryss i marken, en liten hög och en glimt.
 func _build_dig_marker() -> void:
 	var red := _mat(Color(0.62, 0.14, 0.08))
-	# Kattskala: krysset är ca 0,9 m, lagom för en kattbåt
+	# Dumplingskala: krysset är ca 0,9 m, lagom för en dumplingbåt
 	_box(Vector3(0.9, 0.04, 0.14), Vector3(0, 0.06, 0), deg_to_rad(45), red)
 	_box(Vector3(0.9, 0.04, 0.14), Vector3(0, 0.06, 0), deg_to_rad(-45), red)
 	var mound := SphereMesh.new()
@@ -88,7 +88,7 @@ func _build_dig_marker() -> void:
 func _build_wreck_marker() -> void:
 	var dark := _mat(Color(0.04, 0.035, 0.03))
 	var bottom := position.y  # noden ligger på botten
-	# Kattskala: ett sjunket vrak lite större än spelarens kattbåt
+	# Dumplingskala: ett sjunket vrak lite större än spelarens båt
 	_box(Vector3(0.8, 0.35, 2.2), Vector3(0, 0.15, 0), 0.4, dark)
 	_box(Vector3(0.06, 0.7, 0.06), Vector3(0.1, 0.5, 0.1), 0.4, dark)
 	# Skumfläck och bubblor på ytan (ovanför vraket)

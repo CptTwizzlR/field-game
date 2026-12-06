@@ -12,8 +12,8 @@ const WORLD_SIZE := 2000.0
 ## Hur många öar som finns i världen.
 const ISLAND_COUNT := 24
 
-## Storlek på saker man plockar upp (kistor, last, plankor, skattplatser) i kattskala:
-## en skattkista blir ungefär lika stor som en katt.
+## Storlek på saker man plockar upp (kistor, last, plankor, skattplatser) i dumplingskala:
+## en skattkista blir ungefär lika stor som en Dumpling.
 const ITEM_SCALE := 0.35
 
 ## Kollisionslager: 1 = allt som skepp krockar med, 2 = bara för kameran

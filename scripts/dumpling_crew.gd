@@ -1,6 +1,6 @@
 extends Node3D
 ## Dumplings-besättningen på däck (Pace 19) – enkla platshållare tills Blender-modellerna
-## finns (Pace 5). (Filen heter fortfarande cat_crew.gd – den byter namn i Pace 19 steg 6.)
+## finns (Pace 5).
 ##
 ## Fyra Dumplings: kaptenen (spelaren) vid rodret, en vid seglet, en vid kanonerna och en
 ## utkik i fören. En Dumpling är en rund, mjuk bao: lite tillplattad kropp, veck som samlas
@@ -73,8 +73,8 @@ const CREW := [
 ]
 
 var ship: RigidBody3D
-var _cats: Array[Node3D] = []
-var _heads: Array[Node3D] = []
+var _dumplings: Array[Node3D] = []
+var _bodies: Array[Node3D] = []
 var _lean := 0.0
 var _squish: Array[float] = []      # nuvarande tillplattning per Dumpling (0 = rund)
 var _squish_vel: Array[float] = []
@@ -84,7 +84,7 @@ var _mats := {}
 
 func _ready() -> void:
 	for i in CREW.size():
-		_add_cat(_with_captain(CREW[i], i))
+		_add_dumpling(_with_captain(CREW[i], i))
 	_finish_parts()
 	if not pirate:
 		Game.captain_changed.connect(_rebuild_captain)
@@ -108,8 +108,8 @@ func _with_captain(info: Dictionary, index: int) -> Dictionary:
 
 ## Bygger om kaptenen när valet ändras (startskärmen visar valet direkt på skeppet).
 func _rebuild_captain() -> void:
-	_cats[0].queue_free()
-	_add_cat(_with_captain(CREW[0], 0), 0)
+	_dumplings[0].queue_free()
+	_add_dumpling(_with_captain(CREW[0], 0), 0)
 	_finish_parts()
 
 
@@ -181,7 +181,7 @@ func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
 
 ## En Dumpling av enkla former: bao-kropp, veck som möts i en knut på toppen och ett
 ## ansikte framtill (-Z). Allt sitter på en "kropps"-nod som kan plattas till och studsa.
-func _add_cat(info: Dictionary, index: int = -1) -> void:
+func _add_dumpling(info: Dictionary, index: int = -1) -> void:
 	var root := Node3D.new()
 	root.name = "Dumpling_" + info.role
 	root.position = info.pos
@@ -213,11 +213,11 @@ func _add_cat(info: Dictionary, index: int = -1) -> void:
 		_part(body, _cyl(0.06, 0.06, 0.012), Vector3(0, 0.13, 0), hat)
 		_part(body, _cyl(0.03, 0.035, 0.04), Vector3(0, 0.155, 0), hat)
 	if index >= 0:  # ersätter en befintlig (kaptenen när valet ändras)
-		_cats[index] = root
-		_heads[index] = body
+		_dumplings[index] = root
+		_bodies[index] = body
 		return
-	_cats.append(root)
-	_heads.append(body)
+	_dumplings.append(root)
+	_bodies.append(body)
 	_squish.append(0.0)
 	_squish_vel.append(0.0)
 
@@ -234,9 +234,9 @@ func _process(delta: float) -> void:
 	var target := clampf(yaw_rate * speed * LEAN_AMOUNT, -MAX_LEAN, MAX_LEAN)
 	_lean = lerpf(_lean, target, 1.0 - exp(-6.0 * delta))
 	var still := 1.0 - clampf(speed / 1.5, 0.0, 1.0)  # andas mest när skeppet står still
-	for i in _cats.size():
-		var cat := _cats[i]
-		cat.rotation.z = _lean * (0.8 + 0.1 * i)
+	for i in _dumplings.size():
+		var d := _dumplings[i]
+		d.rotation.z = _lean * (0.8 + 0.1 * i)
 		# Fjäder: drar mot svängens tillplattning och studsar tillbaka efter smällar
 		var goal := absf(_lean) * SQUISH_TURN
 		var acc := -SQUISH_STIFFNESS * (_squish[i] - goal) - SQUISH_DAMPING * _squish_vel[i]
@@ -246,21 +246,21 @@ func _process(delta: float) -> void:
 		var breath := sin(_time * 2.2 + i * 1.3) * BREATH * (0.3 + 0.7 * still)
 		var sq := _squish[i] - breath
 		# Platt = lägre och bredare (ungefär samma volym), sträckt = högre och smalare
-		_heads[i].scale = Vector3(1.0 + sq * 0.6, 1.0 - sq, 1.0 + sq * 0.6)
+		_bodies[i].scale = Vector3(1.0 + sq * 0.6, 1.0 - sq, 1.0 + sq * 0.6)
 	# Utkiken vänder sig åt sidorna och spanar
-	_heads[3].rotation.y = sin(_time * 0.6) * 0.8
+	_bodies[3].rotation.y = sin(_time * 0.6) * 0.8
 
 
 ## Anropas av skeppet vid en smäll eller landning: alla Dumplings plattas till, studsar
 ## tillbaka, vickar till och hoppar lite.
 func bump(strength: float) -> void:
-	for i in _cats.size():
+	for i in _dumplings.size():
 		_squish_vel[i] += SQUISH_BUMP * (0.6 + strength) * randf_range(0.85, 1.15)
-		var cat := _cats[i]
+		var d := _dumplings[i]
 		var base_y: float = CREW[i].pos.y
 		var tween := create_tween()
 		tween.tween_interval(randf() * 0.08)
-		tween.tween_property(cat, "position:y", base_y + 0.04 + strength * 0.06, 0.08)
-		tween.parallel().tween_property(cat, "rotation:x", randf_range(-0.4, 0.4) * strength, 0.08)
-		tween.tween_property(cat, "position:y", base_y, 0.18)
-		tween.parallel().tween_property(cat, "rotation:x", 0.0, 0.25)
+		tween.tween_property(d, "position:y", base_y + 0.04 + strength * 0.06, 0.08)
+		tween.parallel().tween_property(d, "rotation:x", randf_range(-0.4, 0.4) * strength, 0.08)
+		tween.tween_property(d, "position:y", base_y, 0.18)
+		tween.parallel().tween_property(d, "rotation:x", 0.0, 0.25)

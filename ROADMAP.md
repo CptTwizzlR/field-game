@@ -30,7 +30,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 3** · Pace 19 · Steg 3 – Färger och storlekar
 - [x] **Next 4** · Pace 19 · Steg 4 – Välj din Dumpling
 - [x] **Next 5** · Pace 19 · Steg 5 – Piraterna är Dumplings
-- [ ] **Next 6** · Pace 19 · Steg 6 – Byt namn i koden och texten
+- [x] **Next 6** · Pace 19 · Steg 6 – Byt namn i koden och texten
 - [ ] **Next 7** · Pace 20 · Steg 1 – Skapa ön
 - [ ] **Next 8** · Pace 20 · Steg 2 – Flytta hamnen dit
 - [ ] **Next 9** · Pace 20 · Steg 3 – Hemtrevligt
@@ -477,7 +477,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 3 – Färger och storlekar: besättningens Dumplings får olika färger och storlekar. Bara utseende – påverkar inte spelet.
 - [x] Steg 4 – Välj din Dumpling: en enkel startskärm (före spelet, och vid "Ny omgång") där man väljer färg och storlek på sin kapten. Valet sparas i sparfilen (höj sparversionen och lägg till migrering). Går att styra med både tangentbord/mus och handkontroll.
 - [x] Steg 5 – Piraterna är Dumplings: de vanliga fiendeskeppen får Dumplings-besättningar i andra färger. (Factions blir djur senare, i Pace 7.)
-- [ ] Steg 6 – Byt namn i koden och texten: `cat_crew` → t.ex. `dumpling_crew`, och "katt" → "Dumpling" i HUD/menyer.
+- [x] Steg 6 – Byt namn i koden och texten: `cat_crew` → t.ex. `dumpling_crew`, och "katt" → "Dumpling" i HUD/menyer.
 
 ---
 
@@ -771,3 +771,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Pace 19 steg 4 – Startskärmen "Välj din Dumpling" visas innan spelet börjar (och därmed också efter "Ny omgång", som startar om världen): sex färger (Deg, Rosa, Matcha, Taro, Pumpa, Sesam) och tre storlekar (Liten, Mellan, Stor). En egen kamera visar kaptenen vid rodret snett framifrån och valet syns direkt; "Segla iväg!" startar spelet och styrningen visas. Mus, tangentbord (pilar + Enter) och handkontroll (styrkors/spak + ✕) fungerar; spelet är pausat medan man väljer. Valet sparas i sparfilen, som nu har version 2 – en fil av version 1 får standardkaptenen vid migreringen (exempelfil tests/saves/save_v2.json, testat i tests/test_save.gd). Valet är bara utseende och nollställs inte av en ny omgång. Testerna hoppar över startskärmen med "-- --no-save".
 - 2026-12-06 – Pace 19 steg 5 – Fiendeskeppen har Dumplings-besättningar i mörkare, slitna piratfärger (tre färgsättningar, PIRATE_PALETTES i cat_crew.gd), och piratkaptenen har en mörkröd hatt. De plattas till när fiendeskeppet träffas. För prestandan ritas fiendebesättningarna bara inom 170 m och animeras inte när fiendeskeppet sover långt bort – ritanrop och bildrutetid oförändrade.
 - 2026-12-06 – Planering – Next har nu fasta nummer: klara rader bockas av och ligger kvar (Next 1–5 klara), numren ändras aldrig. "Kör nästa" = första obockade raden.
+- 2026-12-06 – Next 6 · Pace 19 steg 6 – Namnbyte: scripts/cat_crew.gd heter nu dumpling_crew.gd (DumplingCrewScript i ship.gd, _dumplings/_bodies inuti), och kommentarerna säger dumplingskala/dumplingbåt i stället för kattskala/kattbåt/kattfart. Inga synliga texter i HUD eller menyer sa "katt". Factions djurart "katt" (data/factions/blue.tres) ligger kvar, eftersom Factions ska vara djur. Alla steg i Pace 19 är klara – väntar på Ottos test.

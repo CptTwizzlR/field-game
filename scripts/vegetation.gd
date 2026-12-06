@@ -26,7 +26,7 @@ const SPAWN := {
 }
 ## Kollision per sort: [radie, höjd] för en cylinder. Sorter som bara finns i
 ## CAMERA_ONLY kan skeppet köra igenom, men kameran klipper inte igenom dem.
-## Kattskala (Pace 13): buskar och småstenar är hinder för en kattbåt, vass kör man igenom.
+## Dumplingskala: buskar och småstenar är hinder för en dumplingbåt, vass kör man igenom.
 const CAMERA_ONLY := {"reeds": [0.4, 1.6]}
 const COLLIDERS := {
 	"tree": [0.35, 3.0], "cactus": [0.35, 2.6], "dead_tree": [0.3, 3.0], "pine": [0.4, 3.5],

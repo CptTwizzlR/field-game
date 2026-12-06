@@ -5,7 +5,7 @@ class_name SeededRandom
 ## ("ström"), så att en ny sorts slump inte ändrar det som redan slumpas: samma frö ger
 ## samma drops, skatter, fiender och patrullvägar varje gång.
 ##
-## Rent utseende (guppande, bubblor, rök, kattbesättningens skutt) får använda vanlig
+## Rent utseende (guppande, bubblor, rök, besättningens skutt) får använda vanlig
 ## randf() – det påverkar inte spelet.
 ##
 ## Strömmar som används:

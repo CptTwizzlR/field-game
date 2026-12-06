@@ -37,7 +37,7 @@ var hp := MAX_HP
 var invulnerable_time := 0.0  ## Skyddstid efter att man börjat om
 var upgrade_levels := {}
 ## Kaptenens utseende (Pace 19 steg 4): {"color": id, "size": id}, se CAPTAIN_COLORS/SIZES i
-## cat_crew.gd. Bara utseende – nollställs inte av en ny omgång (det är ett eget val).
+## dumpling_crew.gd. Bara utseende – nollställs inte av en ny omgång (det är ett eget val).
 var captain := {"color": "dough", "size": "medium"}
 var offers: Array[String] = []
 var player_in_harbor := false

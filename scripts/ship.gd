@@ -92,7 +92,7 @@ var water_factor := 0.0   ## 0–1: hur mycket skeppet flyter
 var is_player := true
 
 const CannonballScript := preload("res://scripts/cannonball.gd")
-const CatCrewScript := preload("res://scripts/cat_crew.gd")
+const DumplingCrewScript := preload("res://scripts/dumpling_crew.gd")
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 @export_group("Bredsida")
@@ -129,7 +129,7 @@ func _ready() -> void:
 		Game.upgrades_changed.connect(apply_upgrades)
 		apply_upgrades()
 	# Dumplings-besättning på däck – piraterna har egna färger (Pace 19 steg 5)
-	crew = CatCrewScript.new()
+	crew = DumplingCrewScript.new()
 	crew.name = "Crew"
 	crew.ship = self
 	crew.pirate = not is_player
@@ -346,7 +346,7 @@ func _physics_process(delta: float) -> void:
 	if ground_factor > 0.0:
 		apply_central_force(forward * _drive_force(throttle, speed, land_engine_force * speed_mult,
 				land_max_speed * speed_mult, brake_force) * ground_factor)
-		# Klätterhjälp: motorn tar ut tyngdkraften uppför, så att kattfarten räcker
+		# Klätterhjälp: motorn tar ut tyngdkraften uppför, så att startfarten räcker
 		# för att ta sig upp för branta stränder och flodbankar
 		if throttle > 0.0 and speed < land_max_speed * speed_mult:
 			# Lutningen framåt: skrovets egen lutning, eller markens under hjulen (när
@@ -371,7 +371,7 @@ func _physics_process(delta: float) -> void:
 	apply_central_force(-flat_vel * mass * water_drag * w_drag * sea)
 
 	# Styrning: svänga kräver fart (precis som en bil eller båt)
-	# Full svängförmåga redan i låg fart (kattfarten är bara ca 2,8 m/s)
+	# Full svängförmåga redan i låg fart (farten är bara några m/s)
 	var land_speed_factor := clampf(speed / 1.5, -1.0, 1.0)
 	var water_speed_factor := clampf(speed / 1.2, -1.0, 1.0)
 	if absf(water_speed_factor) < 0.3:
@@ -426,7 +426,7 @@ func _check_impact(delta: float) -> void:
 	var change := (linear_velocity - _prev_velocity).length()
 	_prev_velocity = linear_velocity
 	if change > impact_threshold and _impact_timer == 0.0:
-		var strength := clampf(change / 4.0, 0.25, 1.0)  # skalat efter kattfarten
+		var strength := clampf(change / 4.0, 0.25, 1.0)  # skalat efter den låga farten
 		Game.rumble(strength * 0.6, strength, 0.15 + strength * 0.2)
 		if crew:
 			crew.bump(strength)
@@ -471,7 +471,7 @@ func _drive_force(throttle: float, speed: float, engine: float, max_speed: float
 	# Back går långsammare än framåt
 	var limit := max_speed if throttle > 0.0 else max_speed * 0.4
 	# Full kraft upp till ca 75 % av toppfarten, sedan avtar den – så att toppfarten
-	# faktiskt nås trots motståndet (viktigt i den låga kattfarten)
+	# faktiskt nås trots motståndet (viktigt i den låga farten)
 	var headroom := clampf((1.0 - absf(speed) / limit) * 4.0, 0.0, 1.0)
 	return throttle * engine * headroom
 

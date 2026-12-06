@@ -7,7 +7,7 @@ extends CanvasLayer
 ## Styrning: mus, tangentbord (pilar + Enter) eller handkontroll (styrkors/spak + ✕).
 ## Spelet är pausat medan skärmen visas.
 
-const CrewScript := preload("res://scripts/cat_crew.gd")
+const CrewScript := preload("res://scripts/dumpling_crew.gd")
 
 var camera_rig: Node3D   ## FollowCamera – tar över igen när man seglar iväg
 var ship: Node3D         ## Spelarens skepp (kaptenen sitter i ship.crew)
@@ -39,7 +39,7 @@ func _ready() -> void:
 func _add_portrait_camera() -> void:
 	if ship == null or ship.crew == null:
 		return
-	var captain: Node3D = ship.crew._cats[0]
+	var captain: Node3D = ship.crew._dumplings[0]
 	var at := captain.global_position + ship.global_basis.y * 0.07
 	_portrait = Camera3D.new()
 	_portrait.near = 0.02
