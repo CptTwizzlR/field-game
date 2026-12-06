@@ -12,6 +12,13 @@ extends Node3D
 
 const LEAN_AMOUNT := 0.05   ## Hur mycket de lutar sig i svängar (rad per rad/s × m/s)
 const MAX_LEAN := 0.45
+## Squish (Pace 19 steg 2): hur mjuka de är. Fjädern drar tillbaka till rund form och
+## studsar över lite – högre STIFFNESS = snabbare studs, lägre DAMPING = mer gungigt.
+const SQUISH_STIFFNESS := 260.0
+const SQUISH_DAMPING := 9.0
+const SQUISH_BUMP := 3.2      ## Hur hårt en smäll plattar till dem
+const SQUISH_TURN := 0.8      ## Hur mycket de plattas till i svängar (per radian lutning)
+const BREATH := 0.035         ## Andning när skeppet står still (andel)
 const DOUGH := Color(0.96, 0.9, 0.78)  ## Degfärg (alla lika i steg 1; färger kommer i steg 3)
 
 ## Varje Dumpling: roll, plats på däck (m), riktning (rad) och ev. kaptenshatt.
@@ -26,6 +33,8 @@ var ship: RigidBody3D
 var _cats: Array[Node3D] = []
 var _heads: Array[Node3D] = []
 var _lean := 0.0
+var _squish: Array[float] = []      # nuvarande tillplattning per Dumpling (0 = rund)
+var _squish_vel: Array[float] = []
 var _time := 0.0
 var _mats := {}
 
@@ -133,6 +142,8 @@ func _add_cat(info: Dictionary) -> void:
 		_part(body, _cyl(0.03, 0.035, 0.04), Vector3(0, 0.155, 0), Color(0.08, 0.07, 0.07))
 	_cats.append(root)
 	_heads.append(body)
+	_squish.append(0.0)
+	_squish_vel.append(0.0)
 
 
 func _process(delta: float) -> void:
@@ -144,18 +155,29 @@ func _process(delta: float) -> void:
 	var speed := ship.linear_velocity.length()
 	var target := clampf(yaw_rate * speed * LEAN_AMOUNT, -MAX_LEAN, MAX_LEAN)
 	_lean = lerpf(_lean, target, 1.0 - exp(-6.0 * delta))
+	var still := 1.0 - clampf(speed / 1.5, 0.0, 1.0)  # andas mest när skeppet står still
 	for i in _cats.size():
 		var cat := _cats[i]
 		cat.rotation.z = _lean * (0.8 + 0.1 * i)
-		# Andas: lite upp och ner, i olika takt
-		cat.scale = Vector3.ONE * (1.0 + sin(_time * 2.0 + i * 1.3) * 0.02)
+		# Fjäder: drar mot svängens tillplattning och studsar tillbaka efter smällar
+		var goal := absf(_lean) * SQUISH_TURN
+		var acc := -SQUISH_STIFFNESS * (_squish[i] - goal) - SQUISH_DAMPING * _squish_vel[i]
+		_squish_vel[i] += acc * delta
+		_squish[i] = clampf(_squish[i] + _squish_vel[i] * delta, -0.35, 0.45)
+		# Andas: svag pulsering, i olika takt
+		var breath := sin(_time * 2.2 + i * 1.3) * BREATH * (0.3 + 0.7 * still)
+		var sq := _squish[i] - breath
+		# Platt = lägre och bredare (ungefär samma volym), sträckt = högre och smalare
+		_heads[i].scale = Vector3(1.0 + sq * 0.6, 1.0 - sq, 1.0 + sq * 0.6)
 	# Utkiken vänder sig åt sidorna och spanar
 	_heads[3].rotation.y = sin(_time * 0.6) * 0.8
 
 
-## Anropas av skeppet vid en smäll: alla Dumplings vickar till och hoppar lite.
+## Anropas av skeppet vid en smäll eller landning: alla Dumplings plattas till, studsar
+## tillbaka, vickar till och hoppar lite.
 func bump(strength: float) -> void:
 	for i in _cats.size():
+		_squish_vel[i] += SQUISH_BUMP * (0.6 + strength) * randf_range(0.85, 1.15)
 		var cat := _cats[i]
 		var base_y: float = CREW[i].pos.y
 		var tween := create_tween()
