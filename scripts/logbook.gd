@@ -7,11 +7,14 @@ extends Control
 signal closed
 
 const QuestBoardScript := preload("res://scripts/quest_board.gd")
+const DreamPuzzleScript := preload("res://scripts/dream_puzzle.gd")
 const CARD_SIZE := Vector2(190, 230) * UiTheme.S
 const DONE_SIZE := Vector2(110, 120) * UiTheme.S
 
 var _active: HBoxContainer
 var _done: HFlowContainer
+var puzzle: Control   ## Drömpusslet (Pace 25 steg 7)
+var _shard_count: Label
 var _empty: Label
 var _back_button: Button
 var _hints: HBoxContainer
@@ -50,6 +53,18 @@ func _ready() -> void:
 	_done.add_theme_constant_override("h_separation", int(10 * UiTheme.S))
 	_done.add_theme_constant_override("v_separation", int(10 * UiTheme.S))
 	box.add_child(_done)
+	# Drömpusslet: drömskärvorna fyller i bilden bit för bit
+	var dream_head := HBoxContainer.new()
+	dream_head.alignment = BoxContainer.ALIGNMENT_CENTER
+	dream_head.add_theme_constant_override("separation", int(8 * UiTheme.S))
+	dream_head.add_child(UiTheme.icon_badge("shard", UiTheme.DIM, 26.0))
+	_shard_count = UiTheme.label("", "number", 18, UiTheme.DIM)
+	dream_head.add_child(_shard_count)
+	box.add_child(dream_head)
+	puzzle = DreamPuzzleScript.new()
+	puzzle.custom_minimum_size = Vector2(420, 200) * UiTheme.S
+	puzzle.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(puzzle)
 	_back_button = Button.new()
 	_back_button.text = "Tillbaka"
 	_back_button.custom_minimum_size = Vector2(0, 42)
@@ -69,8 +84,9 @@ func is_open() -> bool:
 func open() -> void:
 	visible = true
 	_refresh()
-	if _active.get_child_count() > 0:
-		(_active.get_child(0) as Control).grab_focus()
+	var first := _active.get_children().filter(func(c: Node) -> bool: return c is Button)
+	if not first.is_empty():
+		(first[0] as Control).grab_focus()
 	else:
 		_back_button.grab_focus()
 
@@ -143,6 +159,7 @@ func _refresh() -> void:
 		var q := GameData.quest(id)
 		if q:
 			_done.add_child(QuestBoardScript.picture(q, DONE_SIZE, true))
+	_shard_count.text = "%d / %d" % [Game.dream_shards, Balance.DREAM_SHARD_COUNT]
 	_link_focus()
 	_refresh_hints()
 	if visible:

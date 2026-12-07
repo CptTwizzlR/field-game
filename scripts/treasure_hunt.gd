@@ -77,4 +77,5 @@ func _complete(site: Node3D) -> void:
 	site.take()
 	_site = null
 	Game.rumble(0.6, 0.5, 0.35)
+	Game.roll_dream_shard()  # ibland (sällan) en drömskärva också (Pace 25 steg 7)
 	Game.hunt_changed.emit("", "", 0.0)

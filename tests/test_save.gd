@@ -77,6 +77,11 @@ func _run() -> void:
 	check("Version 4 → 5 ger inga tända fyrar", v4.get("lighthouses", {}) == {"lit": []})
 	SaveGame.path = "res://tests/saves/save_v5.json"
 	check("Version 5 laddar tända fyrar (smor_1)", game.load_save() and game.lighthouses_lit == ["smor_1"])
+	# Version 5 → 6 (Pace 25 steg 7): inga drömskärvor; version 6 laddar dem
+	var v5 := SaveGame.load_migrated("res://tests/saves/save_v5.json")
+	check("Version 5 → 6 ger 0 drömskärvor", int(v5.get("dream_shards", -1)) == 0)
+	SaveGame.path = "res://tests/saves/save_v6.json"
+	check("Version 6 laddar drömskärvorna (5)", game.load_save() and game.dream_shards == 5)
 	# Hela laddningen in i spelet, med exempelfilen för version 1
 	SaveGame.path = "res://tests/saves/save_v1.json"
 	check("load_save() hittar sparfilen", game.load_save())

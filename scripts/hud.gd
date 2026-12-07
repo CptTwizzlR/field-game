@@ -118,6 +118,10 @@ func _ready() -> void:
 	Game.inventory_changed.connect(_on_inventory_changed)
 	Game.health_changed.connect(_on_health_changed)
 	Game.deposited.connect(func(summary: String) -> void: _center.celebrate(_last_cargo_total, summary))
+	# Drömskärva (Pace 25 steg 7): flyger upp och glimmar
+	Game.dream_shard_found.connect(func() -> void:
+		var to := Vector2(get_viewport().get_visible_rect().size.x / 2.0, 40.0 * UiTheme.S)
+		_center.reward_fly("+1 drömskärva!", to))
 	# Klart uppdrag (Pace 22 steg 4–8): konfetti, skatterna räknas upp och belöningen står under
 	Game.quest_completed.connect(func(id: String) -> void:
 		var q := GameData.quest(id)

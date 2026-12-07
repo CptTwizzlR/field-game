@@ -25,6 +25,7 @@ signal quests_changed                  ## Ett uppdrag togs, klarades eller ändr
 signal quest_completed(id: String)     ## Ett uppdrag klarades (Pace 22 steg 4–6)
 signal lighthouses_changed             ## En fyr tändes (Pace 25)
 signal lighthouse_lit(id: String)      ## Spelaren tände en fyr (drömsynen visas, steg 6)
+signal dream_shard_found               ## En drömskärva hittades (Pace 25 steg 7)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
@@ -61,6 +62,7 @@ var goal := {}
 var quests_active: Array = []
 var quests_done: Array = []
 var lighthouses_lit: Array = []  ## Tända fyrar (LighthouseData.id), Pace 25
+var dream_shards := 0            ## Hittade drömskärvor (fyller pusslet i loggboken), Pace 25
 ## Eftersökt 0–1 (Pace 21 steg 3): stiger med antalet skatter i lasten.
 var wanted := 0.0
 
@@ -140,6 +142,18 @@ func load_quest_cargo(id: String) -> bool:
 	q.progress = data.amount
 	inventory_changed.emit()
 	quests_changed.emit()
+	return true
+
+
+## Kanske en drömskärva (sällsynt) när man grävt/fiskat upp en skatt. Seedad slump.
+## Returnerar true om en hittades.
+func roll_dream_shard() -> bool:
+	if dream_shards >= Balance.DREAM_SHARD_COUNT:
+		return false
+	if SeededRandom.stream("dream_shards").randf() >= Balance.DREAM_SHARD_CHANCE:
+		return false
+	dream_shards += 1
+	dream_shard_found.emit()
 	return true
 
 
@@ -249,6 +263,7 @@ func reset() -> void:
 	quests_active.clear()
 	quests_done.clear()
 	lighthouses_lit.clear()
+	dream_shards = 0
 	hp = MAX_HP
 	invulnerable_time = 0.0
 	player_in_harbor = false

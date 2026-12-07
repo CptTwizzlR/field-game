@@ -164,6 +164,8 @@ const FOG_CLEAR_RADIUS := Vector2(70, 160)  ## Dimman runt en tänd fyr: helt tu
 const FOG_CLEAR_AMOUNT := 0.75     ## Hur mycket en tänd fyr lättar dimman (0–1)
 const FOG_AREA_CLEAR := 0.6        ## Hela området när alla dess fyrar är tända (0–1)
 const FOG_CLEAR_END := 1.7         ## Lättad dimma når så här mycket längre bort (gånger)
+const DREAM_SHARD_CHANCE := 0.12  ## Chans att hitta en drömskärva när man gräver/fiskar upp en skatt
+const DREAM_SHARD_COUNT := 12     ## Bitar i drömpusslet (loggboken)
 const SMOR_GUARDS_PER_LIGHTHOUSE := 2   ## Smörets skepp som vaktar varje släckt fyr
 const SMOR_DIFFICULTY := 0.15           ## Smör är lätt (0 = lätt, 1 = svår)
 const SMOR_GUARD_RADIUS := 40.0         ## Hur långt från fyren de patrullerar (m)
