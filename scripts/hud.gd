@@ -16,6 +16,9 @@ const MinimapScript := preload("res://scripts/minimap.gd")
 const BigMapScript := preload("res://scripts/big_map.gd")
 const CompassScript := preload("res://scripts/compass.gd")
 const HudGoalScript := preload("res://scripts/hud_goal.gd")
+const LogbookScript := preload("res://scripts/logbook.gd")
+var _logbook: Control  ## Loggboken (Pace 22 steg 8)
+var _logbook_from_pause := false
 var _goal: PanelContainer  ## Mål-rutan uppe till vänster (Pace 24 steg 3)
 
 ## Sätts av main.gd innan HUD:en läggs till.
@@ -90,15 +93,27 @@ func _ready() -> void:
 	_harbor_menu.set_script(HarborMenuScript)
 	add_child(_harbor_menu)
 	_build_big_map()
+	_logbook = LogbookScript.new()
+	add_child(_logbook)
+	_logbook.closed.connect(func() -> void:
+		if _logbook_from_pause:
+			_pause_root.visible = true
+			_resume_button.grab_focus()
+		else:
+			get_tree().paused = false
+			_update_prompt())
 	_build_pause_menu()
 	Game.inventory_changed.connect(_on_inventory_changed)
 	Game.health_changed.connect(_on_health_changed)
 	Game.deposited.connect(func(summary: String) -> void: _center.celebrate(_last_cargo_total, summary))
-	# Klart uppdrag (Pace 22 steg 4–6): konfetti och uppdragets namn
+	# Klart uppdrag (Pace 22 steg 4–8): konfetti, skatterna räknas upp och belöningen står under
 	Game.quest_completed.connect(func(id: String) -> void:
 		var q := GameData.quest(id)
 		if q:
-			_center.celebrate(maxi(q.amount, 1), q.title))
+			var parts: Array[String] = []
+			for kind in q.reward:
+				parts.append(Game.describe(kind, int(q.reward[kind])))
+			_center.celebrate(int(q.reward.get("treasure", 0)), "%s\n%s" % [q.title, ", ".join(parts)]))
 	Game.cargo_full.connect(func() -> void: _show_message("Lastrummet är fullt – åk hem och lämna in!"))
 	Game.message.connect(_show_message)
 	Game.harbor_changed.connect(func(_inside: bool) -> void: _update_prompt())
@@ -120,8 +135,12 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _harbor_menu.is_open() or _big_map.is_open():
-		return  # menyn/kartan sköter sig själv
+	if _harbor_menu.is_open() or _big_map.is_open() or _logbook.is_open():
+		return  # menyn/kartan/loggboken sköter sig själv
+	if event.is_action_pressed("logbook") and not get_tree().paused:
+		open_logbook()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("map") and not get_tree().paused:
 		_center.hide_prompt()
 		_big_map.open()
@@ -407,6 +426,16 @@ func _build_center() -> void:
 	_seen = _inventory_snapshot()
 
 
+## Öppnar loggboken (L / pekplattan, eller från pausmenyn). Spelet står still under tiden.
+func open_logbook(from_pause := false) -> void:
+	_logbook_from_pause = from_pause
+	_center.hide_prompt()
+	if from_pause:
+		_pause_root.visible = false
+	get_tree().paused = true
+	_logbook.open()
+
+
 func _quests() -> Node:
 	return get_tree().get_first_node_in_group("quests") if is_inside_tree() else null
 
@@ -567,8 +596,13 @@ func _build_pause_menu() -> void:
 
 	_resume_button = _menu_button("Fortsätt", func() -> void: _set_paused(false))
 	box.add_child(_resume_button)
+	var log_button := _menu_button("  Loggbok", func() -> void: open_logbook(true))
+	log_button.icon = UiTheme.icon("book")
+	log_button.expand_icon = false
+	log_button.add_theme_constant_override("icon_max_width", int(26 * UiTheme.S))
 	box.add_child(_menu_button("Återställ skeppet", _on_reset_ship_pressed))
 	box.add_child(_menu_button("Visa styrningen", _on_show_controls_pressed))
+	box.add_child(log_button)
 	_new_game_button = _menu_button("Ny omgång", _on_new_game_pressed)
 	box.add_child(_new_game_button)
 

@@ -141,7 +141,8 @@ func load_quest_cargo(id: String) -> bool:
 
 
 ## Ett aktivt uppdrag är klart: det flyttas till de klara, och var det fäst fästs nästa
-## aktiva uppdrag i stället. (Belöningen kommer i Pace 22 steg 8.)
+## aktiva uppdrag i stället. Belöningen (Pace 22 steg 8) ges direkt: skatter till hamnens
+## förråd (de kan inte tappas) och material till materialen.
 func complete_quest(id: String) -> void:
 	var q := active_quest(id)
 	if q.is_empty():
@@ -154,8 +155,18 @@ func complete_quest(id: String) -> void:
 	clear_goal("quest:" + id)
 	if q.pinned and not quests_active.is_empty():
 		quests_active[0].pinned = true
+	var data := GameData.quest(id)
+	for kind in data.reward:
+		var n := int(data.reward[kind])
+		if materials.has(kind):
+			materials[kind] += n
+		elif storage.has(kind):
+			storage[kind] += n
+	inventory_changed.emit()
 	quest_completed.emit(id)
 	quests_changed.emit()
+	if not OS.get_cmdline_user_args().has("--no-save"):
+		SaveGame.save(self)
 
 
 ## Släpper ett aktivt uppdrag utan belöning.

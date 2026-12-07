@@ -81,7 +81,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 54** · Pace 22 · Steg 5 – Typ Jaga
 - [x] **Next 55** · Pace 22 · Steg 6 – Typ Leverera
 - [x] **Next 56** · Pace 22 · Steg 7 – Dumplings på hamnön ger uppdrag
-- [ ] **Next 57** · Pace 22 · Steg 8 – Belöning och loggbok
+- [x] **Next 57** · Pace 22 · Steg 8 – Belöning och loggbok
 - [ ] **Next 58** · Pace 23 · Steg 1 – Fyra piratsorter som data
 - [ ] **Next 59** · Pace 23 · Steg 2 – Katter
 - [ ] **Next 60** · Pace 23 · Steg 3 – Måsar
@@ -568,7 +568,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 22 – Quest-systemet 🔨 Pågår
+## Pace 22 – Quest-systemet ✅ Klar
 **Mål:** Side quests som man förstår utan att läsa – varje uppdrag har en ikon och en bild.
 **Klart när:** Otto kan ta ett uppdrag på anslagstavlan, fästa det, följa markören, klara det och få belöningen – för alla tre typerna.
 
@@ -581,7 +581,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 5 – Typ Jaga – en viss pirat syns på kartan; sänk den.
 - [x] Steg 6 – Typ Leverera – frakta cargo från hamnen till någon, t.ex. en Dumpling på en strand.
 - [x] Steg 7 – Dumplings på hamnön med ett "!" ovanför sig ger också uppdrag.
-- [ ] Steg 8 – Belöning och loggbok – belöningen (skatter, material, delar) ges när uppdraget är klart; en loggbok med bilder visar aktiva och klara uppdrag.
+- [x] Steg 8 – Belöning och loggbok – belöningen (skatter, material, delar) ges när uppdraget är klart; en loggbok med bilder visar aktiva och klara uppdrag.
 
 ---
 
@@ -671,7 +671,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ### Mål / Samla
 - 🟢 Mål-system med markör, mjuk start och belöningar (Pace 21)
 - 🟢 Mer skatt i lasten = fler fiender (Pace 21)
-- 🟡 Quests: anslagstavla, Hitta/Jaga/Leverera, loggbok (Pace 22)
+- 🟢 Quests: anslagstavla, Hitta/Jaga/Leverera, uppdragsgivare på hamnön, loggbok (Pace 22)
 - 🟢 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
 - 🟢 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
 - 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
@@ -977,3 +977,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 54 · Pace 22 steg 5 – Jaga-uppdrag: när man tar ett seglar en egen pirat (grupp quest_enemy, svårighet från uppdraget) ut till uppdragets plats och patrullerar där, med uppdragets ikon i uppdragets färg svävande och gungande över skeppet. Den syns alltid på minikartan (rund bricka i uppdragets färg, vid kanten om den är långt bort) och på stora kartan (med en ring), och som fäst uppdrag är den målet – mål-rutan och kompassen följer piraten när den rör sig. Sänker man den är uppdraget klart med konfetti. Den ersätts inte när den sjunker och seglar inte bort vid inlämning; släpper man uppdraget försvinner den.
 - 2026-12-07 – Next 55 · Pace 22 steg 6 – Leverera-uppdrag: lasten lastas automatiskt när man är på hamnön (om den får plats) och syns i lastrutorna i uppdragets färg. Den tar plats i lastrummet men lämnas inte in i hamnen. En Dumpling (grupp quest_receiver, byggd med dumpling_crew.gd:s nya custom_crew) väntar vid stranden på uppdragets plats, med lastens ikon gungande över sig. Målet är först hamnen (med lastens ikon) och sedan Dumplingen; kör fram till den så lämnas lasten över, den hoppar av glädje, ikonen blir en bock och uppdraget är klart. Sjunker skeppet försvinner lasten och får hämtas igen. Balans: QUEST_DELIVER_REACH.
 - 2026-12-07 – Next 56 · Pace 22 steg 7 – Tre uppdragsgivare på hamnön: Rosa, Taro och Matcha (Dumplings i sina färger, seedade platser på ön, vända mot hamnen) med ett guld-"!" som gungar över sig. Var och en har ett eget uppdrag i data/quests (giver = dumpling_pink/taro/matcha): Rosas borttappade kopp (Hitta), Piraten som stör Taro (Jaga) och Te till Matchas vän (Leverera). Kör fram så visar uppmaningen knappen och uppdragets namn; Interact tar uppdraget (fullt = brickan studsar). Medan uppdraget pågår svävar dess ikon över Dumplingen, och när det är klart försvinner ikonen. Anslagstavlan visar fortfarande bara sina egna uppdrag. Ny ikon: exclaim. Balans: QUEST_GIVER_REACH.
+- 2026-12-07 – Next 57 · Pace 22 steg 8 – Belöningen ges när ett uppdrag är klart: skatter direkt till hamnens förråd (kan inte tappas) och plankor/vrakdelar till materialen, med konfetti, skatterna som räknas upp och uppdragets namn och belöning under; spelet sparas. Ny loggbok (scripts/logbook.gd) öppnas med L / pekplattan på handkontrollen eller från pausmenyn (knappen Loggbok): stora bildkort för de aktiva uppdragen (skattkartan för Hitta, nål på det fästa) plus tomma platser, och de klara uppdragen som små bilder med bock. Enter/✕ på ett kort fäster det; Esc/◯/L stänger (tillbaka till pausmenyn om man kom därifrån). Ny inmatning: logbook (L + pekplattan). Ny ikon: book. Pace 22 klar.
