@@ -3,12 +3,16 @@ extends Node
 ## - ger varje nytt aktivt uppdrag en plats (seedad slump, inom uppdragets avstånd från
 ##   hamnen): på land för "find", var som helst för "hunt", på en strand för "deliver"
 ## - det fästa uppdraget blir målet i mål-systemet (Pace 21), med markör på kompass och karta
-## Uppdragstyperna fylls på i steg 4–6 (skattkarta, pirat, Dumpling på stranden).
+## - Hitta (steg 4): en nedgrävd kista (grupp "quest_site") på uppdragets plats. Målet är
+##   ett ungefärligt område (en ring) och en ritad skattkarta (treasure_map.gd) visas.
+##   Gräver man upp kistan är uppdraget klart.
+## Uppdragstyperna fylls på i steg 5–6 (pirat, Dumpling på stranden).
 
 var main: Node3D   ## main.gd: världen, hamnen och hindren
 
 
 func _ready() -> void:
+	add_to_group("quests")
 	Game.quests_changed.connect(_sync)
 	_sync.call_deferred()
 
@@ -21,6 +25,7 @@ func _sync() -> void:
 			var p := place(GameData.quest(q.id))
 			q.target = [p.x, p.y]
 			placed = true
+	_sync_sites()
 	_update_goal()
 	if placed and not OS.get_cmdline_user_args().has("--no-save"):
 		SaveGame.save(Game)
@@ -33,11 +38,47 @@ func _update_goal() -> void:
 			var data := GameData.quest(q.id)
 			var target := Vector2(q.target[0], q.target[1])
 			var id: String = "quest:" + q.id
-			if Game.goal.get("id", "") != id or Game.goal.get("target") != target:
-				Game.set_goal({"id": id, "icon": data.icon, "color": data.color, "text": data.title, "target": target})
+			var goal := {"id": id, "icon": data.icon, "color": data.color, "text": data.title, "target": target}
+			if data.type == "find":  # bara ungefär var: en ring och en skattkarta
+				goal.target = area_center(q)
+				goal.radius = Balance.QUEST_FIND_FUZZ
+				goal.map = true
+			if Game.goal.get("id", "") != id or Game.goal.get("target") != goal.target:
+				Game.set_goal(goal)
 			return
 	if str(Game.goal.get("id", "")).begins_with("quest:"):
 		Game.clear_goal()
+
+
+## Hitta-uppdragens kistor: en per aktivt uppdrag; släppta uppdrags kistor tas bort.
+func _sync_sites() -> void:
+	var have := {}
+	for site in get_tree().get_nodes_in_group("quest_site"):
+		var id: String = site.get_meta("quest")
+		if Game.active_quest(id).is_empty():
+			site.remove_from_group("treasure_site")
+			site.queue_free()
+		else:
+			have[id] = true
+	for q in Game.quests_active:
+		var data := GameData.quest(q.id)
+		if data.type != "find" or have.has(q.id) or q.target.is_empty():
+			continue
+		var x: float = q.target[0]
+		var z: float = q.target[1]
+		var site: Node3D = main._add_site(Vector3(x, main.height_at(x, z), z), maxi(data.amount, 1))
+		site.collected.disconnect(main._on_treasure_collected)  # ingen ny vanlig skatt efteråt
+		site.add_to_group("quest_site")
+		site.set_meta("quest", q.id)
+		site.collected.connect(func(_s: Node3D) -> void: Game.complete_quest(q.id))
+
+
+## Skattkartans mitt: en bit från kistan (seedad efter uppdraget), så att kistan ligger
+## någonstans inne i ringen men inte mitt i.
+func area_center(q: Dictionary) -> Vector2:
+	var rng := SeededRandom.make("quest_area:%s:%s" % [q.id, q.target])
+	var off := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.2, 0.7) * Balance.QUEST_FIND_FUZZ
+	return Vector2(q.target[0], q.target[1]) + off
 
 
 ## En plats för uppdraget (x, z) som passar typen.

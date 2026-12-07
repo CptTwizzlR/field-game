@@ -130,6 +130,13 @@ func _draw() -> void:
 	# Målet: en rund bricka i målets färg, eller en pil vid kanten om det är långt bort
 	if goal != null and goal._target != Vector2.INF and goal._target.distance_to(harbor) > 1.0:
 		var gp := _to_screen(goal._target, center)
+		var area: float = Game.goal.get("radius", 0.0) * r / VIEW_RADIUS
+		if area > 0.0 and gp.distance_to(mid) < r - area:
+			# Ungefärligt mål (skattkarta): en streckad ring i målets färg
+			for k in 16:
+				var a := TAU * k / 16.0
+				draw_arc(gp, area, a, a + TAU / 32.0, 4, Color.BLACK, 4.0, true)
+				draw_arc(gp, area, a, a + TAU / 32.0, 4, goal.color, 2.0, true)
 		if gp.distance_to(mid) < r - 9.0:
 			draw_circle(gp, 7.0, UiTheme.PANEL)
 			draw_circle(gp, 5.0, goal.color)

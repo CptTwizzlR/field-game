@@ -77,7 +77,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 50** · Pace 22 · Steg 1 – Uppdragsdata
 - [x] **Next 51** · Pace 22 · Steg 2 – Anslagstavla i hamnen
 - [x] **Next 52** · Pace 22 · Steg 3 – Fäst uppdrag
-- [ ] **Next 53** · Pace 22 · Steg 4 – Typ Hitta
+- [x] **Next 53** · Pace 22 · Steg 4 – Typ Hitta
 - [ ] **Next 54** · Pace 22 · Steg 5 – Typ Jaga
 - [ ] **Next 55** · Pace 22 · Steg 6 – Typ Leverera
 - [ ] **Next 56** · Pace 22 · Steg 7 – Dumplings på hamnön ger uppdrag
@@ -577,7 +577,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 1 – Uppdragsdata – uppdrag som Resources i `data/` (typ, mål, belöning, ikon/bild). Aktiva och klara uppdrag sparas i sparfilen (höj sparversionen och lägg till migrering).
 - [x] Steg 2 – Anslagstavla i hamnen – bildkort att välja bland, max 3 aktiva uppdrag åt gången.
 - [x] Steg 3 – Fäst uppdrag – det fästa uppdraget blir målet i mål-systemet (Pace 21) med markör på kompass och karta.
-- [ ] Steg 4 – Typ Hitta – en skattkarta (bild) visar ungefär var man ska gräva.
+- [x] Steg 4 – Typ Hitta – en skattkarta (bild) visar ungefär var man ska gräva.
 - [ ] Steg 5 – Typ Jaga – en viss pirat syns på kartan; sänk den.
 - [ ] Steg 6 – Typ Leverera – frakta cargo från hamnen till någon, t.ex. en Dumpling på en strand.
 - [ ] Steg 7 – Dumplings på hamnön med ett "!" ovanför sig ger också uppdrag.
@@ -973,3 +973,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 50 · Pace 22 steg 1 – Uppdragsdata: QuestData (scripts/data/quest_data.gd) med typ (find/hunt/deliver), titel, ikon, färg och bild för kortet, målets avstånd från hamnen, cargo och antal (leverera), piratens svårighet (jaga), givare (anslagstavlan eller en Dumpling), dimuppdrag-flagga (Pace 25) och belöning. Sex uppdrag i data/quests/ (två av varje typ). Game har aktiva (högst 3, Balance.QUEST_MAX_ACTIVE) och klara uppdrag med accept_quest/abandon_quest. Sparfilen är nu version 4 med "quests"; migrering 3 → 4 ger tomma uppdrag, okända uppdrag hoppas över, och tests/saves/save_v4.json testas i test_save.
 - 2026-12-07 – Next 51 · Pace 22 steg 2 – Anslagstavlan (scripts/quest_board.gd) öppnas med en ny knapp i hamnmenyn. Den visar upp till 4 bildkort – aktiva först, sedan helst en av varje typ – med bild (ritad platshållare: uppdragets ikon i kortets färg och en typbricka: karta, kanon eller låda), titel och belöningen som ikoner. Överst syns tre platser för aktiva uppdrag; ett taget kort får en grön bock, och när platserna är fulla blir de andra korten bleka och platserna studsar. Styrs med styrkors/pilar + ✕/Enter (fasta fokusgrannar, så fokus stannar på tavlan), ◯/Esc går tillbaka till hamnmenyn. Nya ikoner: board, map, pin, check.
 - 2026-12-07 – Next 52 · Pace 22 steg 3 – Uppdrag kan fästas: trycker man på ett taget kort på anslagstavlan fästs det (eller lossnar), och det fästa får en guldnål på kortet och en guldkant bland de aktiva platserna. Det första uppdraget man tar fästs direkt. Nya scripts/quests.gd ger varje nytt uppdrag en plats med seedad slump (strömmen "quests") inom uppdragets avstånd – på land för Hitta, på en strand för Leverera – och gör det fästa uppdraget till målet i mål-systemet, så att mål-rutan, kompassen och kartan pekar dit. Lossar man eller släpper uppdraget går målet tillbaka till närmaste skatt. Platserna sparas i sparfilen.
+- 2026-12-07 – Next 53 · Pace 22 steg 4 – Hitta-uppdrag: när man tar ett grävs en kista ned på uppdragets plats (grupp quest_site). Målet blir ett ungefärligt område – en streckad ring i målets färg på minikartan, "ca" framför avståndet – och en ritad skattkarta (nya scripts/treasure_map.gd: terrängen runt platsen på gammalt papper, röd ring med kryss och en grön bricka mot hamnön) visas under mål-rutan och som bild på kortet på anslagstavlan. Kistan ligger någonstans inne i ringen (seedat). Gräver man upp den är uppdraget klart (Game.complete_quest, nästa aktiva uppdrag fästs) med konfetti och uppdragets namn; belöningen kommer i steg 8. Släpper man uppdraget försvinner kistan. Balans: QUEST_FIND_FUZZ, QUEST_MAP_RADIUS.

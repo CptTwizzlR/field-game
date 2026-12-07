@@ -16,6 +16,9 @@ var _target := Vector2.INF     # målets plats (x, z), eller INF om inget avstå
 var harbor := Vector2.ZERO     ## Hamnens plats (för "lämna in lasten")
 var icon_name := "treasure"    ## Målets ikon och färg (kompassen och minikartan använder samma)
 var color := UiTheme.GOLD
+const TreasureMapScript := preload("res://scripts/treasure_map.gd")
+var _map: Control = null       # skattkartan under texten (Hitta-uppdrag, Pace 22 steg 4)
+var _col: VBoxContainer
 
 
 func _ready() -> void:
@@ -26,9 +29,11 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", int(14 * UiTheme.S))
 	add_child(row)
 	_badge = UiTheme.icon_badge("treasure", UiTheme.GOLD, 48.0)
+	_badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # stannar rund även med skattkartan
 	row.add_child(_badge)
 	_icon = _badge.get_child(0)
 	var col := VBoxContainer.new()
+	_col = col
 	col.add_theme_constant_override("separation", 0)
 	row.add_child(col)
 	col.add_child(UiTheme.label("Mål", "bold", 13, UiTheme.GOLD))
@@ -72,7 +77,9 @@ func _update() -> void:
 	var here := Vector2(ship.global_position.x, ship.global_position.z)
 	if not Game.goal.is_empty():
 		_show(Game.goal.icon, Game.goal.color, Game.goal.text, Game.goal_target())
+		_show_map(Game.goal.get("map", false), _target, Game.goal.get("radius", 0.0))
 	else:
+		_show_map(false, Vector2.ZERO, 0.0)
 		if Game.cargo_space_left() <= 0:
 			_show("harbor", UiTheme.MATCHA, "Lämna in lasten", harbor)
 		else:
@@ -90,7 +97,27 @@ func _update() -> void:
 		return
 	_distance.visible = true
 	var to := _target - here
-	_distance.text = "%d m %s" % [roundi(to.length()), _direction(to)]
+	var about := "ca " if Game.goal.get("radius", 0.0) > 0.0 else ""
+	_distance.text = "%s%d m %s" % [about, roundi(to.length()), _direction(to)]
+
+
+## Skattkartan under målets text: visas för mål som har en karta (Hitta-uppdrag).
+func _show_map(on: bool, at: Vector2, radius: float) -> void:
+	if not on:
+		if _map:
+			_map.queue_free()
+			_map = null
+		return
+	if _map and _map.center == at:
+		return
+	if _map:
+		_map.queue_free()
+	_map = TreasureMapScript.new()
+	_map.center = at
+	_map.radius = radius
+	_map.custom_minimum_size = Vector2(190, 140) * UiTheme.S
+	_col.add_child(_map)
+	UiTheme.bounce(_map)
 
 
 ## Väderstreck på svenska (norr = -Z, som kompassen).

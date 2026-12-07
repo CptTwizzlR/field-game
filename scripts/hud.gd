@@ -94,6 +94,11 @@ func _ready() -> void:
 	Game.inventory_changed.connect(_on_inventory_changed)
 	Game.health_changed.connect(_on_health_changed)
 	Game.deposited.connect(func(summary: String) -> void: _center.celebrate(_last_cargo_total, summary))
+	# Klart uppdrag (Pace 22 steg 4–6): konfetti och uppdragets namn
+	Game.quest_completed.connect(func(id: String) -> void:
+		var q := GameData.quest(id)
+		if q:
+			_center.celebrate(maxi(q.amount, 1), q.title))
 	Game.cargo_full.connect(func() -> void: _show_message("Lastrummet är fullt – åk hem och lämna in!"))
 	Game.message.connect(_show_message)
 	Game.harbor_changed.connect(func(_inside: bool) -> void: _update_prompt())

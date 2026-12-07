@@ -9,6 +9,7 @@ signal closed
 
 const CARD_SIZE := Vector2(210, 270) * UiTheme.S
 const MAX_CARDS := 4
+const TreasureMapScript := preload("res://scripts/treasure_map.gd")
 
 var _cards: HBoxContainer
 var _active_row: HBoxContainer
@@ -213,7 +214,15 @@ static func picture(q: QuestData, size: Vector2, done := false, pinned := false)
 	pic.add_theme_stylebox_override("panel", st)
 	pic.custom_minimum_size = size
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if q.picture:
+	var aq := Game.active_quest(q.id)
+	var quests := (Engine.get_main_loop() as SceneTree).get_first_node_in_group("quests")
+	if q.type == "find" and not aq.is_empty() and aq.target.size() == 2 and quests:
+		# Taget Hitta-uppdrag: kortets bild blir skattkartan (Pace 22 steg 4)
+		var map := TreasureMapScript.new()
+		map.center = quests.area_center(aq)
+		pic.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		pic.add_child(map)
+	elif q.picture:
 		var tex := TextureRect.new()
 		tex.texture = q.picture
 		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

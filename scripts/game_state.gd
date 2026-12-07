@@ -22,6 +22,7 @@ signal hunt_changed(kind: String, state: String, progress: float)
 signal captain_changed                 ## Kaptenens utseende ändrades (startskärmen)
 signal wanted_changed(wanted: float)   ## Eftersökt ändrades (Pace 21 steg 3)
 signal quests_changed                  ## Ett uppdrag togs, klarades eller ändrades (Pace 22)
+signal quest_completed(id: String)     ## Ett uppdrag klarades (Pace 22 steg 4–6)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
@@ -110,6 +111,22 @@ func pin_quest(id: String) -> void:
 	for other in quests_active:
 		other.pinned = false
 	q.pinned = on
+	quests_changed.emit()
+
+
+## Ett aktivt uppdrag är klart: det flyttas till de klara, och var det fäst fästs nästa
+## aktiva uppdrag i stället. (Belöningen kommer i Pace 22 steg 8.)
+func complete_quest(id: String) -> void:
+	var q := active_quest(id)
+	if q.is_empty():
+		return
+	quests_active.erase(q)
+	if not quests_done.has(id):
+		quests_done.append(id)
+	clear_goal("quest:" + id)
+	if q.pinned and not quests_active.is_empty():
+		quests_active[0].pinned = true
+	quest_completed.emit(id)
 	quests_changed.emit()
 
 
