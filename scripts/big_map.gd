@@ -41,6 +41,60 @@ func close() -> void:
 	get_tree().paused = false
 
 
+## Main questens fyrar (Pace 25): de fyra områdena som tunna streckade gränser från
+## hamnön, och varje fyr som ett litet torn – öppna i vitt (tända i guld), låsta i grått
+## med ett lås.
+func _draw_lighthouses() -> void:
+	var lh = get_tree().get_first_node_in_group("lighthouses")
+	if lh == null:
+		return
+	var c := _to_map(island_center)
+	var n := Balance.AREA_ORDER.size()
+	for i in n:
+		var a: float = lh.area_angle(Balance.AREA_ORDER[i]) + PI / n  # gränsen mellan två områden
+		var dir := Vector2.from_angle(a)
+		var from := island_center + dir * (island_radius + 20.0)
+		var to := island_center + dir * 2000.0
+		var p1 := _to_map(from)
+		var p2 := _clip(p1, _to_map(to))
+		draw_dashed_line(p1, p2, Color(1, 1, 1, 0.28), 2.0, 10.0)
+	for item in lh.all():
+		var p := _to_map(item.pos)
+		var faction: FactionData = GameData.faction(item.data.area)
+		if item.open:
+			var col: Color = UiTheme.GOLD if item.lit else Color(0.92, 0.9, 0.86)
+			if item.lit:
+				draw_circle(p, 14.0, Color(UiTheme.GOLD, 0.25))
+			_draw_tower(p, col, faction.sail_color)
+		else:
+			_draw_tower(p, Color(0.45, 0.45, 0.48), Color(0.3, 0.3, 0.32))
+			# Ett litet lås: låst område
+			draw_rect(Rect2(p + Vector2(5, -2), Vector2(8, 6)), Color(0.3, 0.3, 0.32))
+			draw_arc(p + Vector2(9, -2), 2.6, PI, TAU, 8, Color(0.3, 0.3, 0.32), 1.6, true)
+
+
+## Ett litet fyrtorn: smalt torn med ett band i områdets färg och en lykta.
+func _draw_tower(p: Vector2, col: Color, band: Color) -> void:
+	var outline := Color(0, 0, 0, 0.7)
+	var body := PackedVector2Array([p + Vector2(-4, 6), p + Vector2(4, 6), p + Vector2(2.5, -6), p + Vector2(-2.5, -6)])
+	draw_colored_polygon(body, col)
+	draw_line(p + Vector2(-3.4, 1), p + Vector2(3.4, 1), band, 2.5)
+	draw_circle(p + Vector2(0, -8), 3.0, col)
+	draw_polyline(body + PackedVector2Array([body[0]]), outline, 1.2, true)
+
+
+## Klipper en linje så att den slutar vid kartans kant.
+func _clip(a: Vector2, b: Vector2) -> Vector2:
+	var r := _map_rect
+	var t := 1.0
+	var d := b - a
+	if d.x != 0.0:
+		t = minf(t, ((r.end.x if d.x > 0 else r.position.x) - a.x) / d.x)
+	if d.y != 0.0:
+		t = minf(t, ((r.end.y if d.y > 0 else r.position.y) - a.y) / d.y)
+	return a + d * clampf(t, 0.0, 1.0)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -68,6 +122,8 @@ func _draw() -> void:
 	draw_texture_rect(map.texture, _map_rect, false)
 	draw_rect(_map_rect, Color(1, 1, 1, 0.25), false, 2.0)
 	var font := UiTheme.font("bold")
+
+	_draw_lighthouses()
 
 	# Platsnamn
 	for place in places:

@@ -23,6 +23,7 @@ signal captain_changed                 ## Kaptenens utseende ändrades (startsk�
 signal wanted_changed(wanted: float)   ## Eftersökt ändrades (Pace 21 steg 3)
 signal quests_changed                  ## Ett uppdrag togs, klarades eller ändrades (Pace 22)
 signal quest_completed(id: String)     ## Ett uppdrag klarades (Pace 22 steg 4–6)
+signal lighthouses_changed             ## En fyr tändes (Pace 25)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
@@ -58,6 +59,7 @@ var goal := {}
 ## utplacerat än), "pinned": bool, "progress": int}. Klara uppdrag är en lista med id.
 var quests_active: Array = []
 var quests_done: Array = []
+var lighthouses_lit: Array = []  ## Tända fyrar (LighthouseData.id), Pace 25
 ## Eftersökt 0–1 (Pace 21 steg 3): stiger med antalet skatter i lasten.
 var wanted := 0.0
 
@@ -140,6 +142,14 @@ func load_quest_cargo(id: String) -> bool:
 	return true
 
 
+## Tänder en fyr (Pace 25). Dimglaset dras i steg 4; här bara att den är tänd.
+func light_lighthouse(id: String) -> void:
+	if GameData.lighthouse(id) == null or lighthouses_lit.has(id):
+		return
+	lighthouses_lit.append(id)
+	lighthouses_changed.emit()
+
+
 ## Ett aktivt uppdrag är klart: det flyttas till de klara, och var det fäst fästs nästa
 ## aktiva uppdrag i stället. Belöningen (Pace 22 steg 8) ges direkt: skatter till hamnens
 ## förråd (de kan inte tappas) och material till materialen.
@@ -219,6 +229,7 @@ func reset() -> void:
 	_refill_offers()
 	quests_active.clear()
 	quests_done.clear()
+	lighthouses_lit.clear()
 	hp = MAX_HP
 	invulnerable_time = 0.0
 	player_in_harbor = false

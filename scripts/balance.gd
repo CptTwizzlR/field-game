@@ -153,6 +153,10 @@ const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 const QUEST_MAX_ACTIVE := 3   ## Högst så många aktiva uppdrag åt gången
 const QUEST_FIND_FUZZ := 20.0  ## Hitta: skattkartans ring – kistan ligger någonstans inom så många meter
 const QUEST_MAP_RADIUS := 70.0 ## Hitta: hur många meter åt varje håll skattkartan visar
+# --- Main quest: fyrarna (Pace 25) ---
+const LIGHTHOUSE_DIMGLASS := [3, 4, 5, 6]  ## Dimglas för att tända fyr 1, 2, 3 och 4 i ett område
+const LIGHTHOUSE_OPEN_AREAS := ["yellow"]  ## Områden vars fyrar finns ute i världen (Smör först)
+const AREA_ORDER := ["yellow", "blue", "red", "green"]  ## Områdena medsols från fastlandsriktningen
 const QUEST_GIVER_REACH := 5.0    ## Uppdragsgivare: så nära (m) kan man prata med Dumplingen
 const QUEST_DELIVER_REACH := 6.0  ## Leverera: så nära Dumplingen (m) lämnas lasten över
 

@@ -49,7 +49,8 @@ func _initialize() -> void:
 	var factions := GameData.factions()
 	var colors := factions.map(func(f): return f.id)
 	check("Fyra Factions: %s" % ", ".join(colors), factions.size() == 4)
-	check("En Faction är katter", factions.any(func(f): return f.animal == "katt"))
+	# Main questens fyra områden (Pace 25): Smör, Pingviner, Tvättbjörnar och Krokodiler
+	check("Den gula Factionen är Smör", GameData.faction("yellow").animal == "Smör")
 	# Pace 10 steg 1: skeppets delsystem
 	var slots := GameData.ship_slots()
 	var ids := slots.map(func(x): return x.id)

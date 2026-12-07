@@ -55,6 +55,19 @@ static func factions() -> Array:
 	return all("factions")
 
 
+## Main questens fyrar (Pace 25): data/lighthouses/*.tres.
+static func lighthouses() -> Array:
+	return all("lighthouses")
+
+
+static func lighthouse(id: String) -> LighthouseData:
+	return find("lighthouses", id)
+
+
+static func faction(id: String) -> FactionData:
+	return find("factions", id)
+
+
 ## Uppdragen (Pace 22): data/quests/*.tres.
 static func quests() -> Array:
 	return all("quests")

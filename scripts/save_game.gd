@@ -14,7 +14,7 @@ class_name SaveGame
 
 ## 1 = Pace 14. 2 = Pace 19: kaptenens utseende ("captain"). 3 = Pace 10: skeppets
 ## delsystem och deras nivåer ("ship_slots"). 4 = Pace 22: uppdragen ("quests").
-const VERSION := 4
+const VERSION := 5
 const DEFAULT_PATH := "user://save.json"
 ## Var sparfilen ligger (testerna byter till en egen fil så att den riktiga inte rörs).
 static var path := DEFAULT_PATH
@@ -31,6 +31,7 @@ static func make(game: Node) -> Dictionary:
 		"captain": game.captain.duplicate(),
 		"ship_slots": game.ship_slots.duplicate(),
 		"quests": {"active": game.quests_active.duplicate(true), "done": game.quests_done.duplicate()},
+		"lighthouses": {"lit": game.lighthouses_lit.duplicate()},
 	}
 
 
@@ -100,6 +101,9 @@ static func _migrate_from(version: int, data: Dictionary) -> Dictionary:
 		3:  # Pace 22: inga uppdrag tagna än
 			data.quests = {"active": [], "done": []}
 			return data
+		4:  # Pace 25: inga fyrar tända än
+			data.lighthouses = {"lit": []}
+			return data
 	return {}
 
 
@@ -129,5 +133,10 @@ static func apply(game: Node, data: Dictionary) -> void:
 	for id in quests.get("done", []):
 		if GameData.quest(str(id)) != null and not game.quests_done.has(str(id)):
 			game.quests_done.append(str(id))
+	# Tända fyrar: bara sådana som finns i data/lighthouses/
+	game.lighthouses_lit.clear()
+	for id in data.get("lighthouses", {}).get("lit", []):
+		if GameData.lighthouse(str(id)) != null and not game.lighthouses_lit.has(str(id)):
+			game.lighthouses_lit.append(str(id))
 	for id in game.upgrade_levels:
 		game.upgrade_levels[id] = clampi(int(data.get("upgrades", {}).get(id, 0)), 0, Balance.UPGRADE_MAX_LEVEL)

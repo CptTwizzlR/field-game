@@ -72,6 +72,11 @@ func _run() -> void:
 			and game.quests_active[0].pinned and game.quests_active[0].target == [120.5, -80.0]
 			and game.quests_done == ["find_old_chest"])
 	check("Okänt uppdrag i sparfilen hoppas över", game.active_quest("finns_inte_langre").is_empty())
+	# Version 4 → 5 (Pace 25): inga tända fyrar; version 5 laddar de tända (okända hoppas över)
+	var v4 := SaveGame.load_migrated("res://tests/saves/save_v4.json")
+	check("Version 4 → 5 ger inga tända fyrar", v4.get("lighthouses", {}) == {"lit": []})
+	SaveGame.path = "res://tests/saves/save_v5.json"
+	check("Version 5 laddar tända fyrar (smor_1)", game.load_save() and game.lighthouses_lit == ["smor_1"])
 	# Hela laddningen in i spelet, med exempelfilen för version 1
 	SaveGame.path = "res://tests/saves/save_v1.json"
 	check("load_save() hittar sparfilen", game.load_save())

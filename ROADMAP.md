@@ -98,7 +98,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 71** · Pace 24 · Steg 8 – Uppmaning och belöning
 - [x] **Next 72** · Pace 24 · Steg 9 – Menyerna i samma stil
 - [x] **Next 73** · Pace 24 · Steg 10 – Diskret och skalbar
-- [ ] **Next 74** · Pace 25 · Steg 1 – Fyrdata och områden
+- [x] **Next 74** · Pace 25 · Steg 1 – Fyrdata och områden
 - [ ] **Next 75** · Pace 25 · Steg 2 – Dimglas
 - [ ] **Next 76** · Pace 25 · Steg 3 – Smörets skepp
 - [ ] **Next 77** · Pace 25 · Steg 4 – Tända en fyr
@@ -626,7 +626,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 25 – Main quest kapitel 1: Smörets fyrar 📝 Planerad
+## Pace 25 – Main quest kapitel 1: Smörets fyrar 🔨 Pågår
 **Mål:** Main questen börjar: tänd Smörets 4 fyrar, tryck undan dimman och få de första bitarna av mysteriet om Drömmaren.
 **Klart när:** Otto kan sänka Smörets skepp, samla dimglas, tända alla 4 fyrar i Smörets område, se dimman lätta och få drömsyner – och kartan visar "4 / 16".
 
@@ -636,7 +636,7 @@ leksaker och sånger – mest mysigt, lite sorgset. Barnspel: kusligt men inte l
 
 > **Till Claude Code:** Görs **efter Pace 21–22** (mål-systemet och uppdragen behövs). Ett steg per push, testbart på webben efter varje steg.
 
-- [ ] Steg 1 – Fyrdata och områden: 16 fyrar som data i `data/` (område/faction, plats, hur mycket dimglas som krävs) och världen delad i 4 områden. Bara Smörets 4 fyrar placeras ut nu; de andra 12 syns som grå och låsta på kartan. Tända fyrar sparas (höj sparversionen och lägg till migrering).
+- [x] Steg 1 – Fyrdata och områden: 16 fyrar som data i `data/` (område/faction, plats, hur mycket dimglas som krävs) och världen delad i 4 områden. Bara Smörets 4 fyrar placeras ut nu; de andra 12 syns som grå och låsta på kartan. Tända fyrar sparas (höj sparversionen och lägg till migrering).
 - [ ] Steg 2 – Dimglas: ett nytt, glödande material som syns i materialpanelen i HUD:en. Dimglas kommer **aldrig** från vanliga skatter – bara från factions skepp, några speciella uppdrag (steg 9) och senare dimmans varelser.
 - [ ] Steg 3 – Smörets skepp: en enkel första version av Smör-factionen: gula segel och smörpaket som besättning, patrullerar Smörets område och vaktar fyrarna, och släpper dimglas när de sänks. (Hela factions-systemet kommer i Pace 7.)
 - [ ] Steg 4 – Tända en fyr: åk fram till fyren och håll in Interagera (F/✕) – har man tillräckligt med dimglas (3 för den första, fler senare; värden i balansfilen) tänds fyren med ett ljus som sveper över havet.
@@ -747,7 +747,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Kompass/pil mot hamnen (Pace 8)
 
 ### Story
-- 🔴 Main quest kapitel 1: Smörets 4 fyrar, dimglas, drömsyner och drömskärvor (Pace 25)
+- 🟡 Main quest kapitel 1: Smörets 4 fyrar, dimglas, drömsyner och drömskärvor (Pace 25)
 - 🔴 Inte bestämd än – vad hände med världen? (ingen Pace än)
 
 ### Teknik
@@ -978,3 +978,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 55 · Pace 22 steg 6 – Leverera-uppdrag: lasten lastas automatiskt när man är på hamnön (om den får plats) och syns i lastrutorna i uppdragets färg. Den tar plats i lastrummet men lämnas inte in i hamnen. En Dumpling (grupp quest_receiver, byggd med dumpling_crew.gd:s nya custom_crew) väntar vid stranden på uppdragets plats, med lastens ikon gungande över sig. Målet är först hamnen (med lastens ikon) och sedan Dumplingen; kör fram till den så lämnas lasten över, den hoppar av glädje, ikonen blir en bock och uppdraget är klart. Sjunker skeppet försvinner lasten och får hämtas igen. Balans: QUEST_DELIVER_REACH.
 - 2026-12-07 – Next 56 · Pace 22 steg 7 – Tre uppdragsgivare på hamnön: Rosa, Taro och Matcha (Dumplings i sina färger, seedade platser på ön, vända mot hamnen) med ett guld-"!" som gungar över sig. Var och en har ett eget uppdrag i data/quests (giver = dumpling_pink/taro/matcha): Rosas borttappade kopp (Hitta), Piraten som stör Taro (Jaga) och Te till Matchas vän (Leverera). Kör fram så visar uppmaningen knappen och uppdragets namn; Interact tar uppdraget (fullt = brickan studsar). Medan uppdraget pågår svävar dess ikon över Dumplingen, och när det är klart försvinner ikonen. Anslagstavlan visar fortfarande bara sina egna uppdrag. Ny ikon: exclaim. Balans: QUEST_GIVER_REACH.
 - 2026-12-07 – Next 57 · Pace 22 steg 8 – Belöningen ges när ett uppdrag är klart: skatter direkt till hamnens förråd (kan inte tappas) och plankor/vrakdelar till materialen, med konfetti, skatterna som räknas upp och uppdragets namn och belöning under; spelet sparas. Ny loggbok (scripts/logbook.gd) öppnas med L / pekplattan på handkontrollen eller från pausmenyn (knappen Loggbok): stora bildkort för de aktiva uppdragen (skattkartan för Hitta, nål på det fästa) plus tomma platser, och de klara uppdragen som små bilder med bock. Enter/✕ på ett kort fäster det; Esc/◯/L stänger (tillbaka till pausmenyn om man kom därifrån). Ny inmatning: logbook (L + pekplattan). Ny ikon: book. Pace 22 klar.
+- 2026-12-07 – Next 74 · Pace 25 steg 1 – 16 fyrar som data (scripts/data/lighthouse_data.gd, data/lighthouses/: område = Factionens id, nummer 1–4, riktning och avstånd från hamnön, dimglassteg). Världen delas i 4 områden – sektorer runt hamnön medsols från fastlandsriktningen: Smör (gul, söderut mot fastlandet), Pingviner, Tvättbjörnar, Krokodiler (Balance.AREA_ORDER; djuren skrivna i data/factions – den blå var tidigare "katt", katterna är nu en piratsort i Pace 23). Nya scripts/lighthouses.gd räknar ut varje fyrs plats (närmaste bra kustplats, utanför hamnön) innan skatter och vegetation, och bygger bara Smörets 4 (scripts/lighthouse.gd: vitt torn med röda band, lykta som lyser när fyren är tänd). Stora kartan visar områdesgränserna streckade och alla 16 fyrar – öppna i vitt, låsta i grått med ett lås. Tända fyrar sparas: sparversion 5 med migrering från 4 (tests/saves/save_v5.json).

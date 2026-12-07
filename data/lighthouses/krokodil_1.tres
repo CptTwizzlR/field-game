@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LighthouseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/lighthouse_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "krokodil_1"
+area = "green"
+number = 1
+angle = -0.45
+distance = 210.0
+cost_step = 0
+order = 13

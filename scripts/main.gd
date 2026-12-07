@@ -20,6 +20,8 @@ const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
 const StartScreenScript := preload("res://scripts/start_screen.gd")
 const QuestsScript := preload("res://scripts/quests.gd")
+const LighthousesScript := preload("res://scripts/lighthouses.gd")
+var lighthouses: Node3D  ## Main questens fyrar (Pace 25)
 
 const WATER_LEVEL := 0.0
 ## Hamnen ligger vid stranden söder om världens "hem" (räknas fram när världen finns),
@@ -74,6 +76,13 @@ func _ready() -> void:
 	settlements.on_placed = func(x: float, z: float, size: float) -> void:
 		_obstacles.append(Vector3(x, size, z))
 	settlements.build()
+	# Fyrarnas platser planeras före skatterna och vegetationen (Pace 25)
+	lighthouses = LighthousesScript.new()
+	lighthouses.name = "Lighthouses"
+	lighthouses.main = self
+	lighthouses.plan()
+	add_child(lighthouses)
+	lighthouses.build()
 	_spawn_start_treasure()
 	for i in Balance.TREASURE_COUNT:
 		_spawn_treasure()

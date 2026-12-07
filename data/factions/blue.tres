@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "blue"
 name = "Blå"
 sail_color = Color(0.2, 0.4, 0.85, 1)
-animal = "katt"
+animal = "Pingviner"
