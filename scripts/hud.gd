@@ -104,6 +104,7 @@ func _ready() -> void:
 	_on_health_changed(Game.hp, Game.MAX_HP)
 	_update_prompt()
 	_show_controls(show_seconds)
+	UiTheme.apply(self)  # typsnitt, färger och knappar från HUD-temat (Pace 24)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -138,12 +139,9 @@ func _reload_text(t: float) -> String:
 	return "redo" if t <= 0.0 else "laddar %.1f s" % t
 
 
+## Panelerna följer HUD-temat (Pace 24): mörk plommon, rundade hörn, mjuk skugga.
 func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.55)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(14)
-	return style
+	return UiTheme.panel_style()
 
 
 # --- Styrningsruta ------------------------------------------------------------
@@ -215,9 +213,9 @@ func _on_input_device_changed(_gamepad: bool) -> void:
 
 const IDLE_ALPHA := 0.45      ## Så genomskinlig panelen blir när inget händer
 const WAKE_SECONDS := 4.0     ## Så länge den syns fullt efter en ändring
-const NAME_COLOR := Color(0.78, 0.8, 0.82)
-const VALUE_COLOR := Color(1, 1, 1)
-const GOLD := Color(1.0, 0.85, 0.35)
+const NAME_COLOR := UiTheme.TEXT2
+const VALUE_COLOR := UiTheme.DOUGH
+const GOLD := UiTheme.GOLD
 
 var _status: PanelContainer
 var _damage_view: Control

@@ -25,6 +25,7 @@ func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS  # fungerar fast spelet är pausat
 	_build()
+	UiTheme.apply(self)  # HUD-temat (Pace 24)
 	_refresh()
 	get_tree().paused = true
 	if hud:
@@ -67,10 +68,7 @@ func _build() -> void:
 	add_child(center)
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.06, 0.08, 0.9)
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(26)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.RADIUS_BIG, 0.94, 26))
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)

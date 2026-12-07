@@ -88,7 +88,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 61** · Pace 23 · Steg 4 – Grodor
 - [ ] **Next 62** · Pace 23 · Steg 5 – Utplacering
 - [ ] **Next 63** · Pace 23 · Steg 6 – Barnvänlig sjunkning
-- [ ] **Next 64** · Pace 24 · Steg 1 – HUD-tema
+- [x] **Next 64** · Pace 24 · Steg 1 – HUD-tema
 - [ ] **Next 65** · Pace 24 · Steg 2 – Ikoner
 - [ ] **Next 66** · Pace 24 · Steg 3 – Mål-rutan
 - [ ] **Next 67** · Pace 24 · Steg 4 – Kompassen
@@ -586,7 +586,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 24 – Ny HUD (Dumpling-stil) 📝 Planerad
+## Pace 24 – Ny HUD (Dumpling-stil) 🔨 Pågår
 **Mål:** En helt ny, fräsch och sammanhållen HUD i mysig Dumpling-stil – runda, mjuka paneler, pastellfärger mot mörk botten, lekfullt typsnitt.
 **Klart när:** Spelskärmen ser ut som Ottos godkända mockup ("Field Game – HUD-mockup" i Claude), och menyerna har samma stil.
 
@@ -599,7 +599,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - Typsnitt: **Fredoka** (600–700) för siffror och rubriker, **Nunito** (700–800) för text.
 - Placering: mål uppe till vänster, kompass uppe i mitten, status nere till vänster, last/material/kanoner nere i mitten, rund minikarta nere till höger, uppmaningar i mitten.
 
-- [ ] Steg 1 – HUD-tema: ett gemensamt Godot-Theme plus konstanter (en fil) med färger, typsnitt, hörn, skuggor och animationer (studs, tona in/ut) som all HUD använder. Lägg in typsnitten Fredoka och Nunito (Google Fonts, OFL-licens) i `assets/fonts/`.
+- [x] Steg 1 – HUD-tema: ett gemensamt Godot-Theme plus konstanter (en fil) med färger, typsnitt, hörn, skuggor och animationer (studs, tona in/ut) som all HUD använder. Lägg in typsnitten Fredoka och Nunito (Google Fonts, OFL-licens) i `assets/fonts/`.
 - [ ] Steg 2 – Ikoner: enkla, rundade linjeikoner för skatt, tunna, låda, plankor, vrakdelar, hamnen, skrov och kanon i `assets/ui/`.
 - [ ] Steg 3 – Mål-rutan: uppe till vänster: ikon i rund guldbricka, ordet "Mål", kort text och avstånd. Förbereds för mål-systemet i Pace 21.
 - [ ] Steg 4 – Kompassen: uppe i mitten som en rundad list; markörer i runda brickor (skatt = guld, hamnön = matcha).
@@ -914,3 +914,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 17 · Pace 16 steg 6 – Styrningsrutan i HUD:en visar den nya layouten: handkontroll R1/L1 = gas / broms, back och L2/R2 = "Håll: sikta bredsida (tryck hårdare = längre) – släpp: skjut"; tangentbord Q/E = "Håll: sikta bredsida vänster / höger – släpp: skjut". Alla steg i Pace 16 är klara – väntar på Ottos test.
 - 2026-12-07 – Planering – Släppt från Väntande: Grundloopen (Pace 21), Quest-systemet (Pace 22), Piraterna (Pace 23), målgrupp barn (Visionen + CLAUDE.md) och factions namn/färger (Pace 7). Next 43–63.
 - 2026-12-07 – Planering – Släppt från Väntande: Ny HUD i Dumpling-stil (Pace 24, Next 64–73) – mockupen godkänd av Otto. Görs före Pace 21–22.
+- 2026-12-07 – Next 64 · Pace 24 steg 1 – HUD-tema (scripts/ui_theme.gd, klassen UiTheme): mockupens färger (plommonpaneler, deg-text, guld, persika, matcha, taro, blått, plankfärg), typsnitten Fredoka och Nunito (Google Fonts, OFL-licens, i assets/fonts/ med licensfilerna), rundade paneler med mjuk skugga rakt nedåt, rundade knappar med guldram när de är markerade, mätare och små animationer (studs, tona in/ut). Mockupen är ritad för 1600×900 och spelet är 1280×720, så måtten är skalade 0,8. Dagens HUD, pausmenyn och startskärmen använder redan temat; delarna byggs om i mockupens stil i stegen efter.

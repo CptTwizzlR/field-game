@@ -1,0 +1,147 @@
+class_name UiTheme
+## HUD-tema i Dumpling-stil (Pace 24 steg 1): färger, typsnitt, paneler, skuggor och små
+## animationer som all HUD använder. Från Ottos godkända mockup ("Field Game – HUD-mockup").
+## Mockupen är ritad för 1600×900; spelet är 1280×720, så alla mått gånger S (0,8).
+
+const S := 0.8
+
+# --- Färger -------------------------------------------------------------------
+const PANEL := Color("#241E36")          ## Mörk plommon (paneler)
+const PANEL_ALPHA := 0.9
+const DOUGH := Color("#FFF4E0")          ## Text
+const TEXT2 := Color("#CFC6E6")          ## Sekundär text
+const MUTED := Color("#8F86AD")          ## Dämpad (kompassens väderstreck)
+const GOLD := Color("#F6C453")           ## Skatt, mål, guld
+const PEACH := Color("#FFB4A2")          ## Skrov
+const MATCHA := Color("#A8D5A2")         ## Hel, hamnön
+const TARO := Color("#C3B1E1")           ## Cargo
+const BLUE := Color("#8EC5FF")           ## Kanoner
+const PLANK := Color("#E8C9A0")          ## Plankor
+const WRECK := Color("#B7C0CC")          ## Vrakdelar
+const DANGER := Color("#FF8A80")         ## Fiender
+const BUTTON := Color("#3A3152")         ## Knappar i menyer
+const BUTTON_HOVER := Color("#4A3F68")
+
+# --- Mått ---------------------------------------------------------------------
+const RADIUS := 26.0 * S                 ## Panelernas hörn
+const RADIUS_BIG := 30.0 * S
+const SHADOW := 6.0 * S                  ## Skuggan rakt nedåt
+const PAD := 16.0 * S
+
+# --- Typsnitt (Fredoka för siffror och rubriker, Nunito för text) --------------
+const FREDOKA := preload("res://assets/fonts/Fredoka.ttf")
+const NUNITO := preload("res://assets/fonts/Nunito.ttf")
+
+static var _fonts := {}
+static var _theme: Theme
+
+
+## Ett typsnitt i en viss vikt: "title" = Fredoka 600, "number" = Fredoka 700,
+## "text" = Nunito 700, "bold" = Nunito 800.
+static func font(kind: String = "text") -> Font:
+	if not _fonts.has(kind):
+		var base: FontFile = FREDOKA if kind in ["title", "number"] else NUNITO
+		var weight: int = {"title": 600, "number": 700, "text": 700, "bold": 800}.get(kind, 700)
+		var f := FontVariation.new()
+		f.base_font = base
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+		_fonts[kind] = f
+	return _fonts[kind]
+
+
+## En rundad panel: mörk plommon, mjuk skugga rakt nedåt.
+static func panel_style(radius: float = RADIUS, alpha: float = PANEL_ALPHA, pad: float = PAD) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(PANEL, alpha)
+	st.set_corner_radius_all(int(radius))
+	st.set_content_margin_all(pad)
+	st.shadow_color = Color(0, 0, 0, 0.25)
+	st.shadow_size = 1
+	st.shadow_offset = Vector2(0, SHADOW)
+	st.anti_aliasing = true
+	return st
+
+
+## En rund bricka (t.ex. bakom en ikon) i en färg.
+static func badge_style(color: Color, radius: float = 999.0) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = color
+	st.set_corner_radius_all(int(radius))
+	st.anti_aliasing = true
+	return st
+
+
+## Temat som alla HUD-delar och menyer använder.
+static func theme() -> Theme:
+	if _theme:
+		return _theme
+	var t := Theme.new()
+	t.default_font = font("bold")
+	t.default_font_size = int(16 * S * 1.1)
+	t.set_color("font_color", "Label", DOUGH)
+	t.set_stylebox("panel", "PanelContainer", panel_style())
+	# Knappar: rundade, mjuka, guldram när de är markerade (handkontroll/tangentbord)
+	var normal := badge_style(BUTTON, 18 * S)
+	normal.set_content_margin_all(10 * S)
+	normal.content_margin_left = 20 * S
+	normal.content_margin_right = 20 * S
+	var hover := normal.duplicate()
+	hover.bg_color = BUTTON_HOVER
+	var focus := normal.duplicate()
+	focus.bg_color = BUTTON_HOVER
+	focus.set_border_width_all(3)
+	focus.border_color = GOLD
+	var pressed := normal.duplicate()
+	pressed.bg_color = GOLD.darkened(0.35)
+	t.set_stylebox("normal", "Button", normal)
+	t.set_stylebox("hover", "Button", hover)
+	t.set_stylebox("focus", "Button", focus)
+	t.set_stylebox("pressed", "Button", pressed)
+	t.set_stylebox("disabled", "Button", normal)
+	t.set_font("font", "Button", font("title"))
+	t.set_font_size("font_size", "Button", int(20 * S * 1.1))
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		t.set_color(c, "Button", DOUGH)
+	t.set_color("font_disabled_color", "Button", Color(DOUGH, 0.4))
+	# Mätare (skrovet m.m.): rundade
+	var bar_bg := badge_style(Color(DOUGH, 0.14), 10 * S)
+	var bar_fill := badge_style(PEACH, 10 * S)
+	t.set_stylebox("background", "ProgressBar", bar_bg)
+	t.set_stylebox("fill", "ProgressBar", bar_fill)
+	_theme = t
+	return t
+
+
+## Sätter temat på alla Control-noder direkt under en nod (t.ex. ett CanvasLayer, där temat
+## annars inte ärvs nedåt).
+static func apply(parent: Node) -> void:
+	for c in parent.get_children():
+		if c is Control and c.theme == null:
+			c.theme = theme()
+
+
+## En etikett i temats stil.
+static func label(text: String, kind: String = "text", size: float = 16.0, color: Color = DOUGH) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font(kind))
+	l.add_theme_font_size_override("font_size", int(size * S * 1.1))
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+# --- Animationer --------------------------------------------------------------
+
+## Liten studs (t.ex. när ett värde ändras).
+static func bounce(node: Control, amount: float = 0.18) -> void:
+	node.pivot_offset = node.size / 2.0
+	var tw := node.create_tween()
+	tw.tween_property(node, "scale", Vector2.ONE * (1.0 + amount), 0.08).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## Tonar en nod till en genomskinlighet.
+static func fade(node: CanvasItem, alpha: float, seconds: float = 0.3) -> Tween:
+	var tw := node.create_tween()
+	tw.tween_property(node, "modulate:a", alpha, seconds)
+	return tw
