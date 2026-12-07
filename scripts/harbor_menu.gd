@@ -10,6 +10,10 @@ var _resources: HBoxContainer  ## Förråd och material som ikoner med antal
 var _offer_box: VBoxContainer
 var _close_button: Button
 var _hints: HBoxContainer
+var _panel: Control              ## Hamnmenyns panel (döljs medan anslagstavlan är öppen)
+var _board_button: Button
+var _board: Control              ## Anslagstavlan (Pace 22 steg 2)
+const QuestBoardScript := preload("res://scripts/quest_board.gd")
 
 
 func _ready() -> void:
@@ -24,6 +28,7 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UiTheme.menu_panel(22 * UiTheme.S))
 	center.add_child(panel)
+	_panel = center
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", int(10 * UiTheme.S))
@@ -39,6 +44,15 @@ func _ready() -> void:
 	_resources.alignment = BoxContainer.ALIGNMENT_CENTER
 	_resources.add_theme_constant_override("separation", int(22 * UiTheme.S))
 	res_panel.add_child(_resources)
+	# Anslagstavlan med uppdrag (Pace 22 steg 2)
+	_board_button = Button.new()
+	_board_button.text = "  Anslagstavla – uppdrag"
+	_board_button.icon = UiTheme.icon("board")
+	_board_button.expand_icon = false
+	_board_button.add_theme_constant_override("icon_max_width", int(28 * UiTheme.S))
+	_board_button.custom_minimum_size = Vector2(460, 46)
+	_board_button.pressed.connect(open_board)
+	box.add_child(_board_button)
 	box.add_child(UiTheme.label("Välj en uppgradering", "bold", 18, UiTheme.TEXT2))
 	_offer_box = VBoxContainer.new()
 	_offer_box.add_theme_constant_override("separation", int(8 * UiTheme.S))
@@ -52,6 +66,11 @@ func _ready() -> void:
 	_hints.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(_hints)
 
+	_board = QuestBoardScript.new()
+	add_child(_board)
+	_board.closed.connect(func() -> void:
+		_panel.visible = true
+		_board_button.grab_focus())
 	Game.inventory_changed.connect(_refresh)
 	Game.upgrades_changed.connect(_refresh)
 	Game.input_device_changed.connect(func(_g: bool) -> void: _refresh_hints())
@@ -69,13 +88,21 @@ func open() -> void:
 
 
 func close() -> void:
+	_board.visible = false
+	_panel.visible = true
 	visible = false
 	get_tree().paused = false
 	closed.emit()
 
 
+## Öppnar anslagstavlan ovanpå hamnmenyn.
+func open_board() -> void:
+	_panel.visible = false
+	_board.open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or _board.is_open():
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("back") \
 			or event.is_action_pressed("pause"):
