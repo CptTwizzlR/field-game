@@ -94,7 +94,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 67** · Pace 24 · Steg 4 – Kompassen
 - [x] **Next 68** · Pace 24 · Steg 5 – Statuspanelen
 - [x] **Next 69** · Pace 24 · Steg 6 – Last, material och kanoner
-- [ ] **Next 70** · Pace 24 · Steg 7 – Minikartan
+- [x] **Next 70** · Pace 24 · Steg 7 – Minikartan
 - [ ] **Next 71** · Pace 24 · Steg 8 – Uppmaning och belöning
 - [ ] **Next 72** · Pace 24 · Steg 9 – Menyerna i samma stil
 - [ ] **Next 73** · Pace 24 · Steg 10 – Diskret och skalbar
@@ -605,7 +605,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Kompassen: uppe i mitten som en rundad list; markörer i runda brickor (skatt = guld, hamnön = matcha).
 - [x] Steg 5 – Statuspanelen: nere till vänster: kaptenens Dumpling i den färg spelaren valt, skrovmätare (persika), skeppsdelarnas skick som små etiketter (matcha = hel, guld = skadad, persika = borta) och farten stort i km/h.
 - [x] Steg 6 – Last, material och kanoner: nere i mitten, tre paneler: lasten som rutor med ikoner (tomma platser streckade), material med ikoner och siffror, och kanonerna L2/R2 som ringar som fylls under omladdningen.
-- [ ] Steg 7 – Minikartan: rund, nere till höger, med tjock mörk ram och etiketten "M – stor karta". Lämna plats för en ring runt kartan (eftersökt-mätaren i Pace 21).
+- [x] Steg 7 – Minikartan: rund, nere till höger, med tjock mörk ram och etiketten "M – stor karta". Lämna plats för en ring runt kartan (eftersökt-mätaren i Pace 21).
 - [ ] Steg 8 – Uppmaning och belöning: i mitten: knappsymbolen inuti förloppsringen (guld) med kort text bredvid, och belöningstext som flyger upp i guld (t.ex. "+2 skatter!").
 - [ ] Steg 9 – Menyerna i samma stil: pausmenyn, hamnmenyn, startskärmen *Välj din Dumpling* och stora kartan.
 - [ ] Steg 10 – Diskret och skalbar: allt utom kompass och minikarta tonas ned när inget händer och fram när något ändras; HUD:en skalar i små webbläsarfönster och fungerar med både tangentbord och handkontroll. Gamla HUD-kod som inte används tas bort.
@@ -920,3 +920,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 67 · Pace 24 steg 4 – Kompassen uppe i mitten är en rundad plommonlist med väderstrecken i Fredoka (N framhävt, prickar emellan, tonar ut mot kanterna) och markörer i runda brickor som sticker upp över listen: hamnön i matcha med husikon och målet i guld med skattikon. Ligger en markör bakom en hamnar den vid kanten. Avståndet visas i mål-rutan, som i mockupen.
 - 2026-12-07 – Next 68 · Pace 24 steg 5 – Statuspanelen nere till vänster (scripts/hud_status.gd): kaptenens Dumpling i den färg man valt på startskärmen, "Skrov" med 72 / 100 och en persikofärgad mätare, skeppsdelarnas skick som små etiketter – Mast, Hjul, Roder, Kanoner (matcha = hel, guld = skadad, persika = borta, t.ex. "Hjul skadat") – och farten stort i km/h med underlaget i liten text. Den gamla skadebilden (damage_view.gd) är borttagen. Last, förråd, material och kanoner ligger tills vidare kvar längst ned i panelen (flyttas i steg 6). Styrningshjälpen som syns i början visas nu mindre uppe till höger, så att den inte skymmer något.
 - 2026-12-07 – Next 69 · Pace 24 steg 6 – Tre paneler nere i mitten (scripts/hud_cargo.gd): Last med antal (3 / 5) och en ruta per plats – fylld med sakens ikon i dess färg (skatt guld, cargo taro), tomma platser streckade, rutorna blir mindre om lastrummet är stort och den nya saken studsar; Material med plank- och vrakdelsikon och antal; Kanoner som två ringar som fylls i blått under omladdningen (L2/R2 på handkontroll, Q/E på tangentbord, persika om kanonsidan är borta). Raderna i statuspanelen är borta (förrådet syns som förut i hamnmenyn). Uppmaningarna ligger nu ovanför panelerna.
+- 2026-12-07 – Next 70 · Pace 24 steg 7 – Minikartan är rund nere till höger (230 px i mockupen), med tjock mörk ram, skugga och ett guldigt N. Kartbilden ritas som en rund solfjäder av trianglar; fiender, hamnöns ring och hamnpilen hålls innanför cirkeln. En bricka över kartans nederkant visar "M – stor karta" (Create på handkontroll) och byter när man byter kontroll. Runt kartan finns 14 px luft för eftersökt-ringen i Pace 21.

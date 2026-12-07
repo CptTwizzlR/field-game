@@ -216,6 +216,7 @@ func _on_input_device_changed(_gamepad: bool) -> void:
 	_fill_controls()
 	_fill_pause_hints()
 	_fill_prompt()
+	_minimap.fill_label()
 	if not get_tree().paused:
 		_show_controls(4.0)
 
@@ -323,10 +324,13 @@ func _build_minimap() -> void:
 	_minimap.anchor_right = 1.0
 	_minimap.anchor_top = 1.0
 	_minimap.anchor_bottom = 1.0
-	_minimap.offset_left = -206
-	_minimap.offset_top = -206
-	_minimap.offset_right = -16
-	_minimap.offset_bottom = -16
+	# Rund karta nere till höger; kontrollen är lite större än kartan (plats för en ring runt)
+	var full: float = MinimapScript.MAP_SIZE + MinimapScript.RING_SPACE * 2.0
+	var edge: float = 32 * UiTheme.S - MinimapScript.RING_SPACE
+	_minimap.offset_left = -edge - full
+	_minimap.offset_top = -edge - full
+	_minimap.offset_right = -edge
+	_minimap.offset_bottom = -edge
 	add_child(_minimap)
 
 
