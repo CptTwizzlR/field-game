@@ -76,6 +76,5 @@ func _complete(site: Node3D) -> void:
 		return  # lastrummet är fullt (HUD:en säger till)
 	site.take()
 	_site = null
-	Game.message.emit("Du grävde upp en skatt!" if site.kind == "dig" else "Du fiskade upp en skatt!")
 	Game.rumble(0.6, 0.5, 0.35)
 	Game.hunt_changed.emit("", "", 0.0)

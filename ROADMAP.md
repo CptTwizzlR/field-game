@@ -73,7 +73,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 46** · Pace 21 · Steg 4 – Eftersökt syns i HUD:en
 - [x] **Next 47** · Pace 21 · Steg 5 – Hamnön nollställer
 - [x] **Next 48** · Pace 21 · Steg 6 – Belöningar
-- [ ] **Next 49** · Pace 21 · Steg 7 – Knappsymbolen bara när den behövs
+- [x] **Next 49** · Pace 21 · Steg 7 – Knappsymbolen bara när den behövs
 - [ ] **Next 50** · Pace 22 · Steg 1 – Uppdragsdata
 - [ ] **Next 51** · Pace 22 · Steg 2 – Anslagstavla i hamnen
 - [ ] **Next 52** · Pace 22 · Steg 3 – Fäst uppdrag
@@ -552,7 +552,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 21 – Grundloopen 🔨 Pågår
+## Pace 21 – Grundloopen ✅ Klar
 **Mål:** Turen ska vara lätt att greppa utan att läsa: alltid ett mål, mjuk start, ökande tryck med full last och tydliga belöningar.
 **Klart när:** Ett barn kan spela en hel tur – åka ut, ta skatter, välja när det ska vända hem, lämna in och uppgradera – utan att läsa någon text.
 
@@ -564,7 +564,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Eftersökt syns i HUD:en – en ring runt minikartan som blir allt rödare, och fler röda prickar på minikartan när trycket ökar.
 - [x] Steg 5 – Hamnön nollställer – vid inlämning nollställs eftersökt och fienderna släpper jakten och vänder om.
 - [x] Steg 6 – Belöningar – studs och "+1" som flyger mot lastrummet vid upplockning, liten fest vid inlämning (konfetti, siffror som räknas upp), och det man har råd med lyser i hamnmenyn.
-- [ ] Steg 7 – Knappsymbolen bara när den behövs – uppmaningar visas vid saken och försvinner sedan; rensa bort onödig text i HUD:en.
+- [x] Steg 7 – Knappsymbolen bara när den behövs – uppmaningar visas vid saken och försvinner sedan; rensa bort onödig text i HUD:en.
 
 ---
 
@@ -669,8 +669,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
-- 🟡 Mål-system med markör, mjuk start och belöningar (Pace 21)
-- 🟡 Mer skatt i lasten = fler fiender (Pace 21)
+- 🟢 Mål-system med markör, mjuk start och belöningar (Pace 21)
+- 🟢 Mer skatt i lasten = fler fiender (Pace 21)
 - 🔴 Quests: anslagstavla, Hitta/Jaga/Leverera, loggbok (Pace 22)
 - 🟢 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
 - 🟢 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
@@ -969,3 +969,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 46 · Pace 21 steg 4 – Eftersökt-ringen runt minikartan fylls medsols från toppen när man har skatter i lasten och går från guld till rött; vid högt tryck pulserar den lite. Pirater som jagar en ritas som större röda prickar, och jägare utanför kartan syns som röda prickar vid kanten – fler ju mer eftersökt man är.
 - 2026-12-07 – Next 47 · Pace 21 steg 5 – Vid inlämning i hamnen blir eftersökt noll (skatterna ligger i förrådet), jaktklockan nollställs och alla pirater släpper jakten: vanliga pirater går tillbaka till sin patrull, och jägarna vänder om och seglar bort från spelaren. När en jägare är 200 m bort försvinner den (Balance.WANTED_LEAVE_DIST). Jägare som vänt om börjar inte jaga igen.
 - 2026-12-07 – Next 48 · Pace 21 steg 6 – Belöningar: vid upplockning poppar "+1 skatt!" upp i mitten och flyger till Last-panelen (material till Materialpanelen), som studsar när det kommer fram. Vid inlämning: pastellfärgad konfetti och en stor guldsiffra som räknas upp (+4) med vad som lämnades in under. I hamnmenyn lyser de uppgraderingar man har råd med i guld (guldkant, glöd och en lugn puls).
+- 2026-12-07 – Next 49 · Pace 21 steg 7 – Uppmaningen visas vid saken: brickan glider till en plats ovanför skattplatsen eller hamnen på skärmen (och stannar inom skärmen), och försvinner när man åker därifrån. Efter 3 gånger (UiTheme.LEARN_COUNT) visas bara knappen, utan text. Bortrensat: styrningsrutan visas inte längre av sig själv vid start (finns i pausmenyn och visas när man byter kontroll), meddelandena "Du grävde upp en skatt!" och "Fienden sjönk!" (belöningarna och dropsen syns redan) och "säker zon" i hamnskylten. Pace 21 klar.

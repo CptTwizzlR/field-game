@@ -65,7 +65,7 @@ func _ready() -> void:
 	add_child(ring_node)
 
 	var label := Label3D.new()
-	label.text = "HAMN\nsäker zon"
+	label.text = "HAMN"  # "säker zon" syns redan som den gröna ön på kompass och karta
 	label.font_size = 40
 	label.outline_size = 10
 	label.pixel_size = 0.0015

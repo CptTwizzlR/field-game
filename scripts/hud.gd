@@ -102,7 +102,9 @@ func _ready() -> void:
 	_on_inventory_changed()
 	_on_health_changed(Game.hp, Game.MAX_HP)
 	_update_prompt()
-	_show_controls(show_seconds)
+	# Styrningsrutan visas inte av sig själv vid start längre (Pace 21 steg 7) – uppmaningarna
+	# vid sakerna lär ut knapparna. Den finns i pausmenyn och visas när man byter kontroll.
+	_controls_panel.modulate.a = 0.0
 	UiTheme.apply(self)  # typsnitt, färger och knappar från HUD-temat (Pace 24)
 	get_viewport().size_changed.connect(_fit_to_window)
 	_fit_to_window()
@@ -124,6 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif not get_tree().paused and event.is_action_pressed("interact") and Game.player_in_harbor:
 		_center.hide_prompt()
+		_learned.harbor += 1
 		_harbor_menu.open()
 		get_viewport().set_input_as_handled()
 
@@ -372,6 +375,9 @@ var _center: Control
 var _hunt := {"kind": "", "state": "", "progress": 0.0}  ## Senaste läget från grävning/fiske
 var _hunt_key := ""      ## Vad mitten visar just nu (testerna läser den)
 var _seen := {}
+## Hur många gånger man har grävt, fiskat och öppnat hamnen (Pace 21 steg 7). Efter
+## UiTheme.LEARN_COUNT gånger visas bara knappen, utan text.
+var _learned := {"dig": 0, "fish": 0, "harbor": 0}
 var _last_cargo_total := 0  ## Saker i lastrummet före senaste ändringen (räknas upp vid inlämning)          ## Last och material förra gången, för att se vad som plockades upp
 
 
@@ -402,8 +408,14 @@ func _update_prompt() -> void:
 	var kind: String = _hunt.kind
 	var state: String = _hunt.state
 	var key := "%s/%s/%s" % [kind, state, Game.using_gamepad]
+	var anchor: Variant = null
+	var learned := false
 	if kind != "":
 		var dig := kind == "dig"
+		var site: Node3D = _hunt_site()
+		if site:
+			anchor = site.global_position + Vector3.UP * 0.6
+		learned = state == "ready" and _learned[kind] >= UiTheme.LEARN_COUNT
 		match state:
 			"ready":
 				_center.show_prompt(key, _interact_glyph(), "",
@@ -416,13 +428,25 @@ func _update_prompt() -> void:
 	elif Game.player_in_harbor:
 		key = "harbor/%s" % Game.using_gamepad
 		_center.show_prompt(key, _interact_glyph(), "", "Öppna hamnen")
+		anchor = Vector3(harbor_pos.x, 1.5, harbor_pos.y)
+		learned = _learned.harbor >= UiTheme.LEARN_COUNT
 	else:
 		_center.hide_prompt()
 		key = ""
+	_center.anchor_world = anchor
+	_center.set_text_visible(not learned)
 	_hunt_key = key
 
 
+## Skattplatsen man står vid just nu (grävning/fiske), eller null.
+func _hunt_site() -> Node3D:
+	var hunt := get_parent().get_node_or_null("TreasureHunt")
+	return hunt._site if hunt and is_instance_valid(hunt._site) else null
+
+
 func _on_hunt_changed(kind: String, state: String, progress: float) -> void:
+	if kind == "" and _hunt.kind != "" and _hunt.progress > 0.8:
+		_learned[_hunt.kind] += 1  # grävde/fiskade klart
 	_hunt = {"kind": kind, "state": state, "progress": progress}
 	_update_prompt()
 

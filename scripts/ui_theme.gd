@@ -32,6 +32,8 @@ const PAD := 16.0 * S
 ## sin vanliga storlek, men förstoras högst MAX_UI_BOOST gånger och bara så länge
 ## ytan är minst MIN_HUD_SIZE (så att panelerna får plats).
 const MIN_UI_SCALE := 0.7
+## Uppmaningar (Pace 21 steg 7): efter så här många gånger visas bara knappen, utan text.
+const LEARN_COUNT := 3
 const MAX_UI_BOOST := 1.5
 const MIN_HUD_SIZE := Vector2(1120, 620)
 

@@ -16,6 +16,9 @@ var _label: Label
 var _key := ""          ## Vad brickan visar just nu, så den bara byggs om vid ändring
 var _progress := -1.0   ## -1 = ingen guldbåge (bara ringen)
 var _rewards: Array[Node] = []  ## Belöningstexter som flyger just nu
+## Uppmaningen visas vid saken (Pace 21 steg 7): en punkt i världen, eller null = nere i mitten.
+var anchor_world: Variant = null
+var _card_offset := Vector2.ZERO  # brickans förflyttning från platsen nere i mitten
 
 
 func _ready() -> void:
@@ -60,6 +63,32 @@ func show_prompt(key: String, glyph: Array, icon: String, text: String, progress
 	_place()
 	if fresh:
 		UiTheme.bounce(_card, 0.08)
+
+
+## Brickan glider till en plats strax ovanför saken på skärmen (och stannar inom skärmen).
+func _process(delta: float) -> void:
+	if not _card.visible:
+		return
+	var want := Vector2.ZERO
+	var cam := get_viewport().get_camera_3d()
+	if anchor_world is Vector3 and cam and not cam.is_position_behind(anchor_world):
+		var sp := cam.unproject_position(anchor_world)
+		var view := get_viewport().get_visible_rect().size
+		var s := _card.size
+		var margin := 24.0 * UiTheme.S
+		# Brickan sitter ovanför saken (nederkanten en bit ovanför), inom skärmen
+		sp.x = clampf(sp.x, s.x / 2.0 + margin, view.x - s.x / 2.0 - margin)
+		sp.y = clampf(sp.y - 40.0 * UiTheme.S, s.y + margin, view.y - 200.0 * UiTheme.S)
+		want = sp - global_position
+	_card_offset = _card_offset.lerp(want, minf(delta * 10.0, 1.0))
+	_card.position = Vector2(-_card.size.x / 2.0, -_card.size.y) + _card_offset
+
+
+## Visar bara knappen (utan text) när man redan kan saken.
+func set_text_visible(on: bool) -> void:
+	if _label.visible != on:
+		_label.visible = on
+		_place()
 
 
 func hide_prompt() -> void:
@@ -195,7 +224,7 @@ func _place() -> void:
 	_card.reset_size()
 	var s := _card.get_combined_minimum_size()
 	_card.size = s
-	_card.position = Vector2(-s.x / 2.0, -s.y)
+	_card.position = Vector2(-s.x / 2.0, -s.y) + _card_offset
 	_card.pivot_offset = s / 2.0
 
 
