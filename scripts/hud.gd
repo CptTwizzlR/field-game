@@ -399,12 +399,13 @@ func _process_minimap() -> void:
 func _build_compass() -> void:
 	_compass = CompassScript.new()
 	_compass.harbor = harbor_pos
+	_compass.goal = _goal
 	_compass.anchor_left = 0.5
 	_compass.anchor_right = 0.5
-	_compass.offset_left = -210
-	_compass.offset_right = 210
-	_compass.offset_top = 12
-	_compass.offset_bottom = 64
+	_compass.offset_left = -230 * UiTheme.S
+	_compass.offset_right = 230 * UiTheme.S
+	_compass.offset_top = 28 * UiTheme.S + 12 * UiTheme.S  # plats för markörerna ovanför
+	_compass.offset_bottom = _compass.offset_top + 52 * UiTheme.S
 	add_child(_compass)
 
 

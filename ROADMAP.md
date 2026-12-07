@@ -91,7 +91,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 64** · Pace 24 · Steg 1 – HUD-tema
 - [x] **Next 65** · Pace 24 · Steg 2 – Ikoner
 - [x] **Next 66** · Pace 24 · Steg 3 – Mål-rutan
-- [ ] **Next 67** · Pace 24 · Steg 4 – Kompassen
+- [x] **Next 67** · Pace 24 · Steg 4 – Kompassen
 - [ ] **Next 68** · Pace 24 · Steg 5 – Statuspanelen
 - [ ] **Next 69** · Pace 24 · Steg 6 – Last, material och kanoner
 - [ ] **Next 70** · Pace 24 · Steg 7 – Minikartan
@@ -602,7 +602,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 1 – HUD-tema: ett gemensamt Godot-Theme plus konstanter (en fil) med färger, typsnitt, hörn, skuggor och animationer (studs, tona in/ut) som all HUD använder. Lägg in typsnitten Fredoka och Nunito (Google Fonts, OFL-licens) i `assets/fonts/`.
 - [x] Steg 2 – Ikoner: enkla, rundade linjeikoner för skatt, tunna, låda, plankor, vrakdelar, hamnen, skrov och kanon i `assets/ui/`.
 - [x] Steg 3 – Mål-rutan: uppe till vänster: ikon i rund guldbricka, ordet "Mål", kort text och avstånd. Förbereds för mål-systemet i Pace 21.
-- [ ] Steg 4 – Kompassen: uppe i mitten som en rundad list; markörer i runda brickor (skatt = guld, hamnön = matcha).
+- [x] Steg 4 – Kompassen: uppe i mitten som en rundad list; markörer i runda brickor (skatt = guld, hamnön = matcha).
 - [ ] Steg 5 – Statuspanelen: nere till vänster: kaptenens Dumpling i den färg spelaren valt, skrovmätare (persika), skeppsdelarnas skick som små etiketter (matcha = hel, guld = skadad, persika = borta) och farten stort i km/h.
 - [ ] Steg 6 – Last, material och kanoner: nere i mitten, tre paneler: lasten som rutor med ikoner (tomma platser streckade), material med ikoner och siffror, och kanonerna L2/R2 som ringar som fylls under omladdningen.
 - [ ] Steg 7 – Minikartan: rund, nere till höger, med tjock mörk ram och etiketten "M – stor karta". Lämna plats för en ring runt kartan (eftersökt-mätaren i Pace 21).
@@ -917,3 +917,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 64 · Pace 24 steg 1 – HUD-tema (scripts/ui_theme.gd, klassen UiTheme): mockupens färger (plommonpaneler, deg-text, guld, persika, matcha, taro, blått, plankfärg), typsnitten Fredoka och Nunito (Google Fonts, OFL-licens, i assets/fonts/ med licensfilerna), rundade paneler med mjuk skugga rakt nedåt, rundade knappar med guldram när de är markerade, mätare och små animationer (studs, tona in/ut). Mockupen är ritad för 1600×900 och spelet är 1280×720, så måtten är skalade 0,8. Dagens HUD, pausmenyn och startskärmen använder redan temat; delarna byggs om i mockupens stil i stegen efter.
 - 2026-12-07 – Next 65 · Pace 24 steg 2 – Ikoner: nio rundade linjeikoner i mockupens stil i assets/ui/ – skatt, tunna, låda, säck, plankor, vrakdelar, hamnen, skrov och kanon. De är vita och färgas där de används (skatt guld, cargo taro, plankor och vrakdelar egna färger), importeras i fyrdubbel upplösning så att de är skarpa, och UiTheme har hjälpare för en ikon och för en ikon i en rund färgad bricka. Syns i HUD:en från nästa steg.
 - 2026-12-07 – Next 66 · Pace 24 steg 3 – Mål-rutan uppe till vänster (scripts/hud_goal.gd): ikon i en rund färgad bricka, ordet "Mål" i guld, en kort text och avstånd med väderstreck (t.ex. "140 m norrut"). Förberedd för mål-systemet i Pace 21 (set_goal/clear_goal). Tills dess visar den "Hitta en skatt" med närmaste skatt, eller "Lämna in lasten" mot hamnön när man har last ombord. Styrningshjälpen visas nu under mål-rutan.
+- 2026-12-07 – Next 67 · Pace 24 steg 4 – Kompassen uppe i mitten är en rundad plommonlist med väderstrecken i Fredoka (N framhävt, prickar emellan, tonar ut mot kanterna) och markörer i runda brickor som sticker upp över listen: hamnön i matcha med husikon och målet i guld med skattikon. Ligger en markör bakom en hamnar den vid kanten. Avståndet visas i mål-rutan, som i mockupen.
