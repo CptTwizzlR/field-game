@@ -53,7 +53,7 @@ func _run() -> void:
 	# Skatter: alla finns, inga på eller runt ön
 	var sites := get_nodes_in_group("treasure_site")
 	var on_island := sites.filter(func(s): return world.on_home_island(s.position.x, s.position.z, 12.0))
-	check("Skatterna finns (%d st)" % sites.size(), sites.size() == Balance.TREASURE_COUNT)
+	check("Skatterna finns (%d st)" % sites.size(), sites.size() == Balance.TREASURE_COUNT + 1)  # + första skatten (mjuk start)
 	check("Inga skatter på eller runt ön (%d)" % on_island.size(), on_island.is_empty())
 	# Fiender: ingen nära ön, alla minst ENEMY_MIN_DIST_HARBOR från hamnen
 	var enemies := get_nodes_in_group("enemy")

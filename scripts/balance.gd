@@ -100,7 +100,7 @@ const UPGRADE_BONUS := {
 }
 const UPGRADE_MAX_LEVEL := 5
 ## Kostnad för att köpa nivå 1, 2, 3 … (index = nuvarande nivå).
-const UPGRADE_COST_TREASURE := [3, 5, 8, 12, 16]
+const UPGRADE_COST_TREASURE := [2, 5, 8, 12, 16]
 const UPGRADE_COST_PLANK := [0, 1, 2, 3, 5]
 const UPGRADE_COST_WRECK := [0, 0, 1, 1, 2]
 const UPGRADE_OFFER_COUNT := 3   ## Hur många uppgraderingar hamnen erbjuder åt gången
@@ -113,6 +113,11 @@ const TREASURE_RESPAWN_SECONDS := 4.0  ## Tid innan en ny skatt dyker upp
 const TREASURE_ON_LAND_CHANCE := 0.5   ## Andel nedgrävda på land (resten i vrak i vattnet)
 const TREASURE_VALUE := 1              ## Skatter per skattplats
 const HUNT_DURATION := {"dig": 2.5, "fish": 3.0}  ## Sekunder man måste hålla in för att gräva/fiska
+## Mjuk start (Pace 21 steg 2): en första skatt på fastlandet mitt emot hamnön, så nära
+## att man hittar den direkt. Den är lite större, så att första inlämningen räcker till
+## första uppgraderingen (UPGRADE_COST_TREASURE[0]).
+const START_TREASURE_DIST := Vector2(45.0, 85.0)  ## Från hamnen (m), från x till y
+const START_TREASURE_VALUE := 2
 
 
 # --- Fiender ------------------------------------------------------------------
@@ -121,6 +126,8 @@ const ENEMY_COUNT := 16
 const ENEMY_RESPAWN_SECONDS := 20.0
 const ENEMY_NEAR_COUNT := 4          ## Så många fiender startar nära hamnen …
 const ENEMY_NEAR_RADIUS := 400.0     ## … inom det här avståndet (m)
+## Mjuk start (Pace 21 steg 2): piraterna närmast hamnön är alltid de lättaste (nivå 1).
+const ENEMY_NEAR_DIFFICULTY := 0.0
 
 ## Svårigheten växer med avståndet från hamnen: 0 vid EASY_RADIUS, 1 vid HARD_RADIUS.
 const ENEMY_EASY_RADIUS := 150.0

@@ -73,6 +73,7 @@ func _ready() -> void:
 	settlements.on_placed = func(x: float, z: float, size: float) -> void:
 		_obstacles.append(Vector3(x, size, z))
 	settlements.build()
+	_spawn_start_treasure()
 	for i in Balance.TREASURE_COUNT:
 		_spawn_treasure()
 	_add_vegetation()
@@ -80,7 +81,7 @@ func _ready() -> void:
 	_ship = ship
 	for i in Balance.ENEMY_COUNT:
 		# Några lätta fiender nära hamnen, resten utspridda (svårare längre ut)
-		_spawn_enemy(Balance.ENEMY_NEAR_RADIUS if i < Balance.ENEMY_NEAR_COUNT else INF)
+		_spawn_enemy(Balance.ENEMY_NEAR_RADIUS if i < Balance.ENEMY_NEAR_COUNT else INF, i < Balance.ENEMY_NEAR_COUNT)
 	_add_camera(ship)
 	_add_atmosphere()
 	var hunt := TreasureHuntScript.new()
@@ -258,12 +259,34 @@ func _spawn_treasure() -> void:
 		# På land ligger skatten nedgrävd, i vattnet i ett sjunket vrak på botten
 		pos = Vector3(x, h, z)
 		break
+	_add_site(pos)
+
+
+func _add_site(pos: Vector3, value: int = Balance.TREASURE_VALUE) -> Node3D:
 	var site := Node3D.new()
 	site.set_script(TreasureSiteScript)
 	site.kind = "dig" if pos.y > WATER_LEVEL else "fish"
+	site.value = value
 	site.position = pos
 	site.collected.connect(_on_treasure_collected)
 	add_child(site)
+	return site
+
+
+## Mjuk start (Pace 21 steg 2): första skatten ligger nedgrävd på fastlandet mitt emot
+## hamnön, och den är lite större (Balance.START_TREASURE_*).
+func _spawn_start_treasure() -> void:
+	var rng := SeededRandom.stream("start_treasure")
+	var fwd: Vector2 = world._toward_mainland()
+	for attempt in 300:
+		var dir := fwd.rotated(rng.randf_range(-0.7, 0.7))
+		var p := HARBOR_POS + dir * rng.randf_range(Balance.START_TREASURE_DIST.x, Balance.START_TREASURE_DIST.y)
+		var h := height_at(p.x, p.y)
+		if h < 0.6 or world.on_home_island(p.x, p.y, 10.0) or _near_obstacle(p.x, p.y) \
+				or not world.is_good_spot(p.x, p.y, 25.0):
+			continue
+		_add_site(Vector3(p.x, h, p.y), Balance.START_TREASURE_VALUE).add_to_group("start_treasure")
+		return
 
 
 func _near_obstacle(x: float, z: float, extra: float = 0.0) -> bool:
@@ -335,7 +358,7 @@ func _decorate_island() -> void:
 
 ## Placerar en fiende på en slumpad plats en bit från hamnen och från spelaren,
 ## högst max_dist meter från hamnen.
-func _spawn_enemy(max_dist: float = INF) -> void:
+func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 	var rng := SeededRandom.stream("enemy_spawn")
 	var pos := Vector3(300, 1.5, 300)
 	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
@@ -364,7 +387,10 @@ func _spawn_enemy(max_dist: float = INF) -> void:
 	enemy.patrol_seed = SeededRandom.stream("patrol").randi()  # egen patrullslump per fiende
 	# Lättare fiender nära hamnen, svårare längre ut
 	var dist_harbor := Vector2(pos.x, pos.z).distance_to(HARBOR_POS)
-	enemy.set_difficulty(clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0))
+	var difficulty := clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0)
+	if easy:
+		difficulty = Balance.ENEMY_NEAR_DIFFICULTY  # mjuk start: de närmaste är lättast
+	enemy.set_difficulty(difficulty)
 	enemy.sunk.connect(_on_enemy_sunk)
 	add_child(enemy, true)
 

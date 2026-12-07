@@ -68,7 +68,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 41** · Pace 5 · Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] **Next 42** · Pace 5 · Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
 - [x] **Next 43** · Pace 21 · Steg 1 – Mål-system
-- [ ] **Next 44** · Pace 21 · Steg 2 – Mjuk start
+- [x] **Next 44** · Pace 21 · Steg 2 – Mjuk start
 - [ ] **Next 45** · Pace 21 · Steg 3 – Mer skatt = fler fiender
 - [ ] **Next 46** · Pace 21 · Steg 4 – Eftersökt syns i HUD:en
 - [ ] **Next 47** · Pace 21 · Steg 5 – Hamnön nollställer
@@ -559,7 +559,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 > **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Barnspel: inga texter som krävs, inget blod.
 
 - [x] Steg 1 – Mål-system – ett aktivt mål i taget (närmaste skatt om inget annat är valt) visas uppe till vänster med ikon och avstånd, och som markör på kompass och minikarta.
-- [ ] Steg 2 – Mjuk start – första skatten ligger nära hamnön, de första piraterna nära ön är level 1, och första uppgraderingen har man råd med efter första inlämningen.
+- [x] Steg 2 – Mjuk start – första skatten ligger nära hamnön, de första piraterna nära ön är level 1, och första uppgraderingen har man råd med efter första inlämningen.
 - [ ] Steg 3 – Mer skatt = fler fiender – ett "eftersökt"-värde som stiger med antalet skatter i lasten: pirater dyker upp oftare, i fler skepp, med högre level och jagar längre. Värdena i balansfilen.
 - [ ] Steg 4 – Eftersökt syns i HUD:en – en ring runt minikartan som blir allt rödare, och fler röda prickar på minikartan när trycket ökar.
 - [ ] Steg 5 – Hamnön nollställer – vid inlämning nollställs eftersökt och fienderna släpper jakten och vänder om.
@@ -964,3 +964,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Planering – Släppt från Väntande: Main quest kapitel 1 – Smörets fyrar (Pace 25, Next 74–81). Görs efter Pace 21–22.
 - 2026-12-07 – Planering – Pace 25 steg 9: dimglas även från speciella dimuppdrag (Next 82).
 - 2026-12-07 – Next 43 · Pace 21 steg 1 – Mål-system: Game.goal håller ett valt mål i taget (ikon, färg, text och plats eller en nod som rör sig, t.ex. en pirat) med set_goal/clear_goal och signalen goal_changed. Mål-rutan visar det valda målet först, annars närmaste skatt som inte är tagen, och hamnön först när lastrummet är fullt (så man själv väljer när man vänder hem). Kompassens målmarkör får målets ikon och färg, och minikartan visar målet som en rund bricka – eller en pil vid kanten när det är långt bort.
+- 2026-12-07 – Next 44 · Pace 21 steg 2 – Mjuk start: en första skatt ligger nedgrävd på fastlandet mitt emot hamnön (45–85 m bort, värd 2 skatter) och blir första målet. De 4 piraterna som startar närmast hamnön har alltid lägsta svårigheten (nivå 1). Första uppgraderingen kostar nu 2 skatter, så första inlämningen räcker. Värdena i balansfilen (START_TREASURE_*, ENEMY_NEAR_DIFFICULTY, UPGRADE_COST_TREASURE). test_island räknar med den extra skatten.
