@@ -309,6 +309,7 @@ func _build_minimap() -> void:
 	_minimap.harbor = harbor_pos
 	_minimap.island_center = island_center
 	_minimap.island_radius = island_radius
+	_minimap.goal = _goal
 	_minimap.anchor_left = 1.0
 	_minimap.anchor_right = 1.0
 	_minimap.anchor_top = 1.0

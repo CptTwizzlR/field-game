@@ -68,6 +68,14 @@ func _draw() -> void:
 	var has_goal: bool = goal != null and goal._target != Vector2.INF and goal._target.distance_to(harbor) > 1.0
 	_markers.goal.visible = has_goal
 	if has_goal:
+		# Markören har målets ikon och färg (Pace 21 steg 1)
+		var badge: PanelContainer = _markers.goal
+		var icon_rect: TextureRect = badge.get_child(0)
+		if icon_rect.get_meta("icon", "") != goal.icon_name:
+			icon_rect.set_meta("icon", goal.icon_name)
+			icon_rect.texture = UiTheme.icon(goal.icon_name)
+			icon_rect.modulate = goal.color.darkened(0.78)
+			(badge.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = goal.color
 		_place(_markers.goal, goal._target - here, heading, mid, inner)
 
 

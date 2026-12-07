@@ -67,7 +67,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 40** · Pace 5 · Steg 2 – Dumplings-besättningen som Blender-modeller
 - [ ] **Next 41** · Pace 5 · Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] **Next 42** · Pace 5 · Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
-- [ ] **Next 43** · Pace 21 · Steg 1 – Mål-system
+- [x] **Next 43** · Pace 21 · Steg 1 – Mål-system
 - [ ] **Next 44** · Pace 21 · Steg 2 – Mjuk start
 - [ ] **Next 45** · Pace 21 · Steg 3 – Mer skatt = fler fiender
 - [ ] **Next 46** · Pace 21 · Steg 4 – Eftersökt syns i HUD:en
@@ -552,13 +552,13 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 21 – Grundloopen 📝 Planerad
+## Pace 21 – Grundloopen 🔨 Pågår
 **Mål:** Turen ska vara lätt att greppa utan att läsa: alltid ett mål, mjuk start, ökande tryck med full last och tydliga belöningar.
 **Klart när:** Ett barn kan spela en hel tur – åka ut, ta skatter, välja när det ska vända hem, lämna in och uppgradera – utan att läsa någon text.
 
 > **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Barnspel: inga texter som krävs, inget blod.
 
-- [ ] Steg 1 – Mål-system – ett aktivt mål i taget (närmaste skatt om inget annat är valt) visas uppe till vänster med ikon och avstånd, och som markör på kompass och minikarta.
+- [x] Steg 1 – Mål-system – ett aktivt mål i taget (närmaste skatt om inget annat är valt) visas uppe till vänster med ikon och avstånd, och som markör på kompass och minikarta.
 - [ ] Steg 2 – Mjuk start – första skatten ligger nära hamnön, de första piraterna nära ön är level 1, och första uppgraderingen har man råd med efter första inlämningen.
 - [ ] Steg 3 – Mer skatt = fler fiender – ett "eftersökt"-värde som stiger med antalet skatter i lasten: pirater dyker upp oftare, i fler skepp, med högre level och jagar längre. Värdena i balansfilen.
 - [ ] Steg 4 – Eftersökt syns i HUD:en – en ring runt minikartan som blir allt rödare, och fler röda prickar på minikartan när trycket ökar.
@@ -669,7 +669,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
-- 🔴 Mål-system med markör, mjuk start och belöningar (Pace 21)
+- 🟡 Mål-system med markör, mjuk start och belöningar (Pace 21)
 - 🔴 Mer skatt i lasten = fler fiender (Pace 21)
 - 🔴 Quests: anslagstavla, Hitta/Jaga/Leverera, loggbok (Pace 22)
 - 🟢 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
@@ -963,3 +963,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 73 · Pace 24 steg 10 – Statuspanelen, last/material/kanoner och mål-rutan tonas ned (45 %) när inget hänt på 4 s och fram när något ändras: upplockning, skada, skott, nytt mål eller grävning/fiske. Kompassen och minikartan syns alltid, och vid lågt skrov tonas inget ned. Fönstret fyller nu hela webbläsaren utan svarta kanter (stretch aspect "expand"), och i små fönster förstoras HUD:en lite (högst 1,5 ggr, minst 70 % av normal storlek, bara så länge panelerna får plats; värdena i UiTheme). Belöningar som kommer tätt knuffar de äldre uppåt. Bortstädat: _reload_text, _name_label, _value_label, _pop, _panel_style, de gamla färgkonstanterna och statuspanelens tomma extra-låda. Pace 24 klar.
 - 2026-12-07 – Planering – Släppt från Väntande: Main quest kapitel 1 – Smörets fyrar (Pace 25, Next 74–81). Görs efter Pace 21–22.
 - 2026-12-07 – Planering – Pace 25 steg 9: dimglas även från speciella dimuppdrag (Next 82).
+- 2026-12-07 – Next 43 · Pace 21 steg 1 – Mål-system: Game.goal håller ett valt mål i taget (ikon, färg, text och plats eller en nod som rör sig, t.ex. en pirat) med set_goal/clear_goal och signalen goal_changed. Mål-rutan visar det valda målet först, annars närmaste skatt som inte är tagen, och hamnön först när lastrummet är fullt (så man själv väljer när man vänder hem). Kompassens målmarkör får målets ikon och färg, och minikartan visar målet som en rund bricka – eller en pil vid kanten när det är långt bort.

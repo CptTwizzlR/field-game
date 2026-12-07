@@ -20,6 +20,7 @@ signal message(text: String)           ## Kort meddelande mitt på skärmen
 ## Gräva/fiska: kind = "dig"/"fish"/"" (ingen plats nära), state = "ready"/"stop"/"wrong", progress 0–1
 signal hunt_changed(kind: String, state: String, progress: float)
 signal captain_changed                 ## Kaptenens utseende ändrades (startskärmen)
+signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
 ## Balanssiffrorna ligger i Balance (scripts/balance.gd); de här är bara genvägar.
@@ -45,6 +46,11 @@ var offers: Array[String] = []
 var player_in_harbor := false  ## Vid bryggan (inlämning och hamnmeny)
 var player_on_island := false  ## Någonstans på hamnön (Pace 20)
 var using_gamepad := false    ## true om senaste inmatningen kom från en handkontroll
+## Mål-systemet (Pace 21 steg 1): ett valt mål i taget, t.ex. ett fäst uppdrag eller nästa fyr.
+## Tomt = inget valt – då visar mål-rutan närmaste skatt (eller hamnön när lastrummet är fullt).
+## Nycklar: "id", "icon" (UiTheme.ICONS), "color", "text" och antingen "target" (Vector2, x/z)
+## eller "node" (Node3D som rör sig, t.ex. en pirat).
+var goal := {}
 
 
 func _ready() -> void:
@@ -61,6 +67,28 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not get_tree().paused:
 		invulnerable_time = maxf(invulnerable_time - delta, 0.0)
+
+
+## Väljer ett mål (ersätter det förra).
+func set_goal(g: Dictionary) -> void:
+	goal = g
+	goal_changed.emit()
+
+
+## Tar bort det valda målet, eller bara om det har ett visst id.
+func clear_goal(id: String = "") -> void:
+	if goal.is_empty() or (id != "" and goal.get("id", "") != id):
+		return
+	goal = {}
+	goal_changed.emit()
+
+
+## Målets plats just nu (x, z), eller Vector2.INF.
+func goal_target() -> Vector2:
+	var node: Node3D = goal.get("node")
+	if node != null and is_instance_valid(node):
+		return Vector2(node.global_position.x, node.global_position.z)
+	return goal.get("target", Vector2.INF)
 
 
 ## Nollställer allt inför en ny omgång (slumpen börjar om från världsfröet).

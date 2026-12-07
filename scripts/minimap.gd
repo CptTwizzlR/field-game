@@ -15,6 +15,7 @@ var player: Node3D
 var harbor := Vector2.ZERO
 var island_center := Vector2.ZERO  ## Hamnön: en guldring runt ön (Pace 20 steg 4)
 var island_radius := 0.0
+var goal: Node = null  ## Mål-rutan (hud_goal.gd): målet visas som en guldmarkör (Pace 21 steg 1)
 
 
 const MAP_SIZE := 230.0 * UiTheme.S    ## Kartans diameter (mockupen)
@@ -115,6 +116,16 @@ func _draw() -> void:
 		var dir := (hp - mid).normalized()
 		var edge := mid + dir * (r - 12.0)
 		_draw_arrow(edge, dir, HARBOR_COLOR, 9.0)
+
+	# Målet: en rund bricka i målets färg, eller en pil vid kanten om det är långt bort
+	if goal != null and goal._target != Vector2.INF and goal._target.distance_to(harbor) > 1.0:
+		var gp := _to_screen(goal._target, center)
+		if gp.distance_to(mid) < r - 9.0:
+			draw_circle(gp, 7.0, UiTheme.PANEL)
+			draw_circle(gp, 5.0, goal.color)
+		else:
+			var gdir := (gp - mid).normalized()
+			_draw_arrow(mid + gdir * (r - 12.0), gdir, goal.color, 9.0)
 
 	# Spelaren: pil åt skeppets håll
 	var fwd := -player.global_basis.z
