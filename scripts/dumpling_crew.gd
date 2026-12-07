@@ -62,6 +62,9 @@ const PIRATE_VIEW_DISTANCE := WorldScale.DETAIL_DISTANCE  ## Ritas bara nära ka
 
 var pirate := false        ## true = besättning på ett fiendeskepp
 var pirate_palette := 0    ## Vilken färgsättning (index i PIRATE_PALETTES, räknas runt)
+var butter := false        ## Smörpaket i stället för Dumplings (Smörets skepp, Pace 25)
+const BUTTER := Color(0.98, 0.88, 0.45)
+const BUTTER_PAPER := Color(0.97, 0.95, 0.9)
 
 ## Varje Dumpling: roll, plats på däck (m), riktning (rad), degfärg, storlek (1 = vanlig)
 ## och ev. kaptenshatt. Färg och storlek är bara utseende (Pace 19 steg 3).
@@ -196,6 +199,13 @@ func _add_dumpling(info: Dictionary, index: int = -1) -> void:
 	add_child(root)
 	var body := Node3D.new()  # skalas och vrids (andning, utkikens spaning)
 	root.add_child(body)
+	if butter:
+		_add_butter(body)
+		_dumplings.append(root)
+		_bodies.append(body)
+		_squish.append(0.0)
+		_squish_vel.append(0.0)
+		return
 	var dough: Color = info.get("dough", DOUGH)
 	var fold := dough.darkened(0.12)
 	# Kroppen: en tillplattad boll
@@ -226,6 +236,22 @@ func _add_dumpling(info: Dictionary, index: int = -1) -> void:
 	_bodies.append(body)
 	_squish.append(0.0)
 	_squish_vel.append(0.0)
+
+
+## Ett smörpaket: ett gult block med ett vitt pappersomslag runt mitten och samma
+## enkla ansikte som Dumplings (lite surt – de vaktar fyrarna).
+func _add_butter(body: Node3D) -> void:
+	var block := BoxMesh.new()
+	block.size = Vector3(0.12, 0.1, 0.09)
+	_part(body, block, Vector3(0, 0.05, 0), BUTTER)
+	var paper := BoxMesh.new()
+	paper.size = Vector3(0.124, 0.104, 0.045)
+	_part(body, paper, Vector3(0, 0.05, 0.012), BUTTER_PAPER)
+	for x in [-0.024, 0.024]:
+		_part(body, _sphere(0.008, 0.014), Vector3(x, 0.066, -0.046), Color(0.08, 0.06, 0.05))
+	var mouth := BoxMesh.new()
+	mouth.size = Vector3(0.022, 0.004, 0.004)
+	_part(body, mouth, Vector3(0, 0.045, -0.046), Color(0.35, 0.12, 0.1))
 
 
 func _process(delta: float) -> void:

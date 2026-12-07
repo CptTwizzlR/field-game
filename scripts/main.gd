@@ -92,6 +92,7 @@ func _ready() -> void:
 	for i in Balance.ENEMY_COUNT:
 		# Några lätta fiender nära hamnen, resten utspridda (svårare längre ut)
 		_spawn_enemy(Balance.ENEMY_NEAR_RADIUS if i < Balance.ENEMY_NEAR_COUNT else INF, i < Balance.ENEMY_NEAR_COUNT)
+	lighthouses.spawn_guards(true)  # Smörets skepp vaktar fyrarna (Pace 25 steg 3)
 	_add_camera(ship)
 	_add_atmosphere()
 	var quests := QuestsScript.new()
@@ -398,7 +399,7 @@ func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 
 
 ## Skapar en fiende på en plats med en viss svårighet (0–1).
-func _create_enemy(pos: Vector3, yaw: float, difficulty: float) -> RigidBody3D:
+func _create_enemy(pos: Vector3, yaw: float, difficulty: float, type_id := "raider") -> RigidBody3D:
 	var enemy := RigidBody3D.new()
 	enemy.set_script(EnemyScript)
 	enemy.name = "Enemy"
@@ -411,6 +412,7 @@ func _create_enemy(pos: Vector3, yaw: float, difficulty: float) -> RigidBody3D:
 	enemy.harbor_radius = world.HOME_ISLAND.radius * (1.0 + world.HOME_ISLAND.shape) + 4.0
 	enemy.player = _ship
 	enemy.patrol_seed = SeededRandom.stream("patrol").randi()  # egen patrullslump per fiende
+	enemy.set_type(type_id)
 	enemy.set_difficulty(difficulty)
 	enemy.sunk.connect(_on_enemy_sunk)
 	add_child(enemy, true)
@@ -485,12 +487,17 @@ func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 		drops.append("plank")
 	if rng.randf() < Balance.DROP_WRECK_CHANCE:
 		drops.append("wreck")
+	# Factions skepp släpper dimglas (Pace 25) – aldrig vanliga pirater
+	if enemy.get_meta("faction", "") == "yellow":
+		for i in rng.randi_range(Balance.SMOR_DIMGLASS_DROP.x, Balance.SMOR_DIMGLASS_DROP.y):
+			drops.append("dimglass")
 	for i in drops.size():
 		var angle := TAU * i / drops.size() + rng.randf() * 0.5
 		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.6, 2.0)  # dumplingskala
 		_spawn_drop(drops[i], at + offset)
 	# Jägare ersätts inte (nya kommer med eftersökt), och inte heller uppdragens pirater
-	if not enemy.is_in_group("hunter") and not enemy.is_in_group("quest_enemy"):
+	if not enemy.is_in_group("hunter") and not enemy.is_in_group("quest_enemy") \
+			and not enemy.is_in_group("faction_ship"):  # vakterna ersätts av fyrarna (lighthouses.gd)
 		get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
 
 

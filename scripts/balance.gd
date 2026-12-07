@@ -157,6 +157,12 @@ const QUEST_MAP_RADIUS := 70.0 ## Hitta: hur många meter åt varje håll skattk
 const LIGHTHOUSE_DIMGLASS := [3, 4, 5, 6]  ## Dimglas för att tända fyr 1, 2, 3 och 4 i ett område
 const LIGHTHOUSE_OPEN_AREAS := ["yellow"]  ## Områden vars fyrar finns ute i världen (Smör först)
 const AREA_ORDER := ["yellow", "blue", "red", "green"]  ## Områdena medsols från fastlandsriktningen
+const SMOR_GUARDS_PER_LIGHTHOUSE := 2   ## Smörets skepp som vaktar varje släckt fyr
+const SMOR_DIFFICULTY := 0.15           ## Smör är lätt (0 = lätt, 1 = svår)
+const SMOR_GUARD_RADIUS := 40.0         ## Hur långt från fyren de patrullerar (m)
+const SMOR_GUARD_DIST := Vector2(18, 45)  ## Var vakterna dyker upp, från fyren (m)
+const SMOR_RESPAWN_SECONDS := 45.0      ## En sänkt vakt ersätts efter så lång tid (om fyren är släckt)
+const SMOR_DIMGLASS_DROP := Vector2i(1, 2)  ## Dimglas ett sänkt Smörskepp släpper
 const QUEST_GIVER_REACH := 5.0    ## Uppdragsgivare: så nära (m) kan man prata med Dumplingen
 const QUEST_DELIVER_REACH := 6.0  ## Leverera: så nära Dumplingen (m) lämnas lasten över
 

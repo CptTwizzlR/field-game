@@ -101,6 +101,7 @@ var _aiming := {-1: false, 1: false}        # siktar man just nu (skjuter när m
 var _key_charge := {-1: 0.0, 1: 0.0}        # hur långt Q/E-siktet har vuxit (0–1)
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
+var butter_crew := false  ## Smörpaket i stället för Dumplings (Smörets skepp, Pace 25)
 @export_group("Bredsida")
 @export var broadside_cooldown := Balance.BROADSIDE_COOLDOWN  ## Sekunder mellan två salvor per sida
 @export var cannonball_speed := Balance.CANNONBALL_SPEED
@@ -162,6 +163,7 @@ func _ready() -> void:
 	crew.ship = self
 	crew.pirate = not is_player
 	crew.pirate_palette = crew_palette
+	crew.butter = butter_crew
 	add_child(crew)
 
 

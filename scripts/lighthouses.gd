@@ -11,6 +11,8 @@ var main: Node3D           ## main.gd: världen och hindren
 var spots := {}            ## LighthouseData.id -> plats (x, z)
 var _center := Vector2.ZERO
 var _base := 0.0           ## Fastlandsriktningens vinkel (mitten av Smörets område)
+var _guard_clock := {}     ## LighthouseData.id -> sekunder kvar tills en ny vakt kommer
+var _check := 0.0
 
 
 ## Räknar ut alla 16 platser. Anropas av main innan vegetationen, så att ingenting
@@ -26,7 +28,7 @@ func plan() -> void:
 			main._obstacles.append(Vector3(p.x, 4.0, p.y))
 
 
-## Bygger fyrarna i de öppna områdena.
+## Bygger fyrarna i de öppna områdena. (Vakterna sätts ut av main när skeppet finns.)
 func build() -> void:
 	for lh: LighthouseData in GameData.lighthouses():
 		if not is_open(lh):
@@ -36,6 +38,58 @@ func build() -> void:
 		node.data = lh
 		node.position = Vector3(p.x, main.height_at(p.x, p.y), p.y)
 		add_child(node)
+
+
+## Smörets skepp vaktar varje släckt fyr: de patrullerar runt den, och en sänkt vakt
+## ersätts efter en stund (Balance.SMOR_*). `now` = sätt ut alla som saknas direkt.
+func spawn_guards(now := false) -> void:
+	var rng := SeededRandom.stream("smor_guards")
+	var ship := get_tree().get_first_node_in_group("player") as Node3D
+	for lh: LighthouseData in GameData.lighthouses():
+		if not is_open(lh) or Game.lighthouses_lit.has(lh.id):
+			continue
+		var have := guards(lh.id).size()
+		if have >= Balance.SMOR_GUARDS_PER_LIGHTHOUSE:
+			_guard_clock.erase(lh.id)
+			continue
+		if not now:
+			if not _guard_clock.has(lh.id):
+				_guard_clock[lh.id] = Balance.SMOR_RESPAWN_SECONDS
+				continue
+			if _guard_clock[lh.id] > 0.0:
+				continue
+			_guard_clock.erase(lh.id)
+		var home: Vector2 = spots[lh.id]
+		for i in (Balance.SMOR_GUARDS_PER_LIGHTHOUSE - have) if now else 1:
+			var p := home
+			for attempt in 60:
+				p = home + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(Balance.SMOR_GUARD_DIST.x, Balance.SMOR_GUARD_DIST.y)
+				if main._near_obstacle(p.x, p.y) or not main.world.is_good_spot(p.x, p.y):
+					continue
+				if ship and p.distance_to(Vector2(ship.global_position.x, ship.global_position.z)) < 50.0 and not now:
+					continue  # inte mitt framför spelaren
+				break
+			var pos := Vector3(p.x, maxf(main.height_at(p.x, p.y), main.WATER_LEVEL) + 1.5, p.y)
+			var enemy: RigidBody3D = main._create_enemy(pos, rng.randf() * TAU, Balance.SMOR_DIFFICULTY, "smor")
+			enemy.home = Vector3(home.x, pos.y, home.y)
+			enemy.patrol_radius = Balance.SMOR_GUARD_RADIUS
+			enemy.add_to_group("faction_ship")
+			enemy.set_meta("lighthouse", lh.id)
+
+
+## Vakterna (Smörets skepp) vid en fyr.
+func guards(id: String) -> Array:
+	return get_tree().get_nodes_in_group("faction_ship").filter(func(e: Node) -> bool:
+		return e.get_meta("lighthouse", "") == id and not e.is_queued_for_deletion() and not e._sinking)
+
+
+func _process(delta: float) -> void:
+	for id in _guard_clock:
+		_guard_clock[id] -= delta
+	_check -= delta
+	if _check <= 0.0:
+		_check = 1.0
+		spawn_guards()
 
 
 func is_open(lh: LighthouseData) -> bool:

@@ -57,6 +57,17 @@ func _init() -> void:
 	water_engine_force = Balance.ENEMY_WATER_ENGINE_FORCE
 
 
+## Byter fiendetyp (data/enemies/): färger och besättning. Anropas innan den läggs i världen.
+func set_type(id: String) -> void:
+	var type := GameData.enemy_type(id)
+	sail_color = type.sail_color
+	hull_color = type.hull_color
+	butter_crew = type.crew == "butter"
+	if type.faction != "":
+		set_meta("faction", type.faction)
+		set_meta("faction_color", type.sail_color)  # minikartan visar dem i faktionens färg
+
+
 ## Ställer in hur svår fienden är (0 = lätt, 1 = svår). Anropas innan den läggs i världen.
 func set_difficulty(d: float) -> void:
 	difficulty = d
