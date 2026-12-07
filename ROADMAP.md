@@ -98,6 +98,14 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 71** · Pace 24 · Steg 8 – Uppmaning och belöning
 - [x] **Next 72** · Pace 24 · Steg 9 – Menyerna i samma stil
 - [x] **Next 73** · Pace 24 · Steg 10 – Diskret och skalbar
+- [ ] **Next 74** · Pace 25 · Steg 1 – Fyrdata och områden
+- [ ] **Next 75** · Pace 25 · Steg 2 – Dimglas
+- [ ] **Next 76** · Pace 25 · Steg 3 – Smörets skepp
+- [ ] **Next 77** · Pace 25 · Steg 4 – Tända en fyr
+- [ ] **Next 78** · Pace 25 · Steg 5 – Dimman lättar
+- [ ] **Next 79** · Pace 25 · Steg 6 – Drömsyn
+- [ ] **Next 80** · Pace 25 · Steg 7 – Drömskärvor
+- [ ] **Next 81** · Pace 25 · Steg 8 – Main questen i mål-systemet
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -117,6 +125,11 @@ som förut – så träd, stenar, ruiner och hus känns stora. Vanliga fiender (
 Dumplings, medan Factions är djur (t.ex. katter).
 
 **Hemmahamnen:** Spelarens hamn ligger på en egen, ganska liten ö – en trygg fristad.
+
+**Main quest – Drömmaren:** under havet sover Drömmaren, och dimman är det den drömmer – allt som
+världen glömt. Spelaren tänder 16 fyrar (4 per faction: Smör, Pingviner, Tvättbjörnar, Krokodiler)
+för att lugna drömmen och lösa mysteriet om dimman. Dimglas (från factions skepp och dimmans
+varelser, aldrig från vanliga skatter) tänder fyrarna.
 
 **Ett spel för barn:** inget blod eller grymt våld (skepp går sönder i plankor och rök, besättningar
 paddlar iväg i en livbåt), kusligt men inte läskigt (stämning och mysterium, inga jump scares), lätt att
@@ -612,6 +625,27 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
+## Pace 25 – Main quest kapitel 1: Smörets fyrar 📝 Planerad
+**Mål:** Main questen börjar: tänd Smörets 4 fyrar, tryck undan dimman och få de första bitarna av mysteriet om Drömmaren.
+**Klart när:** Otto kan sänka Smörets skepp, samla dimglas, tända alla 4 fyrar i Smörets område, se dimman lätta och få drömsyner – och kartan visar "4 / 16".
+
+*Storyn:* Djupt under havet sover Drömmaren, och dimman är det den drömmer – allt som världen har glömt.
+Fyrarna var dess vaggvisa; när de slocknade blev drömmarna oroliga. Kapitel 1 (Smör, lätt): bortglömda
+leksaker och sånger – mest mysigt, lite sorgset. Barnspel: kusligt men inte läskigt.
+
+> **Till Claude Code:** Görs **efter Pace 21–22** (mål-systemet och uppdragen behövs). Ett steg per push, testbart på webben efter varje steg.
+
+- [ ] Steg 1 – Fyrdata och områden: 16 fyrar som data i `data/` (område/faction, plats, hur mycket dimglas som krävs) och världen delad i 4 områden. Bara Smörets 4 fyrar placeras ut nu; de andra 12 syns som grå och låsta på kartan. Tända fyrar sparas (höj sparversionen och lägg till migrering).
+- [ ] Steg 2 – Dimglas: ett nytt, glödande material som syns i materialpanelen i HUD:en. Dimglas kommer **aldrig** från vanliga skatter – bara från factions skepp (och senare dimmans varelser).
+- [ ] Steg 3 – Smörets skepp: en enkel första version av Smör-factionen: gula segel och smörpaket som besättning, patrullerar Smörets område och vaktar fyrarna, och släpper dimglas när de sänks. (Hela factions-systemet kommer i Pace 7.)
+- [ ] Steg 4 – Tända en fyr: åk fram till fyren och håll in Interagera (F/✕) – har man tillräckligt med dimglas (3 för den första, fler senare; värden i balansfilen) tänds fyren med ett ljus som sveper över havet.
+- [ ] Steg 5 – Dimman lättar: runt en tänd fyr blir dimman tunnare; när alla 4 fyrar i Smörets område är tända lättar dimman i hela området.
+- [ ] Steg 6 – Drömsyn: när en fyr tänds visas en kort, tyst drömsyn – några sekunder av bilder, ingen text att läsa. Platshållarbilder tills vidare.
+- [ ] Steg 7 – Drömskärvor: små glödande skärvor man ibland (sällan) hittar när man gräver eller fiskar. De fyller i en stor pusselbild i loggboken. (Inte samma sak som dimglas.)
+- [ ] Steg 8 – Main questen i mål-systemet: questen pekar ut nästa fyr som mål (mål-systemet från Pace 21, uppdragen från Pace 22), och kartan visar tända fyrar som lysande punkter, släckta som grå och räknaren "0 / 16".
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -711,6 +745,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Kompass/pil mot hamnen (Pace 8)
 
 ### Story
+- 🔴 Main quest kapitel 1: Smörets 4 fyrar, dimglas, drömsyner och drömskärvor (Pace 25)
 - 🔴 Inte bestämd än – vad hände med världen? (ingen Pace än)
 
 ### Teknik
@@ -924,3 +959,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 71 · Pace 24 steg 8 – Ny bricka i mitten (scripts/hud_center.gd) ersätter hamnuppmaningen och grävringen: knappsymbolen (F / ✕) sitter inuti en ring som fylls i guld medan man håller in, med kort text bredvid ("Öppna hamnen", "Håll för att gräva/fiska"); utan knapp visas en ikon i ringen ("Stanna för att gräva", "Kör upp på land", "Lägg dig över vraket"). Belöningar flyger upp i guld ovanför brickan: allt som plockas upp ("+1 skatt, +3 plankor!") och inlämningen ("Inlämnat: 2 skatter!").
 - 2026-12-07 – Next 72 · Pace 24 steg 9 – Pausmenyn, hamnmenyn, startskärmen och stora kartan har samma stil som HUD:en: plommonfärgad slöja bakom, stor rundad panel med tunn kant, titel i Fredoka med ikonbricka (UiTheme.menu_dim/menu_panel/menu_title). Hamnmenyn visar förrådet och materialen som ikoner med antal (skatt, cargo, plankor, vrakdelar) och är kompaktare; den hamnade dessutom i övre vänstra hörnet utan mörkläggning (fick storleken noll) – nu ligger den i mitten. Startskärmen har en guldig Segla iväg!-knapp. Stora kartan har tjock rundad ram och förklaringen på en egen panel.
 - 2026-12-07 – Next 73 · Pace 24 steg 10 – Statuspanelen, last/material/kanoner och mål-rutan tonas ned (45 %) när inget hänt på 4 s och fram när något ändras: upplockning, skada, skott, nytt mål eller grävning/fiske. Kompassen och minikartan syns alltid, och vid lågt skrov tonas inget ned. Fönstret fyller nu hela webbläsaren utan svarta kanter (stretch aspect "expand"), och i små fönster förstoras HUD:en lite (högst 1,5 ggr, minst 70 % av normal storlek, bara så länge panelerna får plats; värdena i UiTheme). Belöningar som kommer tätt knuffar de äldre uppåt. Bortstädat: _reload_text, _name_label, _value_label, _pop, _panel_style, de gamla färgkonstanterna och statuspanelens tomma extra-låda. Pace 24 klar.
+- 2026-12-07 – Planering – Släppt från Väntande: Main quest kapitel 1 – Smörets fyrar (Pace 25, Next 74–81). Görs efter Pace 21–22.
