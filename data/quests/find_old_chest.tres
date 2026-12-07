@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "find_old_chest"
+title = "Den gamla kistan"
+type = "find"
+icon = "treasure"
+color = Color(0.9647, 0.7686, 0.3255, 1)
+distance = Vector2(80, 250)
+cargo = ""
+amount = 1
+hunt_difficulty = 0.3
+giver = "board"
+reward = {
+"treasure": 3
+}
+order = 1

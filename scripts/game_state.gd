@@ -21,6 +21,7 @@ signal message(text: String)           ## Kort meddelande mitt på skärmen
 signal hunt_changed(kind: String, state: String, progress: float)
 signal captain_changed                 ## Kaptenens utseende ändrades (startskärmen)
 signal wanted_changed(wanted: float)   ## Eftersökt ändrades (Pace 21 steg 3)
+signal quests_changed                  ## Ett uppdrag togs, klarades eller ändrades (Pace 22)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
@@ -52,6 +53,10 @@ var using_gamepad := false    ## true om senaste inmatningen kom från en handko
 ## Nycklar: "id", "icon" (UiTheme.ICONS), "color", "text" och antingen "target" (Vector2, x/z)
 ## eller "node" (Node3D som rör sig, t.ex. en pirat).
 var goal := {}
+## Uppdrag (Pace 22 steg 1). Ett aktivt uppdrag är {"id", "target": [x, z] (tom = inte
+## utplacerat än), "pinned": bool, "progress": int}. Klara uppdrag är en lista med id.
+var quests_active: Array = []
+var quests_done: Array = []
 ## Eftersökt 0–1 (Pace 21 steg 3): stiger med antalet skatter i lasten.
 var wanted := 0.0
 
@@ -71,6 +76,36 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not get_tree().paused:
 		invulnerable_time = maxf(invulnerable_time - delta, 0.0)
+
+
+# --- Uppdrag (Pace 22) ------------------------------------------------------------
+
+## Det aktiva uppdraget med ett visst id, eller tomt.
+func active_quest(id: String) -> Dictionary:
+	for q in quests_active:
+		if q.id == id:
+			return q
+	return {}
+
+
+## Tar ett uppdrag (från anslagstavlan eller en Dumpling). Högst Balance.QUEST_MAX_ACTIVE.
+func accept_quest(id: String) -> bool:
+	if GameData.quest(id) == null or not active_quest(id).is_empty() \
+			or quests_active.size() >= Balance.QUEST_MAX_ACTIVE:
+		return false
+	quests_active.append({"id": id, "target": [], "pinned": false, "progress": 0})
+	quests_changed.emit()
+	return true
+
+
+## Släpper ett aktivt uppdrag utan belöning.
+func abandon_quest(id: String) -> void:
+	var q := active_quest(id)
+	if q.is_empty():
+		return
+	quests_active.erase(q)
+	clear_goal("quest:" + id)
+	quests_changed.emit()
 
 
 ## Väljer ett mål (ersätter det förra).
@@ -110,6 +145,8 @@ func reset() -> void:
 		ship_slots[slot.id] = Balance.SHIP_SLOT_START_LEVEL
 	offers.clear()
 	_refill_offers()
+	quests_active.clear()
+	quests_done.clear()
 	hp = MAX_HP
 	invulnerable_time = 0.0
 	player_in_harbor = false

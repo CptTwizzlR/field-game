@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hunt_raider"
+title = "Den bråkiga piraten"
+type = "hunt"
+icon = "cannon"
+color = Color(1, 0.5412, 0.502, 1)
+distance = Vector2(150, 400)
+cargo = ""
+amount = 1
+hunt_difficulty = 0.25
+giver = "board"
+reward = {
+"treasure": 4,
+"wreck": 1
+}
+order = 3

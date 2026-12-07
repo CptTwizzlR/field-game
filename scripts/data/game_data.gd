@@ -55,6 +55,15 @@ static func factions() -> Array:
 	return all("factions")
 
 
+## Uppdragen (Pace 22): data/quests/*.tres.
+static func quests() -> Array:
+	return all("quests")
+
+
+static func quest(id: String) -> QuestData:
+	return find("quests", id)
+
+
 ## Skeppets platser för delar (Pace 10): däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum.
 static func ship_slots() -> Array:
 	return all("ship_slots")

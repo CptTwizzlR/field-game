@@ -74,7 +74,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 47** · Pace 21 · Steg 5 – Hamnön nollställer
 - [x] **Next 48** · Pace 21 · Steg 6 – Belöningar
 - [x] **Next 49** · Pace 21 · Steg 7 – Knappsymbolen bara när den behövs
-- [ ] **Next 50** · Pace 22 · Steg 1 – Uppdragsdata
+- [x] **Next 50** · Pace 22 · Steg 1 – Uppdragsdata
 - [ ] **Next 51** · Pace 22 · Steg 2 – Anslagstavla i hamnen
 - [ ] **Next 52** · Pace 22 · Steg 3 – Fäst uppdrag
 - [ ] **Next 53** · Pace 22 · Steg 4 – Typ Hitta
@@ -568,13 +568,13 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 22 – Quest-systemet 📝 Planerad
+## Pace 22 – Quest-systemet 🔨 Pågår
 **Mål:** Side quests som man förstår utan att läsa – varje uppdrag har en ikon och en bild.
 **Klart när:** Otto kan ta ett uppdrag på anslagstavlan, fästa det, följa markören, klara det och få belöningen – för alla tre typerna.
 
 > **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Barnspel: inga texter som krävs, inget blod.
 
-- [ ] Steg 1 – Uppdragsdata – uppdrag som Resources i `data/` (typ, mål, belöning, ikon/bild). Aktiva och klara uppdrag sparas i sparfilen (höj sparversionen och lägg till migrering).
+- [x] Steg 1 – Uppdragsdata – uppdrag som Resources i `data/` (typ, mål, belöning, ikon/bild). Aktiva och klara uppdrag sparas i sparfilen (höj sparversionen och lägg till migrering).
 - [ ] Steg 2 – Anslagstavla i hamnen – bildkort att välja bland, max 3 aktiva uppdrag åt gången.
 - [ ] Steg 3 – Fäst uppdrag – det fästa uppdraget blir målet i mål-systemet (Pace 21) med markör på kompass och karta.
 - [ ] Steg 4 – Typ Hitta – en skattkarta (bild) visar ungefär var man ska gräva.
@@ -671,7 +671,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 ### Mål / Samla
 - 🟢 Mål-system med markör, mjuk start och belöningar (Pace 21)
 - 🟢 Mer skatt i lasten = fler fiender (Pace 21)
-- 🔴 Quests: anslagstavla, Hitta/Jaga/Leverera, loggbok (Pace 22)
+- 🟡 Quests: anslagstavla, Hitta/Jaga/Leverera, loggbok (Pace 22)
 - 🟢 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
 - 🟢 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
 - 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
@@ -970,3 +970,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 47 · Pace 21 steg 5 – Vid inlämning i hamnen blir eftersökt noll (skatterna ligger i förrådet), jaktklockan nollställs och alla pirater släpper jakten: vanliga pirater går tillbaka till sin patrull, och jägarna vänder om och seglar bort från spelaren. När en jägare är 200 m bort försvinner den (Balance.WANTED_LEAVE_DIST). Jägare som vänt om börjar inte jaga igen.
 - 2026-12-07 – Next 48 · Pace 21 steg 6 – Belöningar: vid upplockning poppar "+1 skatt!" upp i mitten och flyger till Last-panelen (material till Materialpanelen), som studsar när det kommer fram. Vid inlämning: pastellfärgad konfetti och en stor guldsiffra som räknas upp (+4) med vad som lämnades in under. I hamnmenyn lyser de uppgraderingar man har råd med i guld (guldkant, glöd och en lugn puls).
 - 2026-12-07 – Next 49 · Pace 21 steg 7 – Uppmaningen visas vid saken: brickan glider till en plats ovanför skattplatsen eller hamnen på skärmen (och stannar inom skärmen), och försvinner när man åker därifrån. Efter 3 gånger (UiTheme.LEARN_COUNT) visas bara knappen, utan text. Bortrensat: styrningsrutan visas inte längre av sig själv vid start (finns i pausmenyn och visas när man byter kontroll), meddelandena "Du grävde upp en skatt!" och "Fienden sjönk!" (belöningarna och dropsen syns redan) och "säker zon" i hamnskylten. Pace 21 klar.
+- 2026-12-07 – Next 50 · Pace 22 steg 1 – Uppdragsdata: QuestData (scripts/data/quest_data.gd) med typ (find/hunt/deliver), titel, ikon, färg och bild för kortet, målets avstånd från hamnen, cargo och antal (leverera), piratens svårighet (jaga), givare (anslagstavlan eller en Dumpling), dimuppdrag-flagga (Pace 25) och belöning. Sex uppdrag i data/quests/ (två av varje typ). Game har aktiva (högst 3, Balance.QUEST_MAX_ACTIVE) och klara uppdrag med accept_quest/abandon_quest. Sparfilen är nu version 4 med "quests"; migrering 3 → 4 ger tomma uppdrag, okända uppdrag hoppas över, och tests/saves/save_v4.json testas i test_save.

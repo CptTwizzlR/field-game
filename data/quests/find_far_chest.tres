@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "find_far_chest"
+title = "Kistan bortom dimman"
+type = "find"
+icon = "treasure"
+color = Color(0.9647, 0.7686, 0.3255, 1)
+distance = Vector2(300, 650)
+cargo = ""
+amount = 1
+hunt_difficulty = 0.3
+giver = "board"
+reward = {
+"treasure": 5,
+"plank": 2
+}
+order = 2

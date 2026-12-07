@@ -148,6 +148,11 @@ const ENEMY_GIVE_UP_EXTRA := 25.0                ## Ger upp så här mycket län
 const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 
 
+# --- Uppdrag (Pace 22) --------------------------------------------------------
+## Uppdragen själva (typ, mål, belöning) ligger i data/quests/.
+const QUEST_MAX_ACTIVE := 3   ## Högst så många aktiva uppdrag åt gången
+
+
 # --- Eftersökt (Pace 21 steg 3) ----------------------------------------------
 ## Ju fler skatter i lasten, desto mer eftersökt: 0 = ingen skatt, 1 = WANTED_FULL skatter.
 ## Pirater skickas då ut i jaktlag mot spelaren. Värdepar (x, y) blandas från eftersökt 0 till 1.

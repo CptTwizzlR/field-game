@@ -63,6 +63,15 @@ func _run() -> void:
 			v2.get("ship_slots", {}).size() == 8 and v2.ship_slots.values().all(func(v): return int(v) == 1))
 	SaveGame.path = "res://tests/saves/save_v3.json"
 	check("Version 3 laddar delsystemens nivåer (segel 2)", game.load_save() and game.ship_slots.sail == 2 and game.ship_slots.tires == 1)
+	# Version 3 → 4 (Pace 22): inga uppdrag; version 4 laddar aktiva och klara uppdrag
+	var v3 := SaveGame.load_migrated("res://tests/saves/save_v3.json")
+	check("Version 3 → 4 ger tomma uppdrag", v3.get("quests", {}) == {"active": [], "done": []})
+	SaveGame.path = "res://tests/saves/save_v4.json"
+	check("Version 4 laddar uppdragen (1 aktivt, fäst, med mål; 1 klart)", game.load_save()
+			and game.quests_active.size() == 1 and game.quests_active[0].id == "hunt_raider"
+			and game.quests_active[0].pinned and game.quests_active[0].target == [120.5, -80.0]
+			and game.quests_done == ["find_old_chest"])
+	check("Okänt uppdrag i sparfilen hoppas över", game.active_quest("finns_inte_langre").is_empty())
 	# Hela laddningen in i spelet, med exempelfilen för version 1
 	SaveGame.path = "res://tests/saves/save_v1.json"
 	check("load_save() hittar sparfilen", game.load_save())

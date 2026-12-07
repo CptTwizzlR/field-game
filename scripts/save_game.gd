@@ -13,8 +13,8 @@ class_name SaveGame
 ## En gammal sparfil uppgraderas då steg för steg (1 → 2 → 3 …) i stället för att kastas.
 
 ## 1 = Pace 14. 2 = Pace 19: kaptenens utseende ("captain"). 3 = Pace 10: skeppets
-## delsystem och deras nivåer ("ship_slots").
-const VERSION := 3
+## delsystem och deras nivåer ("ship_slots"). 4 = Pace 22: uppdragen ("quests").
+const VERSION := 4
 const DEFAULT_PATH := "user://save.json"
 ## Var sparfilen ligger (testerna byter till en egen fil så att den riktiga inte rörs).
 static var path := DEFAULT_PATH
@@ -30,6 +30,7 @@ static func make(game: Node) -> Dictionary:
 		"upgrades": game.upgrade_levels.duplicate(),
 		"captain": game.captain.duplicate(),
 		"ship_slots": game.ship_slots.duplicate(),
+		"quests": {"active": game.quests_active.duplicate(true), "done": game.quests_done.duplicate()},
 	}
 
 
@@ -96,6 +97,9 @@ static func _migrate_from(version: int, data: Dictionary) -> Dictionary:
 				slots[slot.id] = Balance.SHIP_SLOT_START_LEVEL
 			data.ship_slots = slots
 			return data
+		3:  # Pace 22: inga uppdrag tagna än
+			data.quests = {"active": [], "done": []}
+			return data
 	return {}
 
 
@@ -111,5 +115,19 @@ static func apply(game: Node, data: Dictionary) -> void:
 	for id in game.ship_slots:
 		game.ship_slots[id] = clampi(int(data.get("ship_slots", {}).get(id, Balance.SHIP_SLOT_START_LEVEL)),
 				Balance.SHIP_SLOT_START_LEVEL, Balance.SHIP_SLOT_MAX_LEVEL)
+	# Uppdrag: bara sådana som finns i data/quests/ (ett borttaget uppdrag hoppas över)
+	var quests: Dictionary = data.get("quests", {})
+	game.quests_active.clear()
+	for q in quests.get("active", []):
+		if q is Dictionary and GameData.quest(str(q.get("id", ""))) != null \
+				and game.quests_active.size() < Balance.QUEST_MAX_ACTIVE:
+			var target: Array = q.get("target", [])
+			game.quests_active.append({"id": str(q.id), "pinned": bool(q.get("pinned", false)),
+					"progress": int(q.get("progress", 0)),
+					"target": [float(target[0]), float(target[1])] if target.size() == 2 else []})
+	game.quests_done.clear()
+	for id in quests.get("done", []):
+		if GameData.quest(str(id)) != null and not game.quests_done.has(str(id)):
+			game.quests_done.append(str(id))
 	for id in game.upgrade_levels:
 		game.upgrade_levels[id] = clampi(int(data.get("upgrades", {}).get(id, 0)), 0, Balance.UPGRADE_MAX_LEVEL)
