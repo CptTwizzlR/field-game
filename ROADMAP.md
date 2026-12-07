@@ -105,7 +105,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 78** · Pace 25 · Steg 5 – Dimman lättar
 - [x] **Next 79** · Pace 25 · Steg 6 – Drömsyn
 - [x] **Next 80** · Pace 25 · Steg 7 – Drömskärvor
-- [ ] **Next 81** · Pace 25 · Steg 8 – Main questen i mål-systemet
+- [x] **Next 81** · Pace 25 · Steg 8 – Main questen i mål-systemet
 - [ ] **Next 82** · Pace 25 · Steg 9 – Dimuppdrag
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
@@ -643,7 +643,7 @@ leksaker och sånger – mest mysigt, lite sorgset. Barnspel: kusligt men inte l
 - [x] Steg 5 – Dimman lättar: runt en tänd fyr blir dimman tunnare; när alla 4 fyrar i Smörets område är tända lättar dimman i hela området.
 - [x] Steg 6 – Drömsyn: när en fyr tänds visas en kort, tyst drömsyn – några sekunder av bilder, ingen text att läsa. Platshållarbilder tills vidare.
 - [x] Steg 7 – Drömskärvor: små glödande skärvor man ibland (sällan) hittar när man gräver eller fiskar. De fyller i en stor pusselbild i loggboken. (Inte samma sak som dimglas.)
-- [ ] Steg 8 – Main questen i mål-systemet: questen pekar ut nästa fyr som mål (mål-systemet från Pace 21, uppdragen från Pace 22), och kartan visar tända fyrar som lysande punkter, släckta som grå och räknaren "0 / 16".
+- [x] Steg 8 – Main questen i mål-systemet: questen pekar ut nästa fyr som mål (mål-systemet från Pace 21, uppdragen från Pace 22), och kartan visar tända fyrar som lysande punkter, släckta som grå och räknaren "0 / 16".
 - [ ] Steg 9 – Dimuppdrag: några speciella, sällsynta uppdrag på anslagstavlan (Pace 22) som ger dimglas som belöning. De syns tydligt som speciella – t.ex. ett glödande, dimmigt bildkort – och är lite svårare än vanliga uppdrag.
 
 ---
@@ -985,3 +985,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 78 · Pace 25 steg 5 – Dimman lättar: atmosphere.gd räknar ut hur mycket Drömmarens dimma har lättat där skeppet är (clear_at). Runt en tänd fyr (helt inom FOG_CLEAR_RADIUS.x, mjukt ut till .y) når dimman längre bort (upp till FOG_CLEAR_END gånger), blir ljusare och varmare och solen lyser lite starkare. När alla 4 fyrar i ett område är tända (lighthouses.gd area_lit) lättar dimman i hela området (FOG_AREA_CLEAR). Övergången är mjuk, som mellan biomerna. Andra områden påverkas inte.
 - 2026-12-07 – Next 79 · Pace 25 steg 6 – Drömsyn: en stund efter att man tänt en fyr (HUD DREAM_DELAY, så att man hinner se ljuset) visas en kort, tyst drömsyn (nya scripts/dream_vision.gd): mörkblå dimma med mjuka moln som driver, och tre bilder i en rund ram som tonar fram, glider sakta och tonar ut – ingen text. Bilderna står i fyrens data (LighthouseData.dream_images); tills riktiga bilder finns ritas platshållare efter dream_motifs – leksaksbåt som gungar, nalle, noter, snurra som snurrar, sovande måne och stjärna (bortglömda leksaker och sånger). Spelet står still under synen, och efter en kort stund kan man hoppa över den (✕/◯, Enter/Esc). Fyrar som laddas från sparfilen ger ingen syn.
 - 2026-12-07 – Next 80 · Pace 25 steg 7 – Drömskärvor: sällsynta skärvor i skatter fyller i en 4×3-bild av Drömmaren i loggboken (räknare N / 12, sparas, sparformat v6).
+- 2026-12-07 – Next 81 · Pace 25 steg 8 – Main questen i mål-systemet: utan fäst uppdrag pekar målet på nästa släckta fyr (när man har dimglas eller tänt en fyr); stora kartan visar tända fyrar som lysande guld, släckta grå och räknaren "N / 16".

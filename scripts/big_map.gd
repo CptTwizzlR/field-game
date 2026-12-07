@@ -42,8 +42,8 @@ func close() -> void:
 
 
 ## Main questens fyrar (Pace 25): de fyra områdena som tunna streckade gränser från
-## hamnön, och varje fyr som ett litet torn – öppna i vitt (tända i guld), låsta i grått
-## med ett lås.
+## hamnön, och varje fyr som ett litet torn – tända lyser i guld med ett pulserande sken,
+## släckta är grå och låsta har ett lås. Uppe i hörnet räknas tända fyrar: "N / 16".
 func _draw_lighthouses() -> void:
 	var lh = get_tree().get_first_node_in_group("lighthouses")
 	if lh == null:
@@ -61,16 +61,36 @@ func _draw_lighthouses() -> void:
 	for item in lh.all():
 		var p := _to_map(item.pos)
 		var faction: FactionData = GameData.faction(item.data.area)
-		if item.open:
-			var col: Color = UiTheme.GOLD if item.lit else Color(0.92, 0.9, 0.86)
-			if item.lit:
-				draw_circle(p, 14.0, Color(UiTheme.GOLD, 0.25))
-			_draw_tower(p, col, faction.sail_color)
+		if item.lit:
+			var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 400.0)
+			draw_circle(p, 16.0 + 4.0 * pulse, Color(UiTheme.GOLD, 0.12 + 0.12 * pulse))
+			draw_circle(p, 11.0, Color(UiTheme.GOLD, 0.3))
+			_draw_tower(p, UiTheme.GOLD, faction.sail_color)
+		elif item.open:
+			_draw_tower(p, Color(0.66, 0.66, 0.68), faction.sail_color.darkened(0.3))
 		else:
 			_draw_tower(p, Color(0.45, 0.45, 0.48), Color(0.3, 0.3, 0.32))
 			# Ett litet lås: låst område
 			draw_rect(Rect2(p + Vector2(5, -2), Vector2(8, 6)), Color(0.3, 0.3, 0.32))
 			draw_arc(p + Vector2(9, -2), 2.6, PI, TAU, 8, Color(0.3, 0.3, 0.32), 1.6, true)
+	_draw_lit_counter()
+
+
+## Räknaren uppe till vänster på kartan: en fyr och "tända / alla".
+func _draw_lit_counter() -> void:
+	var lit := Game.lighthouses_lit.size()
+	var total := GameData.lighthouses().size()
+	var text := "%d / %d" % [lit, total]
+	var font := UiTheme.font("title")
+	var fs := int(22 * UiTheme.S)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var h := 44.0 * UiTheme.S
+	var box := Rect2(_map_rect.position + Vector2(14, 14) * UiTheme.S, Vector2(h + w + 22.0 * UiTheme.S, h))
+	draw_style_box(UiTheme.badge_style(UiTheme.PANEL, h / 2.0), box)
+	var ic := h * 0.62
+	draw_circle(box.position + Vector2(h / 2.0, h / 2.0), h * 0.42, UiTheme.GOLD if lit > 0 else UiTheme.MUTED)
+	draw_texture_rect(UiTheme.icon("lighthouse"), Rect2(box.position + Vector2((h - ic) / 2.0, (h - ic) / 2.0), Vector2(ic, ic)), false, UiTheme.PANEL)
+	draw_string(font, box.position + Vector2(h + 6.0 * UiTheme.S, h / 2.0 + fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.DOUGH)
 
 
 ## Ett litet fyrtorn: smalt torn med ett band i områdets färg och en lykta.

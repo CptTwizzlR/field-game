@@ -29,6 +29,9 @@ const GIVER_COLORS := {"dumpling_pink": Color(0.98, 0.74, 0.78), "dumpling_taro"
 func _ready() -> void:
 	add_to_group("quests")
 	Game.quests_changed.connect(_sync)
+	# Main questen (Pace 25 steg 8): nästa fyr blir målet när inget uppdrag är fäst
+	Game.lighthouses_changed.connect(_update_goal)
+	Game.inventory_changed.connect(_update_goal)
 	_add_givers.call_deferred()
 	_sync.call_deferred()
 
@@ -50,7 +53,8 @@ func _sync() -> void:
 		SaveGame.save(Game)
 
 
-## Det fästa uppdraget blir målet; utan fäst uppdrag släpps ett gammalt uppdragsmål.
+## Det fästa uppdraget blir målet. Utan fäst uppdrag pekar main questen ut nästa fyr
+## (Pace 25 steg 8); annars släpps ett gammalt uppdrags- eller fyrmål.
 func _update_goal() -> void:
 	for q in Game.quests_active:
 		if q.pinned:
@@ -79,8 +83,34 @@ func _update_goal() -> void:
 					or Game.goal.get("node") != goal.get("node"):
 				Game.set_goal(goal)
 			return
-	if str(Game.goal.get("id", "")).begins_with("quest:"):
+	var lh_goal := main_quest_goal()
+	if not lh_goal.is_empty():
+		if Game.goal.get("id", "") != lh_goal.id:
+			Game.set_goal(lh_goal)
+		return
+	var old := str(Game.goal.get("id", ""))
+	if old.begins_with("quest:") or old.begins_with("lighthouse:"):
 		Game.clear_goal()
+
+
+## Main questens mål: nästa släckta fyr i ett öppet område (billigast först), när main
+## questen har börjat – man har dimglas eller har redan tänt en fyr. Annars {}.
+func main_quest_goal() -> Dictionary:
+	var lighthouses := get_tree().get_first_node_in_group("lighthouses")
+	if lighthouses == null or lighthouses.spots.is_empty():
+		return {}
+	if Game.materials.get("dimglass", 0) <= 0 and Game.lighthouses_lit.is_empty():
+		return {}
+	var best: LighthouseData = null
+	for lh: LighthouseData in GameData.lighthouses():
+		if not lighthouses.is_open(lh) or Game.lighthouses_lit.has(lh.id):
+			continue
+		if best == null or lh.cost_step < best.cost_step or (lh.cost_step == best.cost_step and lh.id < best.id):
+			best = lh
+	if best == null:
+		return {}
+	return {"id": "lighthouse:" + best.id, "icon": "lighthouse", "color": UiTheme.GOLD,
+			"text": "Tänd fyren", "target": lighthouses.spots[best.id]}
 
 
 ## Hitta-uppdragens kistor: en per aktivt uppdrag; släppta uppdrags kistor tas bort.
