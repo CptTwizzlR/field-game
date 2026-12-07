@@ -15,6 +15,7 @@ var _ring: Control
 var _label: Label
 var _key := ""          ## Vad brickan visar just nu, så den bara byggs om vid ändring
 var _progress := -1.0   ## -1 = ingen guldbåge (bara ringen)
+var _rewards: Array[Node] = []  ## Belöningstexter som flyger just nu
 
 
 func _ready() -> void:
@@ -70,24 +71,34 @@ func is_showing() -> bool:
 	return _card.visible
 
 
-## Belöningstext som flyger upp i guld och tonas bort.
+## Belöningstext som flyger upp i guld och tonas bort. Kommer flera tätt
+## knuffas de äldre uppåt, så att texterna aldrig hamnar ovanpå varandra.
 func reward(text: String) -> void:
 	var label := UiTheme.label(text, "number", 34, UiTheme.GOLD)
 	label.add_theme_color_override("font_outline_color", UiTheme.PANEL)
 	label.add_theme_constant_override("outline_size", int(10 * UiTheme.S))
-	add_child(label)
+	var holder := Control.new()  # flyger uppåt; etiketten inuti kan knuffas
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(label)
 	label.reset_size()
-	var start := Vector2(-label.size.x / 2.0, -_card_height() - label.size.y - 12 * UiTheme.S)
-	# Flera belöningar samtidigt staplas lite ovanför varandra
-	start.y -= (get_child_count() - 2) * label.size.y * 0.6
-	label.position = start
+	var h := label.size.y * 0.9
+	for old in _rewards:
+		if is_instance_valid(old):
+			var old_label: Control = old.get_child(0)
+			old_label.position.y -= h
+	_rewards.assign(_rewards.filter(func(n: Node) -> bool: return is_instance_valid(n)))
+	_rewards.append(holder)
+	add_child(holder)
+	label.position = Vector2(-label.size.x / 2.0, -label.size.y)
 	label.pivot_offset = label.size / 2.0
 	label.scale = Vector2.ONE * 0.6
-	var t := label.create_tween().set_parallel()
+	var start_y := -_card_height() - 12 * UiTheme.S
+	holder.position = Vector2(0, start_y)
+	var t := holder.create_tween().set_parallel()
 	t.tween_property(label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(label, "position:y", start.y - REWARD_RISE, REWARD_SECONDS).set_ease(Tween.EASE_OUT)
-	t.tween_property(label, "modulate:a", 0.0, 0.5).set_delay(REWARD_SECONDS - 0.5)
-	t.chain().tween_callback(label.queue_free)
+	t.tween_property(holder, "position:y", start_y - REWARD_RISE, REWARD_SECONDS).set_ease(Tween.EASE_OUT)
+	t.tween_property(holder, "modulate:a", 0.0, 0.5).set_delay(REWARD_SECONDS - 0.5)
+	t.chain().tween_callback(holder.queue_free)
 
 
 func _card_height() -> float:

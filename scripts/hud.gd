@@ -79,6 +79,7 @@ func _ready() -> void:
 	_build_controls_panel()
 	_goal = HudGoalScript.new()
 	_goal.harbor = harbor_pos
+	_goal.goal_changed.connect(func() -> void: if _status: _wake())
 	add_child(_goal)
 	_build_status()
 	_build_minimap()
@@ -103,6 +104,8 @@ func _ready() -> void:
 	_update_prompt()
 	_show_controls(show_seconds)
 	UiTheme.apply(self)  # typsnitt, färger och knappar från HUD-temat (Pace 24)
+	get_viewport().size_changed.connect(_fit_to_window)
+	_fit_to_window()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -132,13 +135,22 @@ func _process(delta: float) -> void:
 		_update_prompt()
 
 
-func _reload_text(t: float) -> String:
-	return "redo" if t <= 0.0 else "laddar %.1f s" % t
+# --- Skalning i små fönster (Pace 24 steg 10) -------------------------------------
 
-
-## Panelerna följer HUD-temat (Pace 24): mörk plommon, rundade hörn, mjuk skugga.
-func _panel_style() -> StyleBoxFlat:
-	return UiTheme.panel_style()
+## Spelet skalar hela bilden efter fönstret (stretch "canvas_items"). I ett litet
+## webbläsarfönster blir texten då för liten, så HUD:en förstoras lite – men bara så
+## mycket att panelerna fortfarande får plats bredvid varandra.
+func _fit_to_window() -> void:
+	var root := get_tree().root
+	var win := Vector2(root.size)
+	var base := Vector2(1280, 720)
+	var s := minf(win.x / base.x, win.y / base.y)  # hur mycket spelet skalas nu
+	if s <= 0.0:
+		return
+	var canvas := win / s  # ytan HUD:en har att rita på (minst 1280 × 720)
+	var f := clampf(UiTheme.MIN_UI_SCALE / s, 1.0, UiTheme.MAX_UI_BOOST)
+	f = minf(f, minf(canvas.x / UiTheme.MIN_HUD_SIZE.x, canvas.y / UiTheme.MIN_HUD_SIZE.y))
+	root.content_scale_factor = maxf(f, 1.0)
 
 
 # --- Styrningsruta ------------------------------------------------------------
@@ -153,7 +165,7 @@ func _build_controls_panel() -> void:
 	_controls_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_controls_panel.scale = Vector2.ONE * 0.78  # lite mindre – den visas bara en stund
 	_controls_panel.resized.connect(func() -> void: _controls_panel.pivot_offset = Vector2(_controls_panel.size.x, 0))
-	_controls_panel.add_theme_stylebox_override("panel", _panel_style())
+	_controls_panel.add_theme_stylebox_override("panel", UiTheme.panel_style())
 	_controls_box = VBoxContainer.new()
 	_controls_box.add_theme_constant_override("separation", 5)
 	_controls_panel.add_child(_controls_box)
@@ -213,13 +225,10 @@ func _on_input_device_changed(_gamepad: bool) -> void:
 		_show_controls(4.0)
 
 
-# --- Samlad statuspanel: liv, fart, last, förråd, material, kanoner ---------------
+# --- Paneler: status, last/material/kanoner och mål --------------------------------
 
-const IDLE_ALPHA := 0.45      ## Så genomskinlig panelen blir när inget händer
+const IDLE_ALPHA := 0.45      ## Så genomskinliga panelerna blir när inget händer
 const WAKE_SECONDS := 4.0     ## Så länge den syns fullt efter en ändring
-const NAME_COLOR := UiTheme.TEXT2
-const VALUE_COLOR := UiTheme.DOUGH
-const GOLD := UiTheme.GOLD
 
 var _status: PanelContainer
 const HudStatusScript := preload("res://scripts/hud_status.gd")
@@ -252,28 +261,18 @@ func _build_status() -> void:
 	_wake()
 
 
-func _name_label(text: String) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 15)
-	label.add_theme_color_override("font_color", NAME_COLOR)
-	return label
+## Panelerna som tonas ned när inget händer – kompassen och minikartan syns alltid.
+func _fading_panels() -> Array[Control]:
+	return [_status, _cargo, _goal]
 
 
-func _value_label(color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", 16)
-	label.add_theme_color_override("font_color", color)
-	label.pivot_offset = Vector2(0, 10)
-	return label
-
-
-## Visa panelen fullt en stund (något har ändrats).
+## Visa panelerna fullt en stund (något har ändrats).
 func _wake() -> void:
 	_wake_timer = WAKE_SECONDS
 	if _faded or _status.modulate.a < 1.0:
 		_faded = false
-		create_tween().tween_property(_status, "modulate:a", 1.0, 0.15)
+		for panel in _fading_panels():
+			UiTheme.fade(panel, 1.0, 0.15)
 
 
 func _process_status(delta: float) -> void:
@@ -284,24 +283,21 @@ func _process_status(delta: float) -> void:
 		if l > _last_reload[-1] or r > _last_reload[1]:
 			_wake()  # nyss sköt man
 		_last_reload = {-1: l, 1: r}
+	if _hunt.kind != "":
+		_wake_timer = maxf(_wake_timer, 1.0)  # medan man gräver/fiskar syns panelerna fullt
 	# Tona ned när inget hänt på en stund – men inte när skrovet är illa skadat
 	if _wake_timer > 0.0:
 		_wake_timer -= delta
 	elif not _faded and Game.hp > Game.MAX_HP * 0.3:
 		_faded = true
-		create_tween().tween_property(_status, "modulate:a", IDLE_ALPHA, 1.0)
+		for panel in _fading_panels():
+			UiTheme.fade(panel, IDLE_ALPHA, 1.0)
 
 
 ## Last eller material ändrades: visa panelerna fullt en stund (panelerna sköter sig själva).
 func _on_inventory_changed() -> void:
 	_wake()
 	_reward_pickups()
-
-
-## Liten studs på en rad när den ändras.
-func _pop(label: Label) -> void:
-	label.scale = Vector2.ONE * 1.15
-	create_tween().tween_property(label, "scale", Vector2.ONE, 0.25)
 
 
 # --- Karta och kompass ---------------------------------------------------------

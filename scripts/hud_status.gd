@@ -18,7 +18,6 @@ var _hp_bar: ProgressBar
 var _tags: Array[Label] = []
 var _speed: Label
 var _ground: Label
-var extra: VBoxContainer  ## Plats för rader som ännu inte flyttats till egna paneler
 var _timer := 0.0
 
 
@@ -88,8 +87,6 @@ func _ready() -> void:
 	_ground = UiTheme.label("", "text", 13, UiTheme.MUTED)
 	_ground.size_flags_vertical = Control.SIZE_SHRINK_END
 	speed_row.add_child(_ground)
-	extra = VBoxContainer.new()
-	box.add_child(extra)
 	Game.health_changed.connect(_on_health_changed)
 	Game.captain_changed.connect(_captain.queue_redraw)
 	_on_health_changed(Game.hp, Game.MAX_HP)

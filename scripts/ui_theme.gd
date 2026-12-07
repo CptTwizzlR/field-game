@@ -28,6 +28,13 @@ const RADIUS_BIG := 30.0 * S
 const SHADOW := 6.0 * S                  ## Skuggan rakt nedåt
 const PAD := 16.0 * S
 
+## Små fönster (Pace 24 steg 10): HUD:en blir aldrig mindre än så här mycket av
+## sin vanliga storlek, men förstoras högst MAX_UI_BOOST gånger och bara så länge
+## ytan är minst MIN_HUD_SIZE (så att panelerna får plats).
+const MIN_UI_SCALE := 0.7
+const MAX_UI_BOOST := 1.5
+const MIN_HUD_SIZE := Vector2(1120, 620)
+
 # --- Typsnitt (Fredoka för siffror och rubriker, Nunito för text) --------------
 const FREDOKA := preload("res://assets/fonts/Fredoka.ttf")
 const NUNITO := preload("res://assets/fonts/Nunito.ttf")

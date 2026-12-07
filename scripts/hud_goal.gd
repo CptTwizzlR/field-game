@@ -3,6 +3,8 @@ extends PanelContainer
 ## text och avståndet dit. Förberedd för mål-systemet i Pace 21 (set_goal); tills dess visar
 ## den närmaste skatten, eller hamnön när man har last att lämna in.
 
+signal goal_changed  ## Ett nytt mål visas (HUD:en tonar då fram panelerna)
+
 var _badge: PanelContainer
 var _icon: TextureRect
 var _text: Label
@@ -58,6 +60,7 @@ func _show(icon: String, color: Color, text: String, target: Vector2) -> void:
 		(_badge.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = color
 		_text.text = text
 		UiTheme.bounce(_badge)
+		goal_changed.emit()
 	_target = target
 
 
