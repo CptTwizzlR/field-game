@@ -418,6 +418,8 @@ var _wanted_clock := 0.0
 func _call_off_hunt() -> void:
 	_wanted_clock = 0.0
 	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy.is_in_group("quest_enemy"):
+			continue  # uppdragets pirat stannar kvar (den slutar jaga i hamnen ändå)
 		if enemy.state == enemy.State.CHASE or enemy.is_in_group("hunter"):
 			enemy.call_off(_ship.global_position)
 
@@ -478,7 +480,8 @@ func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 		var angle := TAU * i / drops.size() + rng.randf() * 0.5
 		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.6, 2.0)  # dumplingskala
 		_spawn_drop(drops[i], at + offset)
-	if not enemy.is_in_group("hunter"):  # jägare ersätts inte – nya kommer med eftersökt
+	# Jägare ersätts inte (nya kommer med eftersökt), och inte heller uppdragens pirater
+	if not enemy.is_in_group("hunter") and not enemy.is_in_group("quest_enemy"):
 		get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
 
 

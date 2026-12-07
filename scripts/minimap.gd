@@ -96,6 +96,13 @@ func _draw() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		var p := _to_screen(Vector2(enemy.global_position.x, enemy.global_position.z), center)
 		var chasing: bool = enemy.state == enemy.State.CHASE
+		if enemy.is_in_group("quest_enemy"):
+			# Jaga-uppdragets pirat (Pace 22 steg 5): alltid synlig, i uppdragets färg
+			var qc: Color = enemy.get_meta("quest_color", UiTheme.PEACH)
+			var qp := p if p.distance_to(mid) < r - 8.0 else mid + (p - mid).normalized() * (r - 8.0)
+			draw_circle(qp, 7.0, UiTheme.PANEL)
+			draw_circle(qp, 5.0, qc)
+			continue
 		if p.distance_to(mid) < r - 4.0:
 			var c: Color = UiTheme.DANGER if chasing else enemy.get_meta("faction_color", ENEMY_COLOR)
 			var dot := 4.0 if chasing else 3.0

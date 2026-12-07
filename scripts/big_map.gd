@@ -81,7 +81,13 @@ func _draw() -> void:
 		var pp := Vector2(player.global_position.x, player.global_position.z)
 		for enemy in get_tree().get_nodes_in_group("enemy"):
 			var ep := Vector2(enemy.global_position.x, enemy.global_position.z)
-			if ep.distance_to(pp) < ENEMY_NEAR:
+			if enemy.is_in_group("quest_enemy"):
+				# Jaga-uppdragets pirat syns alltid, med en ring i uppdragets färg
+				var qc: Color = enemy.get_meta("quest_color", UiTheme.PEACH)
+				draw_circle(_to_map(ep), 9.0, UiTheme.PANEL)
+				draw_circle(_to_map(ep), 7.0, qc)
+				draw_arc(_to_map(ep), 13.0, 0.0, TAU, 24, qc, 2.0, true)
+			elif ep.distance_to(pp) < ENEMY_NEAR:
 				var c: Color = enemy.get_meta("faction_color", ENEMY_COLOR)
 				draw_circle(_to_map(ep), 4.0, Color.BLACK)
 				draw_circle(_to_map(ep), 3.0, c)
