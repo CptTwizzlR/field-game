@@ -15,6 +15,8 @@ const HarborMenuScript := preload("res://scripts/harbor_menu.gd")
 const MinimapScript := preload("res://scripts/minimap.gd")
 const BigMapScript := preload("res://scripts/big_map.gd")
 const CompassScript := preload("res://scripts/compass.gd")
+const HudGoalScript := preload("res://scripts/hud_goal.gd")
+var _goal: PanelContainer  ## Mål-rutan uppe till vänster (Pace 24 steg 3)
 
 ## Sätts av main.gd innan HUD:en läggs till.
 var world_map: Node
@@ -81,6 +83,9 @@ var _hunt_key := ""   # senaste text, så raden bara byggs om när den ändras
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # menyerna måste fungera när spelet är pausat
 	_build_controls_panel()
+	_goal = HudGoalScript.new()
+	_goal.harbor = harbor_pos
+	add_child(_goal)
 	_build_status()
 	_build_minimap()
 	_build_compass()
@@ -148,7 +153,7 @@ func _panel_style() -> StyleBoxFlat:
 
 func _build_controls_panel() -> void:
 	_controls_panel = PanelContainer.new()
-	_controls_panel.position = Vector2(16, 16)
+	_controls_panel.position = Vector2(32, 118) * UiTheme.S  # under mål-rutan
 	_controls_panel.add_theme_stylebox_override("panel", _panel_style())
 	_controls_box = VBoxContainer.new()
 	_controls_box.add_theme_constant_override("separation", 5)
