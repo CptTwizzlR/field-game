@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dim_far_barrels"
+title = "Tunnor genom dimman"
+type = "deliver"
+icon = "barrel"
+color = Color(0.6, 0.86, 0.95, 1)
+distance = Vector2(450, 850)
+cargo = "barrel"
+amount = 3
+hunt_difficulty = 0.3
+giver = "board"
+special = true
+reward = {
+"dimglass": 2,
+"treasure": 1
+}
+order = 12

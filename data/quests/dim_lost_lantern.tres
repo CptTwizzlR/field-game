@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dim_lost_lantern"
+title = "Lyktan i dimman"
+type = "find"
+icon = "dimglass"
+color = Color(0.6, 0.86, 0.95, 1)
+distance = Vector2(450, 850)
+cargo = ""
+amount = 1
+hunt_difficulty = 0.3
+giver = "board"
+special = true
+reward = {
+"dimglass": 2,
+"treasure": 2
+}
+order = 10

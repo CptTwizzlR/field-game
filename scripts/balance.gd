@@ -153,6 +153,8 @@ const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 const QUEST_MAX_ACTIVE := 3   ## Högst så många aktiva uppdrag åt gången
 const QUEST_FIND_FUZZ := 20.0  ## Hitta: skattkartans ring – kistan ligger någonstans inom så många meter
 const QUEST_MAP_RADIUS := 70.0 ## Hitta: hur många meter åt varje håll skattkartan visar
+const DIM_QUEST_UNLOCK := 2     ## Dimuppdrag (Pace 25 steg 9): syns på tavlan efter så många klara uppdrag
+const DIM_QUEST_SHOWN := 1      ## Dimuppdrag: högst så många på tavlan åt gången
 # --- Main quest: fyrarna (Pace 25) ---
 const LIGHTHOUSE_DIMGLASS := [3, 4, 5, 6]  ## Dimglas för att tända fyr 1, 2, 3 och 4 i ett område
 const LIGHTHOUSE_OPEN_AREAS := ["yellow"]  ## Områden vars fyrar finns ute i världen (Smör först)

@@ -86,16 +86,30 @@ func _focus_first() -> void:
 
 
 ## Uppdragen tavlan visar: tavlans egna (inte Dumplingarnas). Aktiva först, sedan helst en
-## av varje typ så att det blir blandat. Klara uppdrag kan tas igen. Dimuppdragen
-## (Pace 25) kommer senare.
+## av varje typ så att det blir blandat. Klara uppdrag kan tas igen.
+## Dimuppdragen (Pace 25 steg 9) är sällsynta: de syns först efter några klara uppdrag,
+## högst ett åt gången, och ett klart dimuppdrag kommer inte tillbaka.
 func offered() -> Array:
 	var active: Array = []
 	var rest: Array = []
+	var dim: Array = []
 	for q: QuestData in GameData.quests():
-		if q.giver != "board" or q.special:
+		if q.giver != "board":
+			continue
+		if q.special:
+			if not Game.active_quest(q.id).is_empty():
+				active.append(q)
+			elif not Game.quests_done.has(q.id):
+				dim.append(q)
 			continue
 		(rest if Game.active_quest(q.id).is_empty() else active).append(q)
 	var list := active.duplicate()
+	var dim_count := list.filter(func(q: QuestData) -> bool: return q.special).size()
+	if Game.quests_done.size() >= Balance.DIM_QUEST_UNLOCK:
+		for q in dim:
+			if dim_count < Balance.DIM_QUEST_SHOWN and list.size() < MAX_CARDS:
+				list.append(q)
+				dim_count += 1
 	var types := {}
 	for q in list:
 		types[q.type] = true
@@ -200,10 +214,31 @@ func _card(q: QuestData) -> Button:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(spacer)
 	box.add_child(reward_row(q))
+	if q.special:
+		_make_dim_card(b)
 	if not active and full:
 		b.modulate = Color(1, 1, 1, 0.5)  # inga lediga platser
 	b.pressed.connect(_on_card_pressed.bind(q.id, b))
 	return b
+
+
+## Dimuppdragets kort glöder: en ljusblå kant med ett sken som andas.
+func _make_dim_card(b: Button) -> void:
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var base := b.get_theme_stylebox(state)
+		if not base is StyleBoxFlat:
+			continue
+		var st: StyleBoxFlat = base.duplicate()
+		if state != "focus":
+			st.bg_color = st.bg_color.lerp(UiTheme.DIM.darkened(0.6), 0.35)
+		st.border_color = UiTheme.DIM if state != "focus" else st.border_color
+		st.set_border_width_all(maxi(st.border_width_left, int(3 * UiTheme.S)))
+		st.shadow_color = Color(UiTheme.DIM, 0.45)
+		st.shadow_size = int(12 * UiTheme.S)
+		b.add_theme_stylebox_override(state, st)
+	var tween := b.create_tween().set_loops()
+	tween.tween_property(b, "self_modulate", Color(1.12, 1.18, 1.25), 1.2).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(b, "self_modulate", Color.WHITE, 1.2).set_trans(Tween.TRANS_SINE)
 
 
 ## Kortets bild: en egen bild om uppdraget har en, annars en ritad platshållare med
@@ -232,6 +267,13 @@ static func picture(q: QuestData, size: Vector2, done := false, pinned := false)
 	else:
 		var icon := UiTheme.icon_rect(q.icon, size.y / UiTheme.S * 0.55, q.color.darkened(0.75))
 		pic.add_child(icon)
+	if q.special:  # dimuppdrag: dimma som sakta driver över bilden
+		var fog := DimFog.new()
+		fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.add_child(fog)
+		pic.clip_contents = true  # dimman stannar inom bilden
+		st.border_color = UiTheme.DIM
+		st.set_border_width_all(maxi(2, int(2 * UiTheme.S)))
 	var type_icon: String = {"find": "map", "hunt": "cannon", "deliver": "crate"}[q.type]
 	var badge := UiTheme.icon_badge(type_icon, UiTheme.PANEL, 34.0)
 	(badge.get_child(0) as TextureRect).modulate = UiTheme.DOUGH
@@ -283,3 +325,24 @@ func _refresh_hints() -> void:
 	for i in 2:
 		_hints.add_child(ButtonGlyph.make(rows[i][0], rows[i][1]))
 		_hints.add_child(UiTheme.label(["  Ta / fäst     ", "  Tillbaka"][i], "bold", 16, UiTheme.TEXT2))
+
+
+## Dimma över ett dimuppdrags bild: mjuka, genomskinliga moln som driver sakta, och några
+## små glödande prickar (dimglas).
+class DimFog extends Control:
+	var _time := 0.0
+
+	func _process(delta: float) -> void:
+		_time += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var r := size.y * 0.32
+		for i in 6:
+			var x := fposmod(i * 0.23 + _time * (0.02 + i * 0.006), 1.2) - 0.1
+			var y := 0.25 + 0.5 * fmod(i * 0.37, 1.0) + sin(_time * 0.6 + i) * 0.05
+			draw_circle(Vector2(x * size.x, y * size.y), r * (0.7 + 0.1 * (i % 3)), Color(0.85, 0.9, 1.0, 0.16))
+		for i in 5:
+			var p := Vector2(fmod(i * 0.29 + 0.1, 1.0), fmod(i * 0.53 + 0.2, 1.0)) * size
+			var a := 0.4 + 0.4 * sin(_time * 2.0 + i * 1.7)
+			draw_circle(p, 2.5 * UiTheme.S, Color(UiTheme.DIM, a))

@@ -106,7 +106,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 79** · Pace 25 · Steg 6 – Drömsyn
 - [x] **Next 80** · Pace 25 · Steg 7 – Drömskärvor
 - [x] **Next 81** · Pace 25 · Steg 8 – Main questen i mål-systemet
-- [ ] **Next 82** · Pace 25 · Steg 9 – Dimuppdrag
+- [x] **Next 82** · Pace 25 · Steg 9 – Dimuppdrag
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -626,7 +626,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 25 – Main quest kapitel 1: Smörets fyrar 🔨 Pågår
+## Pace 25 – Main quest kapitel 1: Smörets fyrar ✅ Klar
 **Mål:** Main questen börjar: tänd Smörets 4 fyrar, tryck undan dimman och få de första bitarna av mysteriet om Drömmaren.
 **Klart när:** Otto kan sänka Smörets skepp, samla dimglas, tända alla 4 fyrar i Smörets område, se dimman lätta och få drömsyner – och kartan visar "4 / 16".
 
@@ -644,7 +644,7 @@ leksaker och sånger – mest mysigt, lite sorgset. Barnspel: kusligt men inte l
 - [x] Steg 6 – Drömsyn: när en fyr tänds visas en kort, tyst drömsyn – några sekunder av bilder, ingen text att läsa. Platshållarbilder tills vidare.
 - [x] Steg 7 – Drömskärvor: små glödande skärvor man ibland (sällan) hittar när man gräver eller fiskar. De fyller i en stor pusselbild i loggboken. (Inte samma sak som dimglas.)
 - [x] Steg 8 – Main questen i mål-systemet: questen pekar ut nästa fyr som mål (mål-systemet från Pace 21, uppdragen från Pace 22), och kartan visar tända fyrar som lysande punkter, släckta som grå och räknaren "0 / 16".
-- [ ] Steg 9 – Dimuppdrag: några speciella, sällsynta uppdrag på anslagstavlan (Pace 22) som ger dimglas som belöning. De syns tydligt som speciella – t.ex. ett glödande, dimmigt bildkort – och är lite svårare än vanliga uppdrag.
+- [x] Steg 9 – Dimuppdrag: några speciella, sällsynta uppdrag på anslagstavlan (Pace 22) som ger dimglas som belöning. De syns tydligt som speciella – t.ex. ett glödande, dimmigt bildkort – och är lite svårare än vanliga uppdrag.
 
 ---
 
@@ -747,7 +747,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Kompass/pil mot hamnen (Pace 8)
 
 ### Story
-- 🟡 Main quest kapitel 1: Smörets 4 fyrar, dimglas, drömsyner och drömskärvor (Pace 25)
+- 🟢 Main quest kapitel 1: Smörets 4 fyrar, dimglas, drömsyner och drömskärvor (Pace 25)
 - 🔴 Inte bestämd än – vad hände med världen? (ingen Pace än)
 
 ### Teknik
@@ -986,3 +986,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 79 · Pace 25 steg 6 – Drömsyn: en stund efter att man tänt en fyr (HUD DREAM_DELAY, så att man hinner se ljuset) visas en kort, tyst drömsyn (nya scripts/dream_vision.gd): mörkblå dimma med mjuka moln som driver, och tre bilder i en rund ram som tonar fram, glider sakta och tonar ut – ingen text. Bilderna står i fyrens data (LighthouseData.dream_images); tills riktiga bilder finns ritas platshållare efter dream_motifs – leksaksbåt som gungar, nalle, noter, snurra som snurrar, sovande måne och stjärna (bortglömda leksaker och sånger). Spelet står still under synen, och efter en kort stund kan man hoppa över den (✕/◯, Enter/Esc). Fyrar som laddas från sparfilen ger ingen syn.
 - 2026-12-07 – Next 80 · Pace 25 steg 7 – Drömskärvor: sällsynta skärvor i skatter fyller i en 4×3-bild av Drömmaren i loggboken (räknare N / 12, sparas, sparformat v6).
 - 2026-12-07 – Next 81 · Pace 25 steg 8 – Main questen i mål-systemet: utan fäst uppdrag pekar målet på nästa släckta fyr (när man har dimglas eller tänt en fyr); stora kartan visar tända fyrar som lysande guld, släckta grå och räknaren "N / 16".
+- 2026-12-07 – Next 82 · Pace 25 steg 9 – Dimuppdrag: tre sällsynta dimuppdrag (Hitta/Jaga/Leverera, längre bort och svårare) med dimglas som belöning; syns på tavlan efter 2 klara uppdrag, ett åt gången, som ett glödande, dimmigt kort. Pace 25 klar.
