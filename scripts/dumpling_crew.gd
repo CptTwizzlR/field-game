@@ -73,6 +73,7 @@ const CREW := [
 ]
 
 var ship: RigidBody3D
+var custom_crew: Array = []  ## Egna Dumplings i stället för CREW (t.ex. en på en strand, Pace 22)
 var _dumplings: Array[Node3D] = []
 var _bodies: Array[Node3D] = []
 var _lean := 0.0
@@ -83,6 +84,11 @@ var _mats := {}
 
 
 func _ready() -> void:
+	if not custom_crew.is_empty():
+		for info in custom_crew:
+			_add_dumpling(info)
+		_finish_parts()
+		return
 	for i in CREW.size():
 		_add_dumpling(_with_captain(CREW[i], i))
 	_finish_parts()

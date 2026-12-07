@@ -114,6 +114,32 @@ func pin_quest(id: String) -> void:
 	quests_changed.emit()
 
 
+## Leverera-uppdragens last ombord (Pace 22 steg 6). Den tar plats i lastrummet men
+## lämnas inte in i hamnen – den ska till uppdragets Dumpling. progress = antal ombord.
+func quest_cargo_total() -> int:
+	var total := 0
+	for q in quests_active:
+		var data := GameData.quest(q.id)
+		if data and data.type == "deliver":
+			total += int(q.progress)
+	return total
+
+
+## Lastar ett Leverera-uppdrags last (i hamnen). false om den inte får plats.
+func load_quest_cargo(id: String) -> bool:
+	var q := active_quest(id)
+	var data := GameData.quest(id)
+	if q.is_empty() or data.type != "deliver" or int(q.progress) > 0:
+		return false
+	if cargo_space_left() < data.amount:
+		cargo_full.emit()
+		return false
+	q.progress = data.amount
+	inventory_changed.emit()
+	quests_changed.emit()
+	return true
+
+
 ## Ett aktivt uppdrag är klart: det flyttas till de klara, och var det fäst fästs nästa
 ## aktiva uppdrag i stället. (Belöningen kommer i Pace 22 steg 8.)
 func complete_quest(id: String) -> void:
@@ -121,6 +147,8 @@ func complete_quest(id: String) -> void:
 	if q.is_empty():
 		return
 	quests_active.erase(q)
+	q.progress = 0
+	inventory_changed.emit()  # Leverera: lasten är lämnad
 	if not quests_done.has(id):
 		quests_done.append(id)
 	clear_goal("quest:" + id)
@@ -137,6 +165,7 @@ func abandon_quest(id: String) -> void:
 		return
 	quests_active.erase(q)
 	clear_goal("quest:" + id)
+	inventory_changed.emit()  # Leverera: lasten lämnas kvar i hamnen
 	quests_changed.emit()
 
 
@@ -255,7 +284,7 @@ func capacity() -> int:
 
 
 func onboard_total() -> int:
-	var total := 0
+	var total := quest_cargo_total()
 	for kind in onboard:
 		total += onboard[kind]
 	return total
@@ -281,7 +310,7 @@ func pick_up(kind: String, amount: int = 1) -> bool:
 
 ## Flyttar allt ombord till förrådet. Returnerar hur många saker som lämnades in.
 func deposit_cargo() -> int:
-	var total := onboard_total()
+	var total := onboard_total() - quest_cargo_total()  # uppdragens last stannar ombord
 	if total == 0:
 		return 0
 	var parts: Array[String] = []
@@ -296,10 +325,15 @@ func deposit_cargo() -> int:
 	return total
 
 
-## Allt ombord går förlorat (när skeppet sjunker).
+## Allt ombord går förlorat (när skeppet sjunker) – även uppdragens last, som då får
+## hämtas i hamnen igen.
 func lose_cargo() -> void:
 	for kind in onboard:
 		onboard[kind] = 0
+	for q in quests_active:
+		if GameData.quest(q.id).type == "deliver":
+			q.progress = 0
+	quests_changed.emit()
 	inventory_changed.emit()
 
 

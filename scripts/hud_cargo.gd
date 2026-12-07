@@ -109,6 +109,12 @@ func _on_inventory_changed() -> void:
 	for kind in Game.cargo_kinds():
 		for i in Game.onboard.get(kind, 0):
 			kinds.append(kind)
+	# Leverera-uppdragens last (Pace 22 steg 6): i uppdragets färg, sist i raden
+	for q in Game.quests_active:
+		var data := GameData.quest(q.id)
+		if data.type == "deliver":
+			for i in int(q.progress):
+				kinds.append("quest:" + q.id)
 	var capacity := Game.capacity()
 	_cargo_count.text = "%d / %d" % [kinds.size(), capacity]
 	for kind in ["plank", "wreck"]:
@@ -129,7 +135,11 @@ func _on_inventory_changed() -> void:
 		var slot: Control
 		if i < kinds.size():
 			var kind: String = kinds[i]
-			slot = UiTheme.icon_badge(kind, UiTheme.ITEM_COLORS.get(kind, UiTheme.TARO), size, 18.0 * size / 52.0)
+			if kind.begins_with("quest:"):
+				var data := GameData.quest(kind.substr(6))
+				slot = UiTheme.icon_badge(data.cargo, data.color, size, 18.0 * size / 52.0)
+			else:
+				slot = UiTheme.icon_badge(kind, UiTheme.ITEM_COLORS.get(kind, UiTheme.TARO), size, 18.0 * size / 52.0)
 			if added and i == kinds.size() - 1:
 				slot.ready.connect(UiTheme.bounce.bind(slot))  # det nya studsar
 		else:

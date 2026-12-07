@@ -9,9 +9,14 @@ extends Node
 ## - Jaga (steg 5): en egen pirat (grupp "quest_enemy") patrullerar runt uppdragets plats,
 ##   med uppdragets ikon svävande över sig. Den syns alltid på kartorna och är målet.
 ##   Sänker man den är uppdraget klart.
-## Uppdragstypen Leverera fylls på i steg 6 (Dumpling på stranden).
+## - Leverera (steg 6): lasten lastas i hamnen (den tar plats i lastrummet men lämnas inte
+##   in), och en Dumpling (grupp "quest_receiver") väntar på en strand med lastens ikon
+##   svävande över sig. Kör fram till den så lämnas lasten över och uppdraget är klart.
+##   Sjunker skeppet får lasten hämtas i hamnen igen.
 
 var main: Node3D   ## main.gd: världen, hamnen och hindren
+const DumplingScript := preload("res://scripts/dumpling_crew.gd")
+var _check := 0.0
 
 
 func _ready() -> void:
@@ -30,6 +35,7 @@ func _sync() -> void:
 			placed = true
 	_sync_sites()
 	_sync_enemies()
+	_sync_receivers()
 	_update_goal()
 	if placed and not OS.get_cmdline_user_args().has("--no-save"):
 		SaveGame.save(Game)
@@ -43,6 +49,14 @@ func _update_goal() -> void:
 			var target := Vector2(q.target[0], q.target[1])
 			var id: String = "quest:" + q.id
 			var goal := {"id": id, "icon": data.icon, "color": data.color, "text": data.title, "target": target}
+			if data.type == "deliver":
+				if int(q.progress) == 0:  # först: hämta lasten i hamnen
+					goal.target = main.HARBOR_POS
+					goal.icon = data.cargo
+				else:
+					var receiver := quest_receiver(q.id)
+					if receiver:
+						goal.target = Vector2(receiver.position.x, receiver.position.z)
 			if data.type == "hunt":  # målet följer piraten
 				var enemy := quest_enemy(q.id)
 				if enemy:
@@ -52,6 +66,7 @@ func _update_goal() -> void:
 				goal.radius = Balance.QUEST_FIND_FUZZ
 				goal.map = true
 			if Game.goal.get("id", "") != id or Game.goal.get("target") != goal.target \
+					or Game.goal.get("icon") != goal.icon \
 					or Game.goal.get("node") != goal.get("node"):
 				Game.set_goal(goal)
 			return
@@ -123,6 +138,99 @@ func _add_quest_icon(enemy: Node3D, data: QuestData) -> void:
 	var tween := icon.create_tween().set_loops()
 	tween.tween_property(icon, "position:y", icon.position.y + 0.4, 0.8).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(icon, "position:y", icon.position.y, 0.8).set_trans(Tween.TRANS_SINE)
+
+
+## Leverera-uppdragens Dumplings: en per aktivt uppdrag, på stranden vid uppdragets plats.
+func _sync_receivers() -> void:
+	for r in get_tree().get_nodes_in_group("quest_receiver"):
+		if Game.active_quest(r.get_meta("quest")).is_empty():
+			r.remove_from_group("quest_receiver")
+			r.queue_free()
+	for q in Game.quests_active:
+		var data := GameData.quest(q.id)
+		if data.type != "deliver" or quest_receiver(q.id) != null or q.target.is_empty():
+			continue
+		var x: float = q.target[0]
+		var z: float = q.target[1]
+		var to_harbor: Vector2 = (main.HARBOR_POS - Vector2(x, z)).normalized()
+		var r := make_dumpling(Vector3(x, main.height_at(x, z), z), atan2(-to_harbor.x, -to_harbor.y),
+				data.color, data.cargo)
+		r.add_to_group("quest_receiver")
+		r.set_meta("quest", q.id)
+		add_child(r)
+
+
+## En Dumpling som står på marken och tittar åt ett håll, med en ikon som svävar över
+## (vad den vill ha eller har). Används av Leverera (och uppdragsgivarna i steg 7).
+func make_dumpling(pos: Vector3, yaw: float, dough: Color, icon_name: String) -> Node3D:
+	var holder := Node3D.new()
+	holder.position = pos
+	var crew := DumplingScript.new()
+	crew.custom_crew = [{"role": "quest", "pos": Vector3.ZERO, "yaw": yaw, "dough": dough.lightened(0.35), "size": 4.0}]
+	holder.add_child(crew)
+	var icon := Sprite3D.new()
+	icon.texture = UiTheme.icon(icon_name)
+	icon.modulate = dough
+	icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	icon.no_depth_test = true
+	icon.fixed_size = true
+	icon.pixel_size = 0.0008
+	icon.render_priority = 2
+	icon.position = Vector3(0, 0.95, 0)
+	icon.name = "Icon"
+	holder.add_child(icon)
+	var tween := icon.create_tween().set_loops()
+	tween.tween_property(icon, "position:y", 1.1, 0.7).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(icon, "position:y", 0.95, 0.7).set_trans(Tween.TRANS_SINE)
+	return holder
+
+
+## Leverera-uppdragets Dumpling, eller null.
+func quest_receiver(id: String) -> Node3D:
+	for r in get_tree().get_nodes_in_group("quest_receiver"):
+		if r.get_meta("quest") == id and not r.is_queued_for_deletion():
+			return r
+	return null
+
+
+## Leverera: lasta i hamnen och lämna över hos Dumplingen (kollas några gånger i sekunden).
+func _process(delta: float) -> void:
+	_check -= delta
+	if _check > 0.0:
+		return
+	_check = 0.25
+	var ship := get_tree().get_first_node_in_group("player") as Node3D
+	if ship == null:
+		return
+	for q in Game.quests_active.duplicate():
+		var data := GameData.quest(q.id)
+		if data.type != "deliver":
+			continue
+		if int(q.progress) == 0:
+			if Game.player_on_island and Game.cargo_space_left() >= data.amount:
+				Game.load_quest_cargo(q.id)
+		else:
+			var r := quest_receiver(q.id)
+			if r and Vector2(r.position.x - ship.global_position.x, r.position.z - ship.global_position.z).length() \
+					< Balance.QUEST_DELIVER_REACH:
+				_hand_over(r)
+				Game.complete_quest(q.id)
+
+
+## Dumplingen tar emot lasten: hoppar till av glädje och ikonen blir en bock.
+func _hand_over(r: Node3D) -> void:
+	r.remove_from_group("quest_receiver")
+	var icon: Sprite3D = r.get_node("Icon")
+	icon.texture = UiTheme.icon("check")
+	icon.modulate = UiTheme.MATCHA
+	var t := r.create_tween()
+	t.tween_property(r, "position:y", r.position.y + 0.25, 0.15)
+	t.tween_property(r, "position:y", r.position.y, 0.2)
+	t.tween_property(r, "position:y", r.position.y + 0.15, 0.12)
+	t.tween_property(r, "position:y", r.position.y, 0.15)
+	t.tween_interval(1.5)
+	t.tween_property(r, "scale", Vector3.ONE * 0.01, 0.4)
+	t.tween_callback(r.queue_free)
 
 
 ## Jaga-uppdragets pirat, eller null.
