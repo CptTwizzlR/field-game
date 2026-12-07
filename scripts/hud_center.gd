@@ -101,6 +101,91 @@ func reward(text: String) -> void:
 	t.chain().tween_callback(holder.queue_free)
 
 
+## Upplockning (Pace 21 steg 6): "+1" poppar upp i mitten och flyger sedan till
+## panelen där saken hamnar (`to` i skärmkoordinater). `landed` anropas när den kommer fram.
+func reward_fly(text: String, to: Vector2, landed: Callable = Callable()) -> void:
+	var label := UiTheme.label(text, "number", 30, UiTheme.GOLD)
+	label.add_theme_color_override("font_outline_color", UiTheme.PANEL)
+	label.add_theme_constant_override("outline_size", int(10 * UiTheme.S))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	label.reset_size()
+	label.pivot_offset = label.size / 2.0
+	var start := Vector2(-label.size.x / 2.0, -_card_height() - label.size.y - 20 * UiTheme.S)
+	label.position = start
+	label.scale = Vector2.ONE * 0.5
+	var target := to - global_position - label.size / 2.0  # i den här nodens koordinater
+	var t := label.create_tween()
+	t.tween_property(label, "scale", Vector2.ONE * 1.15, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(label, "position:y", start.y - 24 * UiTheme.S, 0.35).set_ease(Tween.EASE_OUT)
+	t.tween_property(label, "position", target, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(label, "scale", Vector2.ONE * 0.5, 0.45).set_ease(Tween.EASE_IN)
+	if landed.is_valid():
+		t.tween_callback(landed)
+	t.tween_property(label, "modulate:a", 0.0, 0.12)
+	t.tween_callback(label.queue_free)
+
+
+## Inlämning (Pace 21 steg 6): konfetti och en stor guldsiffra som räknas upp, med vad
+## som lämnades in under.
+func celebrate(count: int, summary: String) -> void:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(box)
+	var number := UiTheme.label("+0", "number", 64, UiTheme.GOLD)
+	number.add_theme_color_override("font_outline_color", UiTheme.PANEL)
+	number.add_theme_constant_override("outline_size", int(14 * UiTheme.S))
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(number)
+	var under := UiTheme.label(summary, "title", 22, UiTheme.DOUGH)
+	under.add_theme_color_override("font_outline_color", UiTheme.PANEL)
+	under.add_theme_constant_override("outline_size", int(8 * UiTheme.S))
+	under.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(under)
+	box.reset_size()
+	box.position = Vector2(-box.size.x / 2.0, -_card_height() - box.size.y - 60 * UiTheme.S)
+	box.pivot_offset = box.size / 2.0
+	_confetti(box.position + box.size / 2.0)
+	var t := box.create_tween()
+	box.scale = Vector2.ONE * 0.4
+	t.tween_property(box, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_method(func(v: float) -> void: number.text = "+%d" % roundi(v), 0.0, float(count),
+			clampf(0.15 * count, 0.4, 1.4))
+	t.tween_property(box, "scale", Vector2.ONE * 1.12, 0.1)
+	t.tween_property(box, "scale", Vector2.ONE, 0.15)
+	t.tween_interval(1.4)
+	t.tween_property(box, "modulate:a", 0.0, 0.5)
+	t.tween_callback(box.queue_free)
+
+
+## Pastellfärgad konfetti som sprutar upp och faller ned.
+func _confetti(at: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at
+	p.one_shot = true
+	p.amount = 70
+	p.lifetime = 1.6
+	p.explosiveness = 0.95
+	p.direction = Vector2.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 260.0 * UiTheme.S
+	p.initial_velocity_max = 520.0 * UiTheme.S
+	p.gravity = Vector2(0, 700.0 * UiTheme.S)
+	p.angular_velocity_min = -360.0
+	p.angular_velocity_max = 360.0
+	p.scale_amount_min = 5.0 * UiTheme.S
+	p.scale_amount_max = 10.0 * UiTheme.S
+	var colors := Gradient.new()
+	colors.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	colors.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8])
+	colors.colors = PackedColorArray([UiTheme.GOLD, UiTheme.PEACH, UiTheme.MATCHA, UiTheme.TARO, UiTheme.BLUE])
+	p.color_initial_ramp = colors  # varje bit får en slumpad färg ur rampen
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(p.lifetime + 0.2, true, false, true).timeout.connect(p.queue_free)
+
+
 func _card_height() -> float:
 	return _card.get_combined_minimum_size().y
 

@@ -93,7 +93,7 @@ func _ready() -> void:
 	_build_pause_menu()
 	Game.inventory_changed.connect(_on_inventory_changed)
 	Game.health_changed.connect(_on_health_changed)
-	Game.deposited.connect(func(summary: String) -> void: _center.reward("Inlämnat: %s!" % summary))
+	Game.deposited.connect(func(summary: String) -> void: _center.celebrate(_last_cargo_total, summary))
 	Game.cargo_full.connect(func() -> void: _show_message("Lastrummet är fullt – åk hem och lämna in!"))
 	Game.message.connect(_show_message)
 	Game.harbor_changed.connect(func(_inside: bool) -> void: _update_prompt())
@@ -371,7 +371,8 @@ const HudCenterScript := preload("res://scripts/hud_center.gd")
 var _center: Control
 var _hunt := {"kind": "", "state": "", "progress": 0.0}  ## Senaste läget från grävning/fiske
 var _hunt_key := ""      ## Vad mitten visar just nu (testerna läser den)
-var _seen := {}          ## Last och material förra gången, för att se vad som plockades upp
+var _seen := {}
+var _last_cargo_total := 0  ## Saker i lastrummet före senaste ändringen (räknas upp vid inlämning)          ## Last och material förra gången, för att se vad som plockades upp
 
 
 func _build_center() -> void:
@@ -440,14 +441,32 @@ func _reward_pickups() -> void:
 	if not is_inside_tree():
 		return
 	var now := _inventory_snapshot()
-	var parts: Array[String] = []
+	_last_cargo_total = 0
+	for kind in Game.onboard:
+		_last_cargo_total += _seen.get(kind, 0)
+	_seen_rewards(now)
+	_seen = now
+
+
+## Allt som blev fler flyger som "+1 skatt" till lastrummet (eller materialpanelen),
+## som studsar när det kommer fram (Pace 21 steg 6).
+func _seen_rewards(now: Dictionary) -> void:
+	if get_tree().paused:
+		return
+	var cargo: Array[String] = []
+	var mats: Array[String] = []
 	for kind in now:
 		var more: int = now[kind] - _seen.get(kind, 0)
 		if more > 0:
-			parts.append("+" + Game.describe(kind, more))
-	_seen = now
-	if not parts.is_empty() and not get_tree().paused:
-		_center.reward(", ".join(parts) + "!")
+			(mats if Game.materials.has(kind) else cargo).append("+" + Game.describe(kind, more))
+	for group in [[cargo, _cargo.cargo_panel], [mats, _cargo.material_panel]]:
+		if group[0].is_empty():
+			continue
+		var panel: Control = group[1]
+		var to: Vector2 = panel.get_global_rect().get_center()
+		_center.reward_fly(", ".join(group[0]) + "!", to, func() -> void:
+			panel.pivot_offset = panel.size / 2.0
+			UiTheme.bounce(panel, 0.1))
 
 
 # --- Meddelanden ----------------------------------------------------------------

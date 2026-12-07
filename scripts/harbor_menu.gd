@@ -144,6 +144,19 @@ func _offer_button(id: String) -> Button:
 	button.custom_minimum_size = Vector2(460, 76)
 	button.add_theme_font_size_override("font_size", int(18 * UiTheme.S * 1.1))
 	button.disabled = not affordable
+	if affordable:
+		# Det man har råd med lyser i guld (Pace 21 steg 6)
+		for st_name in ["normal", "hover"]:
+			var st := UiTheme.badge_style(UiTheme.BUTTON if st_name == "normal" else UiTheme.BUTTON_HOVER, 14.0)
+			st.border_color = UiTheme.GOLD
+			st.set_border_width_all(2)
+			st.shadow_color = Color(UiTheme.GOLD, 0.35)
+			st.shadow_size = int(10 * UiTheme.S)
+			st.set_content_margin_all(12)
+			button.add_theme_stylebox_override(st_name, st)
+		var glow := button.create_tween().set_loops()
+		glow.tween_property(button, "self_modulate", Color(1.12, 1.08, 0.95), 0.7)
+		glow.tween_property(button, "self_modulate", Color.WHITE, 0.7)
 	button.focus_mode = Control.FOCUS_ALL  # går att markera även om man inte har råd
 	button.pressed.connect(_on_buy.bind(id))
 	return button

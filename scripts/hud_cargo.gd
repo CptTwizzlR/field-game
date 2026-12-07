@@ -9,6 +9,8 @@ var _mat_labels := {}
 var _rings := {}           # sida -> ring (Control som ritar sig själv)
 var _ring_labels := {}
 var _last_kinds: Array = []
+var cargo_panel: PanelContainer     ## Upplockade saker flyger hit (Pace 21 steg 6)
+var material_panel: PanelContainer
 
 
 func _ready() -> void:
@@ -18,6 +20,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Last
 	var cargo := _panel()
+	cargo_panel = cargo
 	var cbox := VBoxContainer.new()
 	cbox.add_theme_constant_override("separation", int(10 * S))
 	cargo.add_child(cbox)
@@ -34,6 +37,7 @@ func _ready() -> void:
 	cbox.add_child(_slots)
 	# Material
 	var mats := _panel()
+	material_panel = mats
 	var mbox := VBoxContainer.new()
 	mbox.add_theme_constant_override("separation", int(10 * S))
 	mats.add_child(mbox)
