@@ -93,9 +93,24 @@ func accept_quest(id: String) -> bool:
 	if GameData.quest(id) == null or not active_quest(id).is_empty() \
 			or quests_active.size() >= Balance.QUEST_MAX_ACTIVE:
 		return false
-	quests_active.append({"id": id, "target": [], "pinned": false, "progress": 0})
+	# Har man inget fäst uppdrag fästs det nya direkt (det blir målet)
+	var pin := quests_active.all(func(q: Dictionary) -> bool: return not q.pinned)
+	quests_active.append({"id": id, "target": [], "pinned": pin, "progress": 0})
 	quests_changed.emit()
 	return true
+
+
+## Fäster ett aktivt uppdrag (Pace 22 steg 3): det blir målet. Bara ett åt gången;
+## fäster man det redan fästa lossnar det.
+func pin_quest(id: String) -> void:
+	var q := active_quest(id)
+	if q.is_empty():
+		return
+	var on: bool = not q.pinned
+	for other in quests_active:
+		other.pinned = false
+	q.pinned = on
+	quests_changed.emit()
 
 
 ## Släpper ett aktivt uppdrag utan belöning.

@@ -19,6 +19,7 @@ const EnemyScript := preload("res://scripts/enemy_ship.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
 const StartScreenScript := preload("res://scripts/start_screen.gd")
+const QuestsScript := preload("res://scripts/quests.gd")
 
 const WATER_LEVEL := 0.0
 ## Hamnen ligger vid stranden söder om världens "hem" (räknas fram när världen finns),
@@ -84,6 +85,10 @@ func _ready() -> void:
 		_spawn_enemy(Balance.ENEMY_NEAR_RADIUS if i < Balance.ENEMY_NEAR_COUNT else INF, i < Balance.ENEMY_NEAR_COUNT)
 	_add_camera(ship)
 	_add_atmosphere()
+	var quests := QuestsScript.new()
+	quests.name = "Quests"
+	quests.main = self
+	add_child(quests)
 	var hunt := TreasureHuntScript.new()
 	hunt.name = "TreasureHunt"
 	add_child(hunt)

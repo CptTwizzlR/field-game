@@ -76,7 +76,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 49** · Pace 21 · Steg 7 – Knappsymbolen bara när den behövs
 - [x] **Next 50** · Pace 22 · Steg 1 – Uppdragsdata
 - [x] **Next 51** · Pace 22 · Steg 2 – Anslagstavla i hamnen
-- [ ] **Next 52** · Pace 22 · Steg 3 – Fäst uppdrag
+- [x] **Next 52** · Pace 22 · Steg 3 – Fäst uppdrag
 - [ ] **Next 53** · Pace 22 · Steg 4 – Typ Hitta
 - [ ] **Next 54** · Pace 22 · Steg 5 – Typ Jaga
 - [ ] **Next 55** · Pace 22 · Steg 6 – Typ Leverera
@@ -576,7 +576,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 - [x] Steg 1 – Uppdragsdata – uppdrag som Resources i `data/` (typ, mål, belöning, ikon/bild). Aktiva och klara uppdrag sparas i sparfilen (höj sparversionen och lägg till migrering).
 - [x] Steg 2 – Anslagstavla i hamnen – bildkort att välja bland, max 3 aktiva uppdrag åt gången.
-- [ ] Steg 3 – Fäst uppdrag – det fästa uppdraget blir målet i mål-systemet (Pace 21) med markör på kompass och karta.
+- [x] Steg 3 – Fäst uppdrag – det fästa uppdraget blir målet i mål-systemet (Pace 21) med markör på kompass och karta.
 - [ ] Steg 4 – Typ Hitta – en skattkarta (bild) visar ungefär var man ska gräva.
 - [ ] Steg 5 – Typ Jaga – en viss pirat syns på kartan; sänk den.
 - [ ] Steg 6 – Typ Leverera – frakta cargo från hamnen till någon, t.ex. en Dumpling på en strand.
@@ -972,3 +972,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 49 · Pace 21 steg 7 – Uppmaningen visas vid saken: brickan glider till en plats ovanför skattplatsen eller hamnen på skärmen (och stannar inom skärmen), och försvinner när man åker därifrån. Efter 3 gånger (UiTheme.LEARN_COUNT) visas bara knappen, utan text. Bortrensat: styrningsrutan visas inte längre av sig själv vid start (finns i pausmenyn och visas när man byter kontroll), meddelandena "Du grävde upp en skatt!" och "Fienden sjönk!" (belöningarna och dropsen syns redan) och "säker zon" i hamnskylten. Pace 21 klar.
 - 2026-12-07 – Next 50 · Pace 22 steg 1 – Uppdragsdata: QuestData (scripts/data/quest_data.gd) med typ (find/hunt/deliver), titel, ikon, färg och bild för kortet, målets avstånd från hamnen, cargo och antal (leverera), piratens svårighet (jaga), givare (anslagstavlan eller en Dumpling), dimuppdrag-flagga (Pace 25) och belöning. Sex uppdrag i data/quests/ (två av varje typ). Game har aktiva (högst 3, Balance.QUEST_MAX_ACTIVE) och klara uppdrag med accept_quest/abandon_quest. Sparfilen är nu version 4 med "quests"; migrering 3 → 4 ger tomma uppdrag, okända uppdrag hoppas över, och tests/saves/save_v4.json testas i test_save.
 - 2026-12-07 – Next 51 · Pace 22 steg 2 – Anslagstavlan (scripts/quest_board.gd) öppnas med en ny knapp i hamnmenyn. Den visar upp till 4 bildkort – aktiva först, sedan helst en av varje typ – med bild (ritad platshållare: uppdragets ikon i kortets färg och en typbricka: karta, kanon eller låda), titel och belöningen som ikoner. Överst syns tre platser för aktiva uppdrag; ett taget kort får en grön bock, och när platserna är fulla blir de andra korten bleka och platserna studsar. Styrs med styrkors/pilar + ✕/Enter (fasta fokusgrannar, så fokus stannar på tavlan), ◯/Esc går tillbaka till hamnmenyn. Nya ikoner: board, map, pin, check.
+- 2026-12-07 – Next 52 · Pace 22 steg 3 – Uppdrag kan fästas: trycker man på ett taget kort på anslagstavlan fästs det (eller lossnar), och det fästa får en guldnål på kortet och en guldkant bland de aktiva platserna. Det första uppdraget man tar fästs direkt. Nya scripts/quests.gd ger varje nytt uppdrag en plats med seedad slump (strömmen "quests") inom uppdragets avstånd – på land för Hitta, på en strand för Leverera – och gör det fästa uppdraget till målet i mål-systemet, så att mål-rutan, kompassen och kartan pekar dit. Lossar man eller släpper uppdraget går målet tillbaka till närmaste skatt. Platserna sparas i sparfilen.

@@ -1,7 +1,8 @@
 extends Control
 ## Anslagstavlan i hamnen (Pace 22 steg 2): bildkort med uppdrag att välja bland.
 ## Öppnas från hamnmenyn. Högst Balance.QUEST_MAX_ACTIVE aktiva uppdrag åt gången – de
-## aktiva syns som ikoner överst. Ett taget kort får en bock.
+## aktiva syns som ikoner överst. Ett taget kort får en bock; trycker man på ett taget kort
+## fästs det (Pace 22 steg 3) – det fästa uppdraget blir målet och får en nål.
 ## Styrs med styrkors/spak + ✕/◯ eller mus/tangentbord (Enter/Esc).
 
 signal closed
@@ -124,7 +125,12 @@ func _refresh() -> void:
 	for i in Balance.QUEST_MAX_ACTIVE:
 		if i < Game.quests_active.size():
 			var q := GameData.quest(Game.quests_active[i].id)
-			_active_row.add_child(UiTheme.icon_badge(q.icon, q.color, 40.0))
+			var badge := UiTheme.icon_badge(q.icon, q.color, 40.0)
+			if Game.quests_active[i].pinned:  # det fästa har en guldkant
+				var st: StyleBoxFlat = badge.get_theme_stylebox("panel")
+				st.border_color = UiTheme.DOUGH
+				st.set_border_width_all(int(3 * UiTheme.S))
+			_active_row.add_child(badge)
 		else:
 			var empty := PanelContainer.new()
 			var st := UiTheme.badge_style(Color(UiTheme.BUTTON, 0.6))
@@ -181,7 +187,8 @@ func _card(q: QuestData) -> Button:
 	box.add_theme_constant_override("separation", int(8 * UiTheme.S))
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(box)
-	box.add_child(picture(q, Vector2(CARD_SIZE.x - 20 * UiTheme.S, 120 * UiTheme.S), active))
+	box.add_child(picture(q, Vector2(CARD_SIZE.x - 20 * UiTheme.S, 120 * UiTheme.S), active,
+			active and Game.active_quest(q.id).pinned))
 	var title := UiTheme.label(q.title, "title", 18, UiTheme.DOUGH)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -200,7 +207,7 @@ func _card(q: QuestData) -> Button:
 
 ## Kortets bild: en egen bild om uppdraget har en, annars en ritad platshållare med
 ## ikonen i kortets färg och en liten typbricka (karta, kanon eller låda).
-static func picture(q: QuestData, size: Vector2, done := false) -> Control:
+static func picture(q: QuestData, size: Vector2, done := false, pinned := false) -> Control:
 	var pic := PanelContainer.new()
 	var st := UiTheme.badge_style(q.color.darkened(0.15), 16.0 * UiTheme.S)
 	pic.add_theme_stylebox_override("panel", st)
@@ -222,6 +229,11 @@ static func picture(q: QuestData, size: Vector2, done := false) -> Control:
 	badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	pic.add_child(badge)
+	if pinned:
+		var pin := UiTheme.icon_badge("pin", UiTheme.GOLD, 40.0)
+		pin.size_flags_horizontal = Control.SIZE_SHRINK_END
+		pin.size_flags_vertical = Control.SIZE_SHRINK_END
+		pic.add_child(pin)
 	if done:
 		var check := UiTheme.icon_badge("check", UiTheme.MATCHA, 40.0)
 		check.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -249,6 +261,8 @@ func _on_card_pressed(id: String, card: Button) -> void:
 			Game.rumble(0.3, 0.2, 0.2)
 		else:
 			UiTheme.bounce(_active_row, 0.12)  # fullt – platserna studsar
+	else:
+		Game.pin_quest(id)  # taget kort: fäst (eller lossa) det
 	card.pivot_offset = card.size / 2.0
 	UiTheme.bounce(card, 0.06)
 
@@ -259,4 +273,4 @@ func _refresh_hints() -> void:
 	var rows := [["cross", ""], ["circle", ""]] if Game.using_gamepad else [["key", "Enter"], ["key", "Esc"]]
 	for i in 2:
 		_hints.add_child(ButtonGlyph.make(rows[i][0], rows[i][1]))
-		_hints.add_child(UiTheme.label(["  Ta uppdraget     ", "  Tillbaka"][i], "bold", 16, UiTheme.TEXT2))
+		_hints.add_child(UiTheme.label(["  Ta / fäst     ", "  Tillbaka"][i], "bold", 16, UiTheme.TEXT2))
