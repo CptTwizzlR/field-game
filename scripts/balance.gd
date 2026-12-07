@@ -158,6 +158,7 @@ const WANTED_MAX_HUNTERS := Vector2(2.0, 6.0)      ## Högst så många jägare 
 const WANTED_SPAWN_DIST := Vector2(95.0, 130.0)    ## Jaktlagen dyker upp så här långt från spelaren (m)
 const WANTED_DIFFICULTY_BONUS := 0.5               ## Extra svårighet för jägarna vid full eftersökt (högre nivå)
 const WANTED_HUNTER_GIVE_UP := 170.0               ## Jägarna ger upp först så här långt bort (m)
+const WANTED_LEAVE_DIST := 200.0                  ## Jägare som vänt om försvinner så här långt från spelaren (m)
 const WANTED_GIVE_UP_BONUS := 45.0                 ## Alla pirater jagar så här mycket längre (m) vid full eftersökt
 
 

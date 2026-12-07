@@ -24,6 +24,7 @@ signal sunk(enemy: RigidBody3D)
 @export var sleep_distance := 350.0  ## Längre bort än så från spelaren pausas fienden
 
 var difficulty := 0.0  ## 0 = lätt, 1 = svår
+var leaving := false   ## Jägare som vänt om (Pace 21 steg 5): seglar bort och försvinner
 var patrol_seed := 0    ## Frö för patrullvägarna (sätts från världsfröet, se SeededRandom)
 var _patrol_rng := RandomNumberGenerator.new()
 
@@ -156,6 +157,9 @@ func _sink() -> void:
 func _physics_process(delta: float) -> void:
 	if _sinking:
 		return
+	if leaving and player and global_position.distance_to(player.global_position) > Balance.WANTED_LEAVE_DIST:
+		queue_free()  # utom synhåll – jakten är över
+		return
 	# Sov när spelaren är långt borta (sparar prestanda), vakna när den kommer närmare
 	if player:
 		var far := global_position.distance_to(player.global_position) > sleep_distance
@@ -185,7 +189,7 @@ func _update_state() -> void:
 	var dist := global_position.distance_to(player.global_position)
 	match state:
 		State.PATROL:
-			if dist < detect_range and not Game.is_player_safe():
+			if dist < detect_range and not Game.is_player_safe() and not leaving:
 				state = State.CHASE
 		State.CHASE:
 			# Eftersökt (Pace 21 steg 3): med skatter i lasten jagar alla pirater längre
@@ -236,7 +240,24 @@ func _read_controls() -> Vector2:
 	return Vector2(throttle, steer)
 
 
+## Släpp jakten och vänd om (Pace 21 steg 5). Jägare seglar bort från spelaren och
+## försvinner när de är långt borta; vanliga pirater går tillbaka till sin patrull.
+func call_off(away_from: Vector3) -> void:
+	state = State.PATROL
+	if is_in_group("hunter"):
+		leaving = true
+		var away := global_position - away_from
+		away.y = 0.0
+		home = global_position + away.normalized() * Balance.WANTED_LEAVE_DIST
+		_waypoint = home
+	else:
+		_pick_waypoint()
+
+
 func _pick_waypoint() -> void:
+	if leaving:
+		_waypoint = home
+		return
 	for attempt in 20:
 		var angle := _patrol_rng.randf() * TAU
 		var p := home + Vector3(cos(angle), 0, sin(angle)) * _patrol_rng.randf_range(8.0, patrol_radius)

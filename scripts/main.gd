@@ -101,6 +101,7 @@ func _ready() -> void:
 	hud.places = settlements.places
 	add_child(hud)
 	Game.ship_sunk.connect(_on_player_sunk)
+	Game.deposited.connect(func(_s: String) -> void: _call_off_hunt())
 	# Startskärmen "Välj din Dumpling" (testerna hoppar över den med --no-save / --no-start-screen)
 	var args := OS.get_cmdline_user_args()
 	if not (args.has("--no-save") or args.has("--no-start-screen")):
@@ -405,6 +406,15 @@ func _create_enemy(pos: Vector3, yaw: float, difficulty: float) -> RigidBody3D:
 # --- Eftersökt (Pace 21 steg 3) -------------------------------------------------
 
 var _wanted_clock := 0.0
+
+
+## Inlämning i hamnen (Pace 21 steg 5): eftersökt är noll (skatterna är i förrådet),
+## och alla pirater släpper jakten och vänder om.
+func _call_off_hunt() -> void:
+	_wanted_clock = 0.0
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy.state == enemy.State.CHASE or enemy.is_in_group("hunter"):
+			enemy.call_off(_ship.global_position)
 
 
 ## Med skatter i lasten skickas jaktlag ut mot spelaren – oftare, fler och svårare ju mer

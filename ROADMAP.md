@@ -71,7 +71,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 44** · Pace 21 · Steg 2 – Mjuk start
 - [x] **Next 45** · Pace 21 · Steg 3 – Mer skatt = fler fiender
 - [x] **Next 46** · Pace 21 · Steg 4 – Eftersökt syns i HUD:en
-- [ ] **Next 47** · Pace 21 · Steg 5 – Hamnön nollställer
+- [x] **Next 47** · Pace 21 · Steg 5 – Hamnön nollställer
 - [ ] **Next 48** · Pace 21 · Steg 6 – Belöningar
 - [ ] **Next 49** · Pace 21 · Steg 7 – Knappsymbolen bara när den behövs
 - [ ] **Next 50** · Pace 22 · Steg 1 – Uppdragsdata
@@ -562,7 +562,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 2 – Mjuk start – första skatten ligger nära hamnön, de första piraterna nära ön är level 1, och första uppgraderingen har man råd med efter första inlämningen.
 - [x] Steg 3 – Mer skatt = fler fiender – ett "eftersökt"-värde som stiger med antalet skatter i lasten: pirater dyker upp oftare, i fler skepp, med högre level och jagar längre. Värdena i balansfilen.
 - [x] Steg 4 – Eftersökt syns i HUD:en – en ring runt minikartan som blir allt rödare, och fler röda prickar på minikartan när trycket ökar.
-- [ ] Steg 5 – Hamnön nollställer – vid inlämning nollställs eftersökt och fienderna släpper jakten och vänder om.
+- [x] Steg 5 – Hamnön nollställer – vid inlämning nollställs eftersökt och fienderna släpper jakten och vänder om.
 - [ ] Steg 6 – Belöningar – studs och "+1" som flyger mot lastrummet vid upplockning, liten fest vid inlämning (konfetti, siffror som räknas upp), och det man har råd med lyser i hamnmenyn.
 - [ ] Steg 7 – Knappsymbolen bara när den behövs – uppmaningar visas vid saken och försvinner sedan; rensa bort onödig text i HUD:en.
 
@@ -967,3 +967,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 44 · Pace 21 steg 2 – Mjuk start: en första skatt ligger nedgrävd på fastlandet mitt emot hamnön (45–85 m bort, värd 2 skatter) och blir första målet. De 4 piraterna som startar närmast hamnön har alltid lägsta svårigheten (nivå 1). Första uppgraderingen kostar nu 2 skatter, så första inlämningen räcker. Värdena i balansfilen (START_TREASURE_*, ENEMY_NEAR_DIFFICULTY, UPGRADE_COST_TREASURE). test_island räknar med den extra skatten.
 - 2026-12-07 – Next 45 · Pace 21 steg 3 – Eftersökt: Game.wanted (0–1) stiger med antalet skatter i lasten (full vid 6; cargo räknas inte). Utanför hamnön skickas jaktlag ut mot spelaren: oftare (var 40:e → var 14:e sekund), i fler skepp (1 → 3 per lag, högst 2 → 6 jägare) och med högre svårighet (+0,5 vid full eftersökt). Jägarna dyker upp 95–130 m bort, vända mot spelaren, jagar direkt och ger upp först 170 m bort; alla pirater jagar dessutom upp till 45 m längre. Sänkta jägare ersätts inte. Värdena i balansfilen (WANTED_*), slumpen seedad ("wanted").
 - 2026-12-07 – Next 46 · Pace 21 steg 4 – Eftersökt-ringen runt minikartan fylls medsols från toppen när man har skatter i lasten och går från guld till rött; vid högt tryck pulserar den lite. Pirater som jagar en ritas som större röda prickar, och jägare utanför kartan syns som röda prickar vid kanten – fler ju mer eftersökt man är.
+- 2026-12-07 – Next 47 · Pace 21 steg 5 – Vid inlämning i hamnen blir eftersökt noll (skatterna ligger i förrådet), jaktklockan nollställs och alla pirater släpper jakten: vanliga pirater går tillbaka till sin patrull, och jägarna vänder om och seglar bort från spelaren. När en jägare är 200 m bort försvinner den (Balance.WANTED_LEAVE_DIST). Jägare som vänt om börjar inte jaga igen.
