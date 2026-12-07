@@ -230,7 +230,8 @@ const GOLD := UiTheme.GOLD
 
 var _status: PanelContainer
 const HudStatusScript := preload("res://scripts/hud_status.gd")
-var _values := {}             # rad -> Label med värdet
+const HudCargoScript := preload("res://scripts/hud_cargo.gd")
+var _cargo: HBoxContainer  ## Last, material och kanoner nere i mitten
 var _wake_timer := 0.0
 var _faded := false
 var _last_reload := {-1: 0.0, 1: 0.0}
@@ -247,18 +248,14 @@ func _build_status() -> void:
 	_status.offset_bottom = -32 * UiTheme.S
 	_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_status)
-	# Last, förråd, material och kanoner ligger tills vidare kvar här (flyttas i steg 6)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 2)
-	_status.extra.add_child(grid)
-	for row in [["cargo", "Last", GOLD], ["storage", "Förråd", VALUE_COLOR],
-			["materials", "Material", VALUE_COLOR], ["cannons", "Kanoner", VALUE_COLOR]]:
-		grid.add_child(_name_label(row[1]))
-		var v := _value_label(row[2])
-		grid.add_child(v)
-		_values[row[0]] = v
+	# Last, material och kanoner nere i mitten (Pace 24 steg 6)
+	_cargo = HudCargoScript.new()
+	_cargo.anchor_top = 1.0
+	_cargo.anchor_bottom = 1.0
+	_cargo.offset_left = (32 + 380 + 32) * UiTheme.S
+	_cargo.offset_bottom = -32 * UiTheme.S
+	_cargo.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(_cargo)
 	_wake()
 
 
@@ -291,9 +288,6 @@ func _process_status(delta: float) -> void:
 	if ship and ship.has_method("broadside_reload"):
 		var l: float = ship.broadside_reload(-1)
 		var r: float = ship.broadside_reload(1)
-		var lt := "borta" if ship.parts.is_gone("cannons_left") else _reload_text(l)
-		var rt := "borta" if ship.parts.is_gone("cannons_right") else _reload_text(r)
-		_values.cannons.text = "vänster %s  ·  höger %s" % [lt, rt]
 		if l > _last_reload[-1] or r > _last_reload[1]:
 			_wake()  # nyss sköt man
 		_last_reload = {-1: l, 1: r}
@@ -305,29 +299,9 @@ func _process_status(delta: float) -> void:
 		create_tween().tween_property(_status, "modulate:a", IDLE_ALPHA, 1.0)
 
 
+## Last eller material ändrades: visa panelerna fullt en stund (panelerna sköter sig själva).
 func _on_inventory_changed() -> void:
-	var cargo := "%d / %d  –  %s" % [Game.onboard_total(), Game.capacity(), _list(Game.onboard, "tomt")]
-	var storage := _list(Game.storage, "tomt")
-	var mats := "%s, %s" % [Game.describe("plank", Game.materials.plank), Game.describe("wreck", Game.materials.wreck)]
-	var changed := false
-	for pair in [["cargo", cargo], ["storage", storage], ["materials", mats]]:
-		var label: Label = _values[pair[0]]
-		if label.text != pair[1]:
-			if label.text != "":
-				_pop(label)
-				changed = true
-			label.text = pair[1]
-	if changed:
-		_wake()
-
-
-## "2 skatter, 1 tunna" – bara sorter som finns.
-func _list(items: Dictionary, empty_text: String) -> String:
-	var parts: Array[String] = []
-	for kind in items:
-		if items[kind] > 0:
-			parts.append(Game.describe(kind, items[kind]))
-	return ", ".join(parts) if not parts.is_empty() else empty_text
+	_wake()
 
 
 ## Liten studs på en rad när den ändras.
@@ -405,7 +379,7 @@ func _build_prompt() -> void:
 	_prompt.anchor_right = 0.5
 	_prompt.anchor_top = 1.0
 	_prompt.anchor_bottom = 1.0
-	_prompt.offset_bottom = -40
+	_prompt.offset_bottom = -170 * UiTheme.S  # ovanför panelerna nere i mitten
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_prompt.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -437,7 +411,7 @@ func _build_hunt() -> void:
 	_hunt_box.anchor_right = 0.5
 	_hunt_box.anchor_top = 1.0
 	_hunt_box.anchor_bottom = 1.0
-	_hunt_box.offset_bottom = -110
+	_hunt_box.offset_bottom = -170 * UiTheme.S
 	_hunt_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hunt_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_hunt_box.alignment = BoxContainer.ALIGNMENT_CENTER
