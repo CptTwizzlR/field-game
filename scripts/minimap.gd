@@ -15,6 +15,7 @@ var player: Node3D
 var harbor := Vector2.ZERO
 var island_center := Vector2.ZERO  ## Hamnön: en guldring runt ön (Pace 20 steg 4)
 var island_radius := 0.0
+var _wanted_shown := 0.0  ## Eftersökt-ringen följer Game.wanted mjukt (Pace 21 steg 4)
 var goal: Node = null  ## Mål-rutan (hud_goal.gd): målet visas som en guldmarkör (Pace 21 steg 1)
 
 
@@ -57,7 +58,8 @@ func _place_label() -> void:
 			size.y / 2.0 + MAP_SIZE / 2.0 - _label.size.y / 2.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_wanted_shown = move_toward(_wanted_shown, Game.wanted, delta * 0.8)
 	queue_redraw()
 
 
@@ -70,6 +72,7 @@ func _draw() -> void:
 	var r := _radius()
 	# Skugga och tjock mörk ram
 	draw_circle(mid + Vector2(0, UiTheme.SHADOW), MAP_SIZE / 2.0, Color(0, 0, 0, 0.3))
+	_draw_wanted_ring(mid)
 	draw_circle(mid, MAP_SIZE / 2.0, UiTheme.PANEL)
 	draw_circle(mid, r, Color(0.1, 0.16, 0.2))
 	if map == null or player == null:
@@ -88,13 +91,20 @@ func _draw() -> void:
 		draw_primitive(PackedVector2Array([mid, mid + d1 * r, mid + d2 * r]), white,
 				PackedVector2Array([uv_mid, uv_mid + d1 * uv_r, uv_mid + d2 * uv_r]), map.texture)
 
-	# Fiender nära
+	# Fiender nära. De som jagar en är röda och lite större; jägare utanför kartan
+	# syns som röda prickar vid kanten (fler ju mer eftersökt man är).
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		var p := _to_screen(Vector2(enemy.global_position.x, enemy.global_position.z), center)
+		var chasing: bool = enemy.state == enemy.State.CHASE
 		if p.distance_to(mid) < r - 4.0:
-			var c: Color = enemy.get_meta("faction_color", ENEMY_COLOR)
-			draw_circle(p, 4.0, Color.BLACK)
-			draw_circle(p, 3.0, c)
+			var c: Color = UiTheme.DANGER if chasing else enemy.get_meta("faction_color", ENEMY_COLOR)
+			var dot := 4.0 if chasing else 3.0
+			draw_circle(p, dot + 1.0, Color.BLACK)
+			draw_circle(p, dot, c)
+		elif chasing or enemy.is_in_group("hunter"):
+			var edge := mid + (p - mid).normalized() * (r - 6.0)
+			draw_circle(edge, 4.0, Color.BLACK)
+			draw_circle(edge, 3.0, UiTheme.DANGER)
 
 	# Hamnön: guldring runt ön, så att den syns tydligt
 	if island_radius > 0.0:
@@ -136,6 +146,20 @@ func _draw() -> void:
 	var font := UiTheme.font("number")
 	var fs := int(18 * UiTheme.S * 1.1)
 	draw_string(font, mid + Vector2(-fs * 0.3, -r + fs + 2.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.GOLD)
+
+
+## Eftersökt-ringen runt kartan: fylls medsols från toppen och går från guld till rött.
+## Vid högt tryck pulserar den lite.
+func _draw_wanted_ring(mid: Vector2) -> void:
+	var ring_r := MAP_SIZE / 2.0 + RING_SPACE * 0.5
+	var w := RING_SPACE * 0.6
+	draw_arc(mid, ring_r, 0.0, TAU, SEGMENTS, Color(UiTheme.PANEL, 0.55), w, true)
+	if _wanted_shown <= 0.01:
+		return
+	var c := UiTheme.GOLD.lerp(UiTheme.DANGER, smoothstep(0.2, 0.9, _wanted_shown))
+	if _wanted_shown > 0.6:
+		c = c.lightened(0.15 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 180.0)))
+	draw_arc(mid, ring_r, -PI / 2.0, -PI / 2.0 + TAU * _wanted_shown, SEGMENTS, c, w, true)
 
 
 func _to_screen(p: Vector2, center: Vector2) -> Vector2:
