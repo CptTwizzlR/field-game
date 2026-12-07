@@ -157,6 +157,9 @@ const QUEST_MAP_RADIUS := 70.0 ## Hitta: hur många meter åt varje håll skattk
 const LIGHTHOUSE_DIMGLASS := [3, 4, 5, 6]  ## Dimglas för att tända fyr 1, 2, 3 och 4 i ett område
 const LIGHTHOUSE_OPEN_AREAS := ["yellow"]  ## Områden vars fyrar finns ute i världen (Smör först)
 const AREA_ORDER := ["yellow", "blue", "red", "green"]  ## Områdena medsols från fastlandsriktningen
+const LIGHTHOUSE_REACH := 9.0          ## Så nära fyren (m) man måste vara för att tända den
+const LIGHTHOUSE_HOLD_SECONDS := 1.6   ## Hur länge man håller in Interagera för att tända
+const LIGHTHOUSE_SWEEP_SPEED := 0.6    ## Ljusets varv per … (rad/s) när fyren är tänd
 const SMOR_GUARDS_PER_LIGHTHOUSE := 2   ## Smörets skepp som vaktar varje släckt fyr
 const SMOR_DIFFICULTY := 0.15           ## Smör är lätt (0 = lätt, 1 = svår)
 const SMOR_GUARD_RADIUS := 40.0         ## Hur långt från fyren de patrullerar (m)

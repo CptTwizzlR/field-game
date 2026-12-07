@@ -142,12 +142,28 @@ func load_quest_cargo(id: String) -> bool:
 	return true
 
 
-## Tänder en fyr (Pace 25). Dimglaset dras i steg 4; här bara att den är tänd.
-func light_lighthouse(id: String) -> void:
+## Hur mycket dimglas en fyr kostar att tända (Balance.LIGHTHOUSE_DIMGLASS).
+func lighthouse_cost(id: String) -> int:
+	var lh := GameData.lighthouse(id)
+	return Balance.LIGHTHOUSE_DIMGLASS[clampi(lh.cost_step, 0, Balance.LIGHTHOUSE_DIMGLASS.size() - 1)]
+
+
+## Tänder en fyr (Pace 25 steg 4) och drar dimglaset. false om det inte räcker.
+## `free` = utan kostnad (tester och sparfiler).
+func light_lighthouse(id: String, free := true) -> bool:
 	if GameData.lighthouse(id) == null or lighthouses_lit.has(id):
-		return
+		return false
+	if not free:
+		var cost := lighthouse_cost(id)
+		if materials.dimglass < cost:
+			return false
+		materials.dimglass -= cost
+		inventory_changed.emit()
 	lighthouses_lit.append(id)
 	lighthouses_changed.emit()
+	if not free and not OS.get_cmdline_user_args().has("--no-save"):
+		SaveGame.save(self)
+	return true
 
 
 ## Ett aktivt uppdrag är klart: det flyttas till de klara, och var det fäst fästs nästa

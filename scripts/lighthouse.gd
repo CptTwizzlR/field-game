@@ -1,6 +1,6 @@
 extends StaticBody3D
 ## En fyr (Pace 25): vitt torn med röda band, ett galleri och en lykta överst. Släckt är
-## lyktan mörk; tänd lyser den varmt (ljuset som sveper kommer i steg 4).
+## lyktan mörk; tänd lyser den varmt och två ljuskäglor sveper runt över havet (steg 4).
 ## Platshållare av enkla former tills Blender-modellen finns.
 
 const HEIGHT := 7.0      ## Tornets höjd (m) – syns på håll i dumplingskala
@@ -8,6 +8,8 @@ const RADIUS := 0.9
 
 var data: LighthouseData
 var _lamp_mat: StandardMaterial3D
+var _sweep: Node3D       ## Ljuskäglorna (snurrar när fyren är tänd)
+var _glow: OmniLight3D
 
 
 func _ready() -> void:
@@ -39,8 +41,57 @@ func _ready() -> void:
 	rn.mesh = roof
 	rn.position.y = HEIGHT + 1.25
 	add_child(rn)
+	_build_light()
 	Game.lighthouses_changed.connect(_update)
 	_update()
+
+
+## Två breda, mjuka ljuskäglor från lyktan (genomskinliga, lyser själva) och ett varmt sken.
+func _build_light() -> void:
+	_sweep = Node3D.new()
+	_sweep.position.y = HEIGHT + 0.55
+	add_child(_sweep)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = Color(1.0, 0.86, 0.55, 0.13)
+	for side in [-1.0, 1.0]:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.25
+		cone.bottom_radius = 3.2
+		cone.height = 45.0
+		cone.cap_top = false
+		cone.cap_bottom = false
+		cone.radial_segments = 16
+		cone.material = mat
+		var node := MeshInstance3D.new()
+		node.mesh = cone
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Liggande, pekar utåt och lite nedåt mot havet
+		node.rotation = Vector3(0, 0, side * (PI / 2.0 - 0.08))
+		node.position = Vector3(side * 22.5, -1.5, 0)
+		_sweep.add_child(node)
+	_glow = OmniLight3D.new()
+	_glow.light_color = Color(1.0, 0.82, 0.5)
+	_glow.light_energy = 2.0
+	_glow.omni_range = 14.0
+	_glow.position.y = HEIGHT + 0.55
+	add_child(_glow)
+
+
+func _process(delta: float) -> void:
+	if _sweep.visible:
+		_sweep.rotation.y += Balance.LIGHTHOUSE_SWEEP_SPEED * delta
+
+
+## Fyren tändes nyss: lyktan blinkar upp och ljuset växer fram.
+func celebrate() -> void:
+	_sweep.scale = Vector3(0.05, 1.0, 0.05)
+	var t := create_tween().set_parallel()
+	t.tween_property(_sweep, "scale", Vector3.ONE, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(_glow, "light_energy", 2.0, 1.2).from(8.0)
 
 
 func is_lit() -> bool:
@@ -54,6 +105,8 @@ func _update() -> void:
 	_lamp_mat.emission_enabled = lit
 	_lamp_mat.emission = Color(1.0, 0.8, 0.4)
 	_lamp_mat.emission_energy_multiplier = 3.0
+	_sweep.visible = lit
+	_glow.visible = lit
 
 
 func _mat(c: Color) -> StandardMaterial3D:

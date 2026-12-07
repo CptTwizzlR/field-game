@@ -436,6 +436,10 @@ func open_logbook(from_pause := false) -> void:
 	_logbook.open()
 
 
+func _lighthouses() -> Node:
+	return get_tree().get_first_node_in_group("lighthouses") if is_inside_tree() else null
+
+
 func _quests() -> Node:
 	return get_tree().get_first_node_in_group("quests") if is_inside_tree() else null
 
@@ -472,6 +476,19 @@ func _update_prompt() -> void:
 			_:
 				_center.show_prompt(key, [], "treasure" if dig else "wreck",
 						"Kör upp på land" if dig else "Lägg dig över vraket", 0.0)
+	elif _lighthouses() and _lighthouses().near:
+		# Fyr (Pace 25 steg 4): håll för att tända – eller hur mycket dimglas som fattas
+		var lh = _lighthouses()
+		var tower: Node3D = lh.near
+		var cost: int = Game.lighthouse_cost(tower.data.id)
+		var have: int = Game.materials.dimglass
+		anchor = tower.global_position + Vector3.UP * 9.0
+		if have >= cost:
+			key = "lighthouse/%s/%s" % [tower.data.id, Game.using_gamepad]
+			_center.show_prompt(key, _interact_glyph(), "", "Håll för att tända fyren", lh.hold)
+		else:
+			key = "lighthouse/%s/%d" % [tower.data.id, have]
+			_center.show_prompt(key, [], "dimglass", "%d / %d" % [have, cost], float(have) / cost)
 	elif _quests() and _quests().near_giver:
 		# Uppdragsgivare: knappen, uppdragets namn och ikon ovanför Dumplingen
 		var giver: Node3D = _quests().near_giver

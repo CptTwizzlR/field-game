@@ -12,6 +12,8 @@ var spots := {}            ## LighthouseData.id -> plats (x, z)
 var _center := Vector2.ZERO
 var _base := 0.0           ## Fastlandsriktningens vinkel (mitten av Smörets område)
 var _guard_clock := {}     ## LighthouseData.id -> sekunder kvar tills en ny vakt kommer
+var near: Node3D = null    ## Släckt fyr man står vid (Pace 25 steg 4), eller null
+var hold := 0.0            ## 0–1: hur långt man hållit in Interagera vid fyren
 var _check := 0.0
 
 
@@ -81,6 +83,35 @@ func spawn_guards(now := false) -> void:
 func guards(id: String) -> Array:
 	return get_tree().get_nodes_in_group("faction_ship").filter(func(e: Node) -> bool:
 		return e.get_meta("lighthouse", "") == id and not e.is_queued_for_deletion() and not e._sinking)
+
+
+## Tända en fyr (steg 4): stå vid en släckt fyr och håll in Interagera. Räcker dimglaset
+## fylls ringen och fyren tänds; släpper man börjar det om.
+func _physics_process(delta: float) -> void:
+	var ship := get_tree().get_first_node_in_group("player") as Node3D
+	var found: Node3D = null
+	if ship:
+		var here := Vector2(ship.global_position.x, ship.global_position.z)
+		for t in get_tree().get_nodes_in_group("lighthouse"):
+			if not t.is_lit() and here.distance_to(Vector2(t.position.x, t.position.z)) < Balance.LIGHTHOUSE_REACH:
+				found = t
+	if found != near:
+		near = found
+		hold = 0.0
+	if near == null:
+		return
+	var enough: bool = Game.materials.dimglass >= Game.lighthouse_cost(near.data.id)
+	if enough and Input.is_action_pressed("interact") and not get_tree().paused:
+		hold += delta / Balance.LIGHTHOUSE_HOLD_SECONDS
+		if hold >= 1.0:
+			var lit := near
+			if Game.light_lighthouse(lit.data.id, false):
+				Game.rumble(0.7, 0.6, 0.5)
+				lit.celebrate()
+			near = null
+			hold = 0.0
+	else:
+		hold = 0.0
 
 
 func _process(delta: float) -> void:
