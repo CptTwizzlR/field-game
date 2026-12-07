@@ -113,9 +113,10 @@ func _ready() -> void:
 
 
 ## Hela hamnön är säker zon (Pace 20): ingen skada, och fiender följer inte efter dit.
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _ship:
 		Game.set_on_island(world.on_home_island(_ship.global_position.x, _ship.global_position.z, 3.0))
+		_process_wanted(delta)
 
 
 ## Markens höjd i en punkt (frågar världen).
@@ -373,11 +374,21 @@ func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 			continue
 		pos = Vector3(p.x, maxf(height_at(p.x, p.y), WATER_LEVEL) + 1.5, p.y)
 		break
+	# Lättare fiender nära hamnen, svårare längre ut
+	var dist_harbor := Vector2(pos.x, pos.z).distance_to(HARBOR_POS)
+	var difficulty := clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0)
+	if easy:
+		difficulty = Balance.ENEMY_NEAR_DIFFICULTY  # mjuk start: de närmaste är lättast
+	_create_enemy(pos, rng.randf() * TAU, difficulty)
+
+
+## Skapar en fiende på en plats med en viss svårighet (0–1).
+func _create_enemy(pos: Vector3, yaw: float, difficulty: float) -> RigidBody3D:
 	var enemy := RigidBody3D.new()
 	enemy.set_script(EnemyScript)
 	enemy.name = "Enemy"
 	enemy.position = pos
-	enemy.rotation.y = rng.randf() * TAU
+	enemy.rotation.y = yaw
 	enemy.home = pos
 	# Fienderna håller sig borta från hela hamnön (säker zon)
 	var island: Vector2 = world.HOME_ISLAND.center
@@ -385,14 +396,53 @@ func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 	enemy.harbor_radius = world.HOME_ISLAND.radius * (1.0 + world.HOME_ISLAND.shape) + 4.0
 	enemy.player = _ship
 	enemy.patrol_seed = SeededRandom.stream("patrol").randi()  # egen patrullslump per fiende
-	# Lättare fiender nära hamnen, svårare längre ut
-	var dist_harbor := Vector2(pos.x, pos.z).distance_to(HARBOR_POS)
-	var difficulty := clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0)
-	if easy:
-		difficulty = Balance.ENEMY_NEAR_DIFFICULTY  # mjuk start: de närmaste är lättast
 	enemy.set_difficulty(difficulty)
 	enemy.sunk.connect(_on_enemy_sunk)
 	add_child(enemy, true)
+	return enemy
+
+
+# --- Eftersökt (Pace 21 steg 3) -------------------------------------------------
+
+var _wanted_clock := 0.0
+
+
+## Med skatter i lasten skickas jaktlag ut mot spelaren – oftare, fler och svårare ju mer
+## eftersökt man är. På hamnön är man säker (klockan står still).
+func _process_wanted(delta: float) -> void:
+	var w := Game.wanted
+	if w <= 0.0 or Game.is_player_safe():
+		_wanted_clock = 0.0
+		return
+	_wanted_clock += delta
+	if _wanted_clock < lerpf(Balance.WANTED_SPAWN_SECONDS.x, Balance.WANTED_SPAWN_SECONDS.y, w):
+		return
+	_wanted_clock = 0.0
+	var room := roundi(lerpf(Balance.WANTED_MAX_HUNTERS.x, Balance.WANTED_MAX_HUNTERS.y, w)) \
+			- get_tree().get_nodes_in_group("hunter").size()
+	for i in mini(roundi(lerpf(Balance.WANTED_GROUP.x, Balance.WANTED_GROUP.y, w)), room):
+		_spawn_hunter()
+
+
+## En jägare dyker upp en bit från spelaren (utanför synhåll) och börjar jaga direkt.
+func _spawn_hunter() -> RigidBody3D:
+	var rng := SeededRandom.stream("wanted")
+	var here := Vector2(_ship.global_position.x, _ship.global_position.z)
+	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
+	for attempt in 60:
+		var p := here + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(Balance.WANTED_SPAWN_DIST.x, Balance.WANTED_SPAWN_DIST.y)
+		if absf(p.x) > limit or absf(p.y) > limit or world.on_home_island(p.x, p.y, 25.0) \
+				or _near_obstacle(p.x, p.y) or not world.is_good_spot(p.x, p.y):
+			continue
+		var pos := Vector3(p.x, maxf(height_at(p.x, p.y), WATER_LEVEL) + 1.5, p.y)
+		var base := clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, p.distance_to(HARBOR_POS)), 0.0, 1.0)
+		var yaw := atan2(p.x - here.x, p.y - here.y)  # vänd mot spelaren (skeppets framåt är -Z)
+		var enemy := _create_enemy(pos, yaw, clampf(base + Game.wanted * Balance.WANTED_DIFFICULTY_BONUS, 0.0, 1.0))
+		enemy.add_to_group("hunter")
+		enemy.give_up_range = Balance.WANTED_HUNTER_GIVE_UP
+		enemy.state = enemy.State.CHASE
+		return enemy
+	return null
 
 
 ## En fiende sjönk: släpp drops där den låg och skicka ut en ny fiende senare.
@@ -414,7 +464,8 @@ func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.6, 2.0)  # dumplingskala
 		_spawn_drop(drops[i], at + offset)
 	Game.message.emit("Fienden sjönk!")
-	get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
+	if not enemy.is_in_group("hunter"):  # jägare ersätts inte – nya kommer med eftersökt
+		get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
 
 
 ## En drop flyter på vattnet eller ligger på marken, och försvinner efter en stund.

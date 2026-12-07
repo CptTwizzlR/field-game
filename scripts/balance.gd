@@ -148,6 +148,19 @@ const ENEMY_GIVE_UP_EXTRA := 25.0                ## Ger upp så här mycket län
 const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 
 
+# --- Eftersökt (Pace 21 steg 3) ----------------------------------------------
+## Ju fler skatter i lasten, desto mer eftersökt: 0 = ingen skatt, 1 = WANTED_FULL skatter.
+## Pirater skickas då ut i jaktlag mot spelaren. Värdepar (x, y) blandas från eftersökt 0 till 1.
+const WANTED_FULL := 6                             ## Skatter i lasten för full eftersökt
+const WANTED_SPAWN_SECONDS := Vector2(40.0, 14.0)  ## Tid mellan två jaktlag
+const WANTED_GROUP := Vector2(1.0, 3.0)            ## Skepp per jaktlag (avrundas)
+const WANTED_MAX_HUNTERS := Vector2(2.0, 6.0)      ## Högst så många jägare ute samtidigt
+const WANTED_SPAWN_DIST := Vector2(95.0, 130.0)    ## Jaktlagen dyker upp så här långt från spelaren (m)
+const WANTED_DIFFICULTY_BONUS := 0.5               ## Extra svårighet för jägarna vid full eftersökt (högre nivå)
+const WANTED_HUNTER_GIVE_UP := 170.0               ## Jägarna ger upp först så här långt bort (m)
+const WANTED_GIVE_UP_BONUS := 45.0                 ## Alla pirater jagar så här mycket längre (m) vid full eftersökt
+
+
 # --- Fiendenivåer 1–10 (Pace 14 steg 2, används från Pace 7) ------------------
 
 ## En rad per nivå (index 0 = nivå 1). Används inte i spelet ännu – Pace 7 byter

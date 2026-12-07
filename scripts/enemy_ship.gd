@@ -188,7 +188,9 @@ func _update_state() -> void:
 			if dist < detect_range and not Game.is_player_safe():
 				state = State.CHASE
 		State.CHASE:
-			if dist > give_up_range or Game.is_player_safe() or Game.invulnerable_time > 0.0:
+			# Eftersökt (Pace 21 steg 3): med skatter i lasten jagar alla pirater längre
+			var give_up := give_up_range + Game.wanted * Balance.WANTED_GIVE_UP_BONUS
+			if dist > give_up or Game.is_player_safe() or Game.invulnerable_time > 0.0:
 				state = State.PATROL
 				_pick_waypoint()
 

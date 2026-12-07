@@ -20,6 +20,7 @@ signal message(text: String)           ## Kort meddelande mitt på skärmen
 ## Gräva/fiska: kind = "dig"/"fish"/"" (ingen plats nära), state = "ready"/"stop"/"wrong", progress 0–1
 signal hunt_changed(kind: String, state: String, progress: float)
 signal captain_changed                 ## Kaptenens utseende ändrades (startskärmen)
+signal wanted_changed(wanted: float)   ## Eftersökt ändrades (Pace 21 steg 3)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
@@ -51,9 +52,12 @@ var using_gamepad := false    ## true om senaste inmatningen kom från en handko
 ## Nycklar: "id", "icon" (UiTheme.ICONS), "color", "text" och antingen "target" (Vector2, x/z)
 ## eller "node" (Node3D som rör sig, t.ex. en pirat).
 var goal := {}
+## Eftersökt 0–1 (Pace 21 steg 3): stiger med antalet skatter i lasten.
+var wanted := 0.0
 
 
 func _ready() -> void:
+	inventory_changed.connect(_update_wanted)
 	process_mode = Node.PROCESS_MODE_ALWAYS  # ska fungera även när spelet är pausat
 	_add_gamepad_menu_controls()
 	_load_upgrades()
@@ -168,6 +172,14 @@ func _load_upgrades() -> void:
 
 
 # --- Last och förråd ----------------------------------------------------------
+
+## Räknar om eftersökt efter skatterna i lasten (anropas när lasten ändras).
+func _update_wanted() -> void:
+	var w := clampf(float(onboard.get("treasure", 0)) / Balance.WANTED_FULL, 0.0, 1.0)
+	if w != wanted:
+		wanted = w
+		wanted_changed.emit(wanted)
+
 
 func capacity() -> int:
 	return Balance.BASE_CAPACITY + int(upgrades.cargo.bonus) * upgrade_levels.cargo
