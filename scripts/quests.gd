@@ -13,15 +13,23 @@ extends Node
 ##   in), och en Dumpling (grupp "quest_receiver") väntar på en strand med lastens ikon
 ##   svävande över sig. Kör fram till den så lämnas lasten över och uppdraget är klart.
 ##   Sjunker skeppet får lasten hämtas i hamnen igen.
+## - Uppdragsgivare (steg 7): Dumplings på hamnön (grupp "quest_giver") med ett "!" över
+##   sig har ett eget uppdrag (QuestData.giver = "dumpling_<färg>"). Kör fram och tryck
+##   Interact så tas det. Medan det pågår svävar uppdragets ikon över dem; klart = inget.
 
 var main: Node3D   ## main.gd: världen, hamnen och hindren
 const DumplingScript := preload("res://scripts/dumpling_crew.gd")
 var _check := 0.0
+signal giver_changed           ## Närmaste uppdragsgivare ändrades (HUD:en visar uppmaningen)
+var near_giver: Node3D = null  ## Uppdragsgivaren man står vid (med ett uppdrag att ge), eller null
+const GIVER_COLORS := {"dumpling_pink": Color(0.98, 0.74, 0.78), "dumpling_taro": Color(0.8, 0.71, 0.93),
+		"dumpling_matcha": Color(0.72, 0.84, 0.58)}
 
 
 func _ready() -> void:
 	add_to_group("quests")
 	Game.quests_changed.connect(_sync)
+	_add_givers.call_deferred()
 	_sync.call_deferred()
 
 
@@ -36,6 +44,7 @@ func _sync() -> void:
 	_sync_sites()
 	_sync_enemies()
 	_sync_receivers()
+	_update_givers()
 	_update_goal()
 	if placed and not OS.get_cmdline_user_args().has("--no-save"):
 		SaveGame.save(Game)
@@ -193,7 +202,87 @@ func quest_receiver(id: String) -> Node3D:
 	return null
 
 
-## Leverera: lasta i hamnen och lämna över hos Dumplingen (kollas några gånger i sekunden).
+## Uppdragsgivarna på hamnön: en Dumpling per givare i datan, på seedade platser på ön,
+## vända mot hamnen.
+func _add_givers() -> void:
+	var rng := SeededRandom.stream("quest_givers")
+	var island: Dictionary = main.world.HOME_ISLAND
+	var givers: Array[String] = []
+	for q: QuestData in GameData.quests():
+		if q.giver.begins_with("dumpling_") and not givers.has(q.giver):
+			givers.append(q.giver)
+	givers.sort()
+	var placed: Array[Vector2] = []
+	for i in givers.size():
+		var p: Vector2 = island.center
+		for attempt in 200:
+			var a := TAU * (i + rng.randf() * 0.6) / givers.size()
+			p = island.center + Vector2.from_angle(a) * island.radius * rng.randf_range(0.3, 0.75)
+			var h: float = main.height_at(p.x, p.y)
+			if h < 1.0 or p.distance_to(main.HARBOR_POS) < 8.0 or main._near_obstacle(p.x, p.y) \
+					or placed.any(func(o: Vector2) -> bool: return o.distance_to(p) < 8.0):
+				continue
+			break
+		placed.append(p)
+		var face: Vector2 = (main.HARBOR_POS - p).normalized()
+		var g := make_dumpling(Vector3(p.x, main.height_at(p.x, p.y), p.y), atan2(-face.x, -face.y),
+				GIVER_COLORS.get(givers[i], UiTheme.DOUGH).darkened(0.2), "exclaim")
+		g.add_to_group("quest_giver")
+		g.set_meta("giver", givers[i])
+		add_child(g)
+	_update_givers()
+
+
+## Givarens uppdrag (det första i ordning som inte är klart), eller null.
+func giver_quest(giver: Node3D) -> QuestData:
+	var best: QuestData = null
+	for q: QuestData in GameData.quests():
+		if q.giver == giver.get_meta("giver") and not Game.quests_done.has(q.id):
+			if best == null or q.order < best.order:
+				best = q
+	return best
+
+
+## Ikonen över varje givare: "!" i guld om den har ett uppdrag att ge, uppdragets ikon
+## medan det pågår, ingenting när det är klart.
+func _update_givers() -> void:
+	for g in get_tree().get_nodes_in_group("quest_giver"):
+		var icon: Sprite3D = g.get_node("Icon")
+		var q := giver_quest(g)
+		icon.visible = q != null
+		if q == null:
+			continue
+		var active := not Game.active_quest(q.id).is_empty()
+		icon.texture = UiTheme.icon(q.icon if active else "exclaim")
+		icon.modulate = q.color if active else UiTheme.GOLD
+
+
+## Pratar med givaren man står vid: tar dess uppdrag. false om platserna är fulla.
+func talk() -> bool:
+	if near_giver == null:
+		return false
+	var q := giver_quest(near_giver)
+	if q == null or not Game.active_quest(q.id).is_empty():
+		return false
+	if not Game.accept_quest(q.id):
+		return false
+	Game.rumble(0.3, 0.2, 0.2)
+	var g := near_giver
+	var t := g.create_tween()
+	t.tween_property(g, "position:y", g.position.y + 0.25, 0.15)
+	t.tween_property(g, "position:y", g.position.y, 0.2)
+	_set_near(null)
+	return true
+
+
+func _set_near(g: Node3D) -> void:
+	if g != near_giver:
+		near_giver = g
+		giver_changed.emit()
+
+
+## Uppdragsgivare i närheten och Leverera: lasta i hamnen och lämna över hos Dumplingen
+## (kollas några gånger i sekunden).
 func _process(delta: float) -> void:
 	_check -= delta
 	if _check > 0.0:
@@ -202,6 +291,14 @@ func _process(delta: float) -> void:
 	var ship := get_tree().get_first_node_in_group("player") as Node3D
 	if ship == null:
 		return
+	var here := Vector2(ship.global_position.x, ship.global_position.z)
+	var near: Node3D = null
+	for g in get_tree().get_nodes_in_group("quest_giver"):
+		var q := giver_quest(g)
+		if q and Game.active_quest(q.id).is_empty() \
+				and here.distance_to(Vector2(g.position.x, g.position.z)) < Balance.QUEST_GIVER_REACH:
+			near = g
+	_set_near(near)
 	for q in Game.quests_active.duplicate():
 		var data := GameData.quest(q.id)
 		if data.type != "deliver":

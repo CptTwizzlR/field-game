@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "matcha_tea_crate"
+title = "Te till Matchas vän"
+type = "deliver"
+icon = "crate"
+color = Color(0.72, 0.84, 0.58, 1)
+distance = Vector2(90, 220)
+cargo = "crate"
+amount = 1
+hunt_difficulty = 0.2
+giver = "dumpling_matcha"
+reward = {
+"treasure": 2,
+"wreck": 1
+}
+order = 12

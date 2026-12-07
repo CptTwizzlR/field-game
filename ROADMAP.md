@@ -80,7 +80,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 53** · Pace 22 · Steg 4 – Typ Hitta
 - [x] **Next 54** · Pace 22 · Steg 5 – Typ Jaga
 - [x] **Next 55** · Pace 22 · Steg 6 – Typ Leverera
-- [ ] **Next 56** · Pace 22 · Steg 7 – Dumplings på hamnön ger uppdrag
+- [x] **Next 56** · Pace 22 · Steg 7 – Dumplings på hamnön ger uppdrag
 - [ ] **Next 57** · Pace 22 · Steg 8 – Belöning och loggbok
 - [ ] **Next 58** · Pace 23 · Steg 1 – Fyra piratsorter som data
 - [ ] **Next 59** · Pace 23 · Steg 2 – Katter
@@ -580,7 +580,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Typ Hitta – en skattkarta (bild) visar ungefär var man ska gräva.
 - [x] Steg 5 – Typ Jaga – en viss pirat syns på kartan; sänk den.
 - [x] Steg 6 – Typ Leverera – frakta cargo från hamnen till någon, t.ex. en Dumpling på en strand.
-- [ ] Steg 7 – Dumplings på hamnön med ett "!" ovanför sig ger också uppdrag.
+- [x] Steg 7 – Dumplings på hamnön med ett "!" ovanför sig ger också uppdrag.
 - [ ] Steg 8 – Belöning och loggbok – belöningen (skatter, material, delar) ges när uppdraget är klart; en loggbok med bilder visar aktiva och klara uppdrag.
 
 ---
@@ -976,3 +976,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 53 · Pace 22 steg 4 – Hitta-uppdrag: när man tar ett grävs en kista ned på uppdragets plats (grupp quest_site). Målet blir ett ungefärligt område – en streckad ring i målets färg på minikartan, "ca" framför avståndet – och en ritad skattkarta (nya scripts/treasure_map.gd: terrängen runt platsen på gammalt papper, röd ring med kryss och en grön bricka mot hamnön) visas under mål-rutan och som bild på kortet på anslagstavlan. Kistan ligger någonstans inne i ringen (seedat). Gräver man upp den är uppdraget klart (Game.complete_quest, nästa aktiva uppdrag fästs) med konfetti och uppdragets namn; belöningen kommer i steg 8. Släpper man uppdraget försvinner kistan. Balans: QUEST_FIND_FUZZ, QUEST_MAP_RADIUS.
 - 2026-12-07 – Next 54 · Pace 22 steg 5 – Jaga-uppdrag: när man tar ett seglar en egen pirat (grupp quest_enemy, svårighet från uppdraget) ut till uppdragets plats och patrullerar där, med uppdragets ikon i uppdragets färg svävande och gungande över skeppet. Den syns alltid på minikartan (rund bricka i uppdragets färg, vid kanten om den är långt bort) och på stora kartan (med en ring), och som fäst uppdrag är den målet – mål-rutan och kompassen följer piraten när den rör sig. Sänker man den är uppdraget klart med konfetti. Den ersätts inte när den sjunker och seglar inte bort vid inlämning; släpper man uppdraget försvinner den.
 - 2026-12-07 – Next 55 · Pace 22 steg 6 – Leverera-uppdrag: lasten lastas automatiskt när man är på hamnön (om den får plats) och syns i lastrutorna i uppdragets färg. Den tar plats i lastrummet men lämnas inte in i hamnen. En Dumpling (grupp quest_receiver, byggd med dumpling_crew.gd:s nya custom_crew) väntar vid stranden på uppdragets plats, med lastens ikon gungande över sig. Målet är först hamnen (med lastens ikon) och sedan Dumplingen; kör fram till den så lämnas lasten över, den hoppar av glädje, ikonen blir en bock och uppdraget är klart. Sjunker skeppet försvinner lasten och får hämtas igen. Balans: QUEST_DELIVER_REACH.
+- 2026-12-07 – Next 56 · Pace 22 steg 7 – Tre uppdragsgivare på hamnön: Rosa, Taro och Matcha (Dumplings i sina färger, seedade platser på ön, vända mot hamnen) med ett guld-"!" som gungar över sig. Var och en har ett eget uppdrag i data/quests (giver = dumpling_pink/taro/matcha): Rosas borttappade kopp (Hitta), Piraten som stör Taro (Jaga) och Te till Matchas vän (Leverera). Kör fram så visar uppmaningen knappen och uppdragets namn; Interact tar uppdraget (fullt = brickan studsar). Medan uppdraget pågår svävar dess ikon över Dumplingen, och när det är klart försvinner ikonen. Anslagstavlan visar fortfarande bara sina egna uppdrag. Ny ikon: exclaim. Balans: QUEST_GIVER_REACH.

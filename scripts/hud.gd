@@ -102,6 +102,10 @@ func _ready() -> void:
 	Game.cargo_full.connect(func() -> void: _show_message("Lastrummet är fullt – åk hem och lämna in!"))
 	Game.message.connect(_show_message)
 	Game.harbor_changed.connect(func(_inside: bool) -> void: _update_prompt())
+	# Uppdragsgivarna (Pace 22 steg 7) – Quests-noden kan komma efter HUD:en
+	(func() -> void:
+		if _quests():
+			_quests().giver_changed.connect(_update_prompt)).call_deferred()
 	Game.input_device_changed.connect(_on_input_device_changed)
 	Game.hunt_changed.connect(_on_hunt_changed)
 	_on_inventory_changed()
@@ -128,6 +132,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif get_tree().paused and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("back")):
 		_set_paused(false)
+		get_viewport().set_input_as_handled()
+	elif not get_tree().paused and event.is_action_pressed("interact") and _quests() and _quests().near_giver:
+		# Uppdragsgivare (Pace 22 steg 7): ta Dumplingens uppdrag (fullt = brickan studsar)
+		if not _quests().talk():
+			UiTheme.bounce(_center, 0.08)
 		get_viewport().set_input_as_handled()
 	elif not get_tree().paused and event.is_action_pressed("interact") and Game.player_in_harbor:
 		_center.hide_prompt()
@@ -398,6 +407,10 @@ func _build_center() -> void:
 	_seen = _inventory_snapshot()
 
 
+func _quests() -> Node:
+	return get_tree().get_first_node_in_group("quests") if is_inside_tree() else null
+
+
 func _interact_glyph() -> Array:
 	return ["cross", ""] if Game.using_gamepad else ["key", "F"]
 
@@ -430,6 +443,13 @@ func _update_prompt() -> void:
 			_:
 				_center.show_prompt(key, [], "treasure" if dig else "wreck",
 						"Kör upp på land" if dig else "Lägg dig över vraket", 0.0)
+	elif _quests() and _quests().near_giver:
+		# Uppdragsgivare: knappen, uppdragets namn och ikon ovanför Dumplingen
+		var giver: Node3D = _quests().near_giver
+		var q: QuestData = _quests().giver_quest(giver)
+		key = "giver/%s/%s" % [q.id, Game.using_gamepad]
+		_center.show_prompt(key, _interact_glyph(), "", q.title)
+		anchor = giver.global_position + Vector3.UP * 0.8
 	elif Game.player_in_harbor:
 		key = "harbor/%s" % Game.using_gamepad
 		_center.show_prompt(key, _interact_glyph(), "", "Öppna hamnen")

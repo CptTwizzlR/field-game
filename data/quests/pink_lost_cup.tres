@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "pink_lost_cup"
+title = "Rosas borttappade kopp"
+type = "find"
+icon = "treasure"
+color = Color(0.98, 0.74, 0.78, 1)
+distance = Vector2(70, 180)
+cargo = ""
+amount = 1
+hunt_difficulty = 0.2
+giver = "dumpling_pink"
+reward = {
+"treasure": 2,
+"plank": 2
+}
+order = 10
