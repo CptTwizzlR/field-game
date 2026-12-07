@@ -180,9 +180,8 @@ func _glyph_row(glyphs: Array, text: String) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 6)
 	for g in glyphs:
 		row.add_child(ButtonGlyph.make(g[0], g[1]))
-	var label := Label.new()
-	label.text = "  " + text
-	label.add_theme_font_size_override("font_size", 17)
+	var label := UiTheme.label("  " + text, "bold", 17, UiTheme.DOUGH)
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(label)
 	return row
 
@@ -487,29 +486,19 @@ func _build_pause_menu() -> void:
 	_pause_root.visible = false
 	add_child(_pause_root)
 
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.5)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_pause_root.add_child(dim)
+	_pause_root.add_child(UiTheme.menu_dim())
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_root.add_child(center)
 	var panel := PanelContainer.new()
-	var style := _panel_style()
-	style.bg_color = Color(0.05, 0.06, 0.08, 0.92)
-	style.set_content_margin_all(28)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiTheme.menu_panel())
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
-	var title := Label.new()
-	title.text = "Paus"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 36)
-	box.add_child(title)
+	box.add_child(UiTheme.menu_title("Paus"))
 
 	_resume_button = _menu_button("Fortsätt", func() -> void: _set_paused(false))
 	box.add_child(_resume_button)
@@ -525,18 +514,15 @@ func _build_pause_menu() -> void:
 	_fill_pause_hints()
 
 	# Världsfröet: samma frö ger samma skatter, fiender och drops
-	_seed_label = Label.new()
+	_seed_label = UiTheme.label("", "text", 15, UiTheme.MUTED)
 	_seed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_seed_label.add_theme_font_size_override("font_size", 15)
-	_seed_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 	box.add_child(_seed_label)
 
 
 func _menu_button(text: String, on_pressed: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(300, 48)
-	button.add_theme_font_size_override("font_size", 20)
+	button.custom_minimum_size = Vector2(320, 50)
 	button.pressed.connect(on_pressed)
 	return button
 

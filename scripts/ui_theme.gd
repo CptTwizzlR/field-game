@@ -185,3 +185,47 @@ static func fade(node: CanvasItem, alpha: float, seconds: float = 0.3) -> Tween:
 	var tw := node.create_tween()
 	tw.tween_property(node, "modulate:a", alpha, seconds)
 	return tw
+
+
+# --- Menyer (Pace 24 steg 9): samma panel, titel och mörkläggning överallt ---------
+
+## Halvgenomskinlig plommonfärgad slöja bakom en meny.
+static func menu_dim() -> ColorRect:
+	var dim := ColorRect.new()
+	dim.color = Color(PANEL.darkened(0.6), 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return dim
+
+
+## Menyernas panel: som HUD-panelerna men större hörn, mer luft och en tunn ljus kant.
+static func menu_panel(pad: float = 30.0 * S) -> StyleBoxFlat:
+	var st := panel_style(RADIUS_BIG, 0.97, pad)
+	st.border_color = Color(TARO, 0.25)
+	st.set_border_width_all(2)
+	return st
+
+
+## Titel med en färgad ikonbricka framför (ingen ikon om `icon` är tom).
+static func menu_title(text: String, icon_name: String = "", color: Color = GOLD) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", int(14 * S))
+	if icon_name != "":
+		var badge := icon_badge(icon_name, color, 54.0)
+		badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(badge)
+	row.add_child(label(text, "title", 40, DOUGH))
+	return row
+
+
+## En ikon med ett antal bredvid, t.ex. skatt 12 (hamnmenyn och liknande).
+static func icon_count(name: String, count: int, color: Color) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", int(6 * S))
+	var badge := icon_badge(name, color, 40.0)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(badge)
+	var l := label(str(count), "number", 24, DOUGH if count > 0 else MUTED)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	return row

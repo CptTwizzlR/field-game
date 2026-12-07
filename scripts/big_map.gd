@@ -57,14 +57,17 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var vs := size
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(Vector2.ZERO, vs), Color(UiTheme.PANEL.darkened(0.6), 0.8))
 	if map == null:
 		return
-	var side := minf(vs.x - 340.0, vs.y - 90.0)
-	_map_rect = Rect2(Vector2((vs.x - side - 260.0) / 2.0, (vs.y - side) / 2.0 + 10.0), Vector2(side, side))
+	var side := minf(vs.x - 360.0, vs.y - 90.0)
+	_map_rect = Rect2(Vector2((vs.x - side - 270.0) / 2.0, (vs.y - side) / 2.0), Vector2(side, side))
+	# Tjock mörk ram med rundade hörn runt kartan (Pace 24 steg 9)
+	var frame := UiTheme.panel_style(UiTheme.RADIUS, 1.0)
+	draw_style_box(frame, _map_rect.grow(10.0 * UiTheme.S))
 	draw_texture_rect(map.texture, _map_rect, false)
-	draw_rect(_map_rect, Color(1, 1, 1, 0.6), false, 2.0)
-	var font := get_theme_default_font()
+	draw_rect(_map_rect, Color(1, 1, 1, 0.25), false, 2.0)
+	var font := UiTheme.font("bold")
 
 	# Platsnamn
 	for place in places:
@@ -93,7 +96,7 @@ func _draw() -> void:
 	draw_rect(Rect2(hp - Vector2(6, 3), Vector2(12, 9)), HARBOR_COLOR)
 	draw_colored_polygon(PackedVector2Array([hp + Vector2(-8, -3), hp + Vector2(8, -3), hp + Vector2(0, -11)]), HARBOR_COLOR)
 	draw_string_outline(font, hp + Vector2(14, 6), "Hamnön", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color.BLACK)
-	draw_string(font, hp + Vector2(14, 6), "Hamnön", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, HARBOR_COLOR)
+	draw_string(font, hp + Vector2(14, 6), "Hamnön", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.MATCHA)
 
 	# Spelaren
 	if player:
@@ -109,28 +112,39 @@ func _draw() -> void:
 
 
 ## Förklaring till höger: biomernas färger och symbolerna.
-func _draw_legend(font: Font, vs: Vector2) -> void:
-	var x := _map_rect.end.x + 30.0
-	var y := _map_rect.position.y + 10.0
-	draw_string(font, Vector2(x, y + 14), "Karta", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
-	y += 50
+func _draw_legend(font: Font, _vs: Vector2) -> void:
+	# Förklaringen ligger på en egen panel bredvid kartan
+	var panel := Rect2(Vector2(_map_rect.end.x + 26.0, _map_rect.position.y - 10.0 * UiTheme.S),
+			Vector2(230.0, _map_rect.size.y + 20.0 * UiTheme.S))
+	draw_style_box(UiTheme.menu_panel(), panel)
+	var x := panel.position.x + 22.0
+	var y := panel.position.y + 18.0
+	draw_string(UiTheme.font("title"), Vector2(x, y + 26), "Karta", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UiTheme.DOUGH)
+	y += 54
 	if world:
 		for key in world.BIOME_KEYS:
 			var b: Dictionary = world.BIOMES[key]
-			draw_rect(Rect2(x, y, 18, 18), b.land)
-			draw_rect(Rect2(x, y, 18, 18), Color(1, 1, 1, 0.4), false, 1.0)
-			draw_string(font, Vector2(x + 28, y + 15), b.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			_swatch(Vector2(x, y), b.land)
+			draw_string(font, Vector2(x + 28, y + 15), b.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.TEXT2)
 			y += 26
 	var rows := [[map.ROAD, "Gammal väg"], [world.LAVA_COLOR if world else Color.ORANGE, "Lava"],
 			[map.HEAVY, "Tjockt vatten"], [ENEMY_COLOR, "Fiende i närheten"], [HARBOR_COLOR, "Hamnön (säker zon)"]]
 	y += 8
 	for row in rows:
-		draw_rect(Rect2(x, y, 18, 18), row[0])
-		draw_string(font, Vector2(x + 28, y + 15), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+		_swatch(Vector2(x, y), row[0])
+		draw_string(font, Vector2(x + 28, y + 15), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.TEXT2)
 		y += 26
 	var hint := "Create / ◯ – stäng" if Game.using_gamepad else "M / Esc – stäng"
 	hint = hint.replace("◯", "O")  # tecknet saknas i typsnittet
-	draw_string(font, Vector2(x, _map_rect.end.y - 4), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.75))
+	draw_string(font, Vector2(x, panel.end.y - 20), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.MUTED)
+
+
+## En liten rundad färgruta i förklaringen.
+func _swatch(at: Vector2, color: Color) -> void:
+	var st := UiTheme.badge_style(color, 6.0)
+	st.border_color = Color(1, 1, 1, 0.3)
+	st.set_border_width_all(1)
+	draw_style_box(st, Rect2(at, Vector2(18, 18)))
 
 
 func _to_map(p: Vector2) -> Vector2:

@@ -67,17 +67,16 @@ func _build() -> void:
 	center.anchor_left = 0.5  # panelen till höger, kaptenen syns till vänster om den
 	add_child(center)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.RADIUS_BIG, 0.94, 26))
+	panel.add_theme_stylebox_override("panel", UiTheme.menu_panel())
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
 
-	box.add_child(_label("Välj din Dumpling", 34))
-	box.add_child(_label("Du är kapten – välj färg och storlek. Det är bara utseende.", 16, Color(1, 1, 1, 0.7)))
+	box.add_child(UiTheme.menu_title("Välj din Dumpling"))
+	box.add_child(_label("Du är kapten – välj färg och storlek. Det är bara utseende.", 16, UiTheme.TEXT2))
 
-	box.add_child(_label("Färg", 20))
+	box.add_child(_label("Färg", 20, UiTheme.GOLD, "title"))
 	var colors := GridContainer.new()
 	colors.columns = 6
 	colors.add_theme_constant_override("h_separation", 8)
@@ -88,7 +87,7 @@ func _build() -> void:
 		colors.add_child(b)
 		_color_buttons.append(b)
 
-	box.add_child(_label("Storlek", 20))
+	box.add_child(_label("Storlek", 20, UiTheme.GOLD, "title"))
 	var sizes := HBoxContainer.new()
 	sizes.add_theme_constant_override("separation", 8)
 	box.add_child(sizes)
@@ -96,7 +95,6 @@ func _build() -> void:
 		var b := Button.new()
 		b.text = s.name
 		b.custom_minimum_size = Vector2(110, 44)
-		b.add_theme_font_size_override("font_size", 18)
 		b.pressed.connect(func() -> void: Game.set_captain(Game.captain.color, s.id); _refresh())
 		sizes.add_child(b)
 		_size_buttons.append(b)
@@ -104,7 +102,17 @@ func _build() -> void:
 	_start_button = Button.new()
 	_start_button.text = "Segla iväg!"
 	_start_button.custom_minimum_size = Vector2(0, 54)
-	_start_button.add_theme_font_size_override("font_size", 22)
+	_start_button.add_theme_font_size_override("font_size", int(24 * UiTheme.S * 1.1))
+	# Startknappen i guld, så att man ser vart man ska
+	for st_name in ["normal", "hover", "focus"]:
+		var st := UiTheme.badge_style(UiTheme.GOLD if st_name != "hover" else UiTheme.GOLD.lightened(0.15), 16.0)
+		if st_name == "focus":
+			st.draw_center = false
+			st.border_color = UiTheme.DOUGH
+			st.set_border_width_all(3)
+		_start_button.add_theme_stylebox_override(st_name, st)
+	for c_name in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		_start_button.add_theme_color_override(c_name, UiTheme.PANEL)
 	_start_button.pressed.connect(_on_start)
 	box.add_child(_start_button)
 
@@ -115,11 +123,8 @@ func _build() -> void:
 	Game.input_device_changed.connect(func(_g: bool) -> void: _fill_hints())
 
 
-func _label(text: String, size: int, color: Color = Color.WHITE) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
+func _label(text: String, size: int, color: Color = UiTheme.DOUGH, kind := "bold") -> Label:
+	var l := UiTheme.label(text, kind, size, color)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
 
@@ -168,9 +173,9 @@ func _fill_hints() -> void:
 		if p is Array:
 			_hints.add_child(ButtonGlyph.make(p[0], p[1]))
 		else:
-			_hints.add_child(_label(" " + p, 16, Color(1, 1, 1, 0.8)))
+			_hints.add_child(_label(" " + p, 16, UiTheme.TEXT2))
 	if Game.using_gamepad:
-		_hints.add_child(_label(" Styrkors/spak: flytta", 16, Color(1, 1, 1, 0.8)))
+		_hints.add_child(_label(" Styrkors/spak: flytta", 16, UiTheme.TEXT2))
 
 
 ## Klart: spara valet, starta spelet och låt kameran glida ut till vanlig zoom.

@@ -6,7 +6,7 @@ extends Control
 
 signal closed
 
-var _resources: Label
+var _resources: HBoxContainer  ## Förråd och material som ikoner med antal
 var _offer_box: VBoxContainer
 var _close_button: Button
 var _hints: HBoxContainer
@@ -14,50 +14,38 @@ var _hints: HBoxContainer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.5)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	add_child(UiTheme.menu_dim())
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.06, 0.05, 0.94)
-	style.border_color = Color(1.0, 0.85, 0.35, 0.6)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(26)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiTheme.menu_panel(22 * UiTheme.S))
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", int(10 * UiTheme.S))
 	panel.add_child(box)
-	var title := Label.new()
-	title.text = "Hamnen – uppgraderingar"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 32)
-	box.add_child(title)
-	_resources = Label.new()
-	_resources.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_resources.add_theme_font_size_override("font_size", 18)
-	_resources.modulate = Color(1, 1, 1, 0.85)
-	box.add_child(_resources)
-	var choose := Label.new()
-	choose.text = "Välj en uppgradering:"
-	choose.add_theme_font_size_override("font_size", 18)
-	box.add_child(choose)
+	box.add_child(UiTheme.menu_title("Hamnen", "harbor", UiTheme.MATCHA))
+	# Förrådet och materialen som ikoner med antal
+	var res_panel := PanelContainer.new()
+	var res_style := UiTheme.badge_style(Color(UiTheme.BUTTON, 0.7), UiTheme.RADIUS)
+	res_style.set_content_margin_all(12 * UiTheme.S)
+	res_panel.add_theme_stylebox_override("panel", res_style)
+	box.add_child(res_panel)
+	_resources = HBoxContainer.new()
+	_resources.alignment = BoxContainer.ALIGNMENT_CENTER
+	_resources.add_theme_constant_override("separation", int(22 * UiTheme.S))
+	res_panel.add_child(_resources)
+	box.add_child(UiTheme.label("Välj en uppgradering", "bold", 18, UiTheme.TEXT2))
 	_offer_box = VBoxContainer.new()
-	_offer_box.add_theme_constant_override("separation", 10)
+	_offer_box.add_theme_constant_override("separation", int(8 * UiTheme.S))
 	box.add_child(_offer_box)
 	_close_button = Button.new()
 	_close_button.text = "Lämna hamnen"
-	_close_button.custom_minimum_size = Vector2(460, 46)
-	_close_button.add_theme_font_size_override("font_size", 19)
+	_close_button.custom_minimum_size = Vector2(460, 42)
 	_close_button.pressed.connect(close)
 	box.add_child(_close_button)
 	_hints = HBoxContainer.new()
@@ -114,15 +102,17 @@ func _refresh() -> void:
 		child.queue_free()
 		_offer_box.remove_child(child)
 
-	_resources.text = "Förråd: %s   ·   Material: %s, %s" % [
-		Game.describe("treasure", Game.storage.treasure),
-		Game.describe("plank", Game.materials.plank),
-		Game.describe("wreck", Game.materials.wreck)]
+	for child in _resources.get_children():
+		child.queue_free()
+	# Förrådet (allt som lämnats in) och materialen ombord
+	for kind in Game.storage:
+		if kind == "treasure" or Game.storage[kind] > 0:
+			_resources.add_child(UiTheme.icon_count(kind, Game.storage[kind], UiTheme.ITEM_COLORS.get(kind, UiTheme.TARO)))
+	_resources.add_child(UiTheme.icon_count("plank", Game.materials.plank, UiTheme.PLANK))
+	_resources.add_child(UiTheme.icon_count("wreck", Game.materials.wreck, UiTheme.WRECK))
 
 	if Game.offers.is_empty():
-		var done := Label.new()
-		done.text = "Alla uppgraderingar är köpta!"
-		_offer_box.add_child(done)
+		_offer_box.add_child(UiTheme.label("Alla uppgraderingar är köpta!", "bold", 18, UiTheme.GOLD))
 	for id in Game.offers:
 		_offer_box.add_child(_offer_button(id))
 	_refresh_hints()
@@ -151,8 +141,8 @@ func _offer_button(id: String) -> Button:
 		info.name, level, level + 1, info.desc, ", ".join(parts),
 		"" if affordable else "   (räcker inte)"]
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(460, 92)
-	button.add_theme_font_size_override("font_size", 18)
+	button.custom_minimum_size = Vector2(460, 76)
+	button.add_theme_font_size_override("font_size", int(18 * UiTheme.S * 1.1))
 	button.disabled = not affordable
 	button.focus_mode = Control.FOCUS_ALL  # går att markera även om man inte har råd
 	button.pressed.connect(_on_buy.bind(id))
@@ -171,6 +161,4 @@ func _refresh_hints() -> void:
 	var rows := [["cross", ""], ["circle", ""]] if Game.using_gamepad else [["key", "Enter"], ["key", "Esc"]]
 	for i in 2:
 		_hints.add_child(ButtonGlyph.make(rows[i][0], rows[i][1]))
-		var l := Label.new()
-		l.text = ["  Köp   ", "  Lämna hamnen"][i]
-		_hints.add_child(l)
+		_hints.add_child(UiTheme.label(["  Köp     ", "  Lämna hamnen"][i], "bold", 16, UiTheme.TEXT2))

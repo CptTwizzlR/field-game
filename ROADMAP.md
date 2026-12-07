@@ -96,7 +96,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 69** · Pace 24 · Steg 6 – Last, material och kanoner
 - [x] **Next 70** · Pace 24 · Steg 7 – Minikartan
 - [x] **Next 71** · Pace 24 · Steg 8 – Uppmaning och belöning
-- [ ] **Next 72** · Pace 24 · Steg 9 – Menyerna i samma stil
+- [x] **Next 72** · Pace 24 · Steg 9 – Menyerna i samma stil
 - [ ] **Next 73** · Pace 24 · Steg 10 – Diskret och skalbar
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
@@ -607,7 +607,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 6 – Last, material och kanoner: nere i mitten, tre paneler: lasten som rutor med ikoner (tomma platser streckade), material med ikoner och siffror, och kanonerna L2/R2 som ringar som fylls under omladdningen.
 - [x] Steg 7 – Minikartan: rund, nere till höger, med tjock mörk ram och etiketten "M – stor karta". Lämna plats för en ring runt kartan (eftersökt-mätaren i Pace 21).
 - [x] Steg 8 – Uppmaning och belöning: i mitten: knappsymbolen inuti förloppsringen (guld) med kort text bredvid, och belöningstext som flyger upp i guld (t.ex. "+2 skatter!").
-- [ ] Steg 9 – Menyerna i samma stil: pausmenyn, hamnmenyn, startskärmen *Välj din Dumpling* och stora kartan.
+- [x] Steg 9 – Menyerna i samma stil: pausmenyn, hamnmenyn, startskärmen *Välj din Dumpling* och stora kartan.
 - [ ] Steg 10 – Diskret och skalbar: allt utom kompass och minikarta tonas ned när inget händer och fram när något ändras; HUD:en skalar i små webbläsarfönster och fungerar med både tangentbord och handkontroll. Gamla HUD-kod som inte används tas bort.
 
 ---
@@ -922,3 +922,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 69 · Pace 24 steg 6 – Tre paneler nere i mitten (scripts/hud_cargo.gd): Last med antal (3 / 5) och en ruta per plats – fylld med sakens ikon i dess färg (skatt guld, cargo taro), tomma platser streckade, rutorna blir mindre om lastrummet är stort och den nya saken studsar; Material med plank- och vrakdelsikon och antal; Kanoner som två ringar som fylls i blått under omladdningen (L2/R2 på handkontroll, Q/E på tangentbord, persika om kanonsidan är borta). Raderna i statuspanelen är borta (förrådet syns som förut i hamnmenyn). Uppmaningarna ligger nu ovanför panelerna.
 - 2026-12-07 – Next 70 · Pace 24 steg 7 – Minikartan är rund nere till höger (230 px i mockupen), med tjock mörk ram, skugga och ett guldigt N. Kartbilden ritas som en rund solfjäder av trianglar; fiender, hamnöns ring och hamnpilen hålls innanför cirkeln. En bricka över kartans nederkant visar "M – stor karta" (Create på handkontroll) och byter när man byter kontroll. Runt kartan finns 14 px luft för eftersökt-ringen i Pace 21.
 - 2026-12-07 – Next 71 · Pace 24 steg 8 – Ny bricka i mitten (scripts/hud_center.gd) ersätter hamnuppmaningen och grävringen: knappsymbolen (F / ✕) sitter inuti en ring som fylls i guld medan man håller in, med kort text bredvid ("Öppna hamnen", "Håll för att gräva/fiska"); utan knapp visas en ikon i ringen ("Stanna för att gräva", "Kör upp på land", "Lägg dig över vraket"). Belöningar flyger upp i guld ovanför brickan: allt som plockas upp ("+1 skatt, +3 plankor!") och inlämningen ("Inlämnat: 2 skatter!").
+- 2026-12-07 – Next 72 · Pace 24 steg 9 – Pausmenyn, hamnmenyn, startskärmen och stora kartan har samma stil som HUD:en: plommonfärgad slöja bakom, stor rundad panel med tunn kant, titel i Fredoka med ikonbricka (UiTheme.menu_dim/menu_panel/menu_title). Hamnmenyn visar förrådet och materialen som ikoner med antal (skatt, cargo, plankor, vrakdelar) och är kompaktare; den hamnade dessutom i övre vänstra hörnet utan mörkläggning (fick storleken noll) – nu ligger den i mitten. Startskärmen har en guldig Segla iväg!-knapp. Stora kartan har tjock rundad ram och förklaringen på en egen panel.
