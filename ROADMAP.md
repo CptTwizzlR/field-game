@@ -88,6 +88,16 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 61** · Pace 23 · Steg 4 – Grodor
 - [ ] **Next 62** · Pace 23 · Steg 5 – Utplacering
 - [ ] **Next 63** · Pace 23 · Steg 6 – Barnvänlig sjunkning
+- [ ] **Next 64** · Pace 24 · Steg 1 – HUD-tema
+- [ ] **Next 65** · Pace 24 · Steg 2 – Ikoner
+- [ ] **Next 66** · Pace 24 · Steg 3 – Mål-rutan
+- [ ] **Next 67** · Pace 24 · Steg 4 – Kompassen
+- [ ] **Next 68** · Pace 24 · Steg 5 – Statuspanelen
+- [ ] **Next 69** · Pace 24 · Steg 6 – Last, material och kanoner
+- [ ] **Next 70** · Pace 24 · Steg 7 – Minikartan
+- [ ] **Next 71** · Pace 24 · Steg 8 – Uppmaning och belöning
+- [ ] **Next 72** · Pace 24 · Steg 9 – Menyerna i samma stil
+- [ ] **Next 73** · Pace 24 · Steg 10 – Diskret och skalbar
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -537,7 +547,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [ ] Steg 1 – Mål-system – ett aktivt mål i taget (närmaste skatt om inget annat är valt) visas uppe till vänster med ikon och avstånd, och som markör på kompass och minikarta.
 - [ ] Steg 2 – Mjuk start – första skatten ligger nära hamnön, de första piraterna nära ön är level 1, och första uppgraderingen har man råd med efter första inlämningen.
 - [ ] Steg 3 – Mer skatt = fler fiender – ett "eftersökt"-värde som stiger med antalet skatter i lasten: pirater dyker upp oftare, i fler skepp, med högre level och jagar längre. Värdena i balansfilen.
-- [ ] Steg 4 – Eftersökt syns i HUD:en – en liten mätare och fler röda prickar på minikartan när trycket ökar.
+- [ ] Steg 4 – Eftersökt syns i HUD:en – en ring runt minikartan som blir allt rödare, och fler röda prickar på minikartan när trycket ökar.
 - [ ] Steg 5 – Hamnön nollställer – vid inlämning nollställs eftersökt och fienderna släpper jakten och vänder om.
 - [ ] Steg 6 – Belöningar – studs och "+1" som flyger mot lastrummet vid upplockning, liten fest vid inlämning (konfetti, siffror som räknas upp), och det man har råd med lyser i hamnmenyn.
 - [ ] Steg 7 – Knappsymbolen bara när den behövs – uppmaningar visas vid saken och försvinner sedan; rensa bort onödig text i HUD:en.
@@ -573,6 +583,32 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [ ] Steg 4 – Grodor – långsamma men tåliga, och kan hoppa mellan land och vatten.
 - [ ] Steg 5 – Utplacering – blandade sorter, mest nära hamnön och mellan factions områden; svårare sorter och högre level längre ut.
 - [ ] Steg 6 – Barnvänlig sjunkning – när ett skepp sjunker hoppar besättningen i en livbåt och paddlar iväg; ingen dör.
+
+---
+
+## Pace 24 – Ny HUD (Dumpling-stil) 📝 Planerad
+**Mål:** En helt ny, fräsch och sammanhållen HUD i mysig Dumpling-stil – runda, mjuka paneler, pastellfärger mot mörk botten, lekfullt typsnitt.
+**Klart när:** Spelskärmen ser ut som Ottos godkända mockup ("Field Game – HUD-mockup" i Claude), och menyerna har samma stil.
+
+> **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Gör den här Pacen **före Pace 21–22**, så att nya HUD-delar byggs direkt i den nya stilen.
+
+**Stilguide (från den godkända mockupen):**
+- Paneler: mörk plommon `#241E36` (ca 90 % täckning), hörn 26–30 px, en mjuk skugga rakt nedåt (0, 6–8 px, svart 25 %).
+- Text: deg `#FFF4E0`; sekundär text `#CFC6E6`.
+- Accenter: skatt/guld `#F6C453`, skrov/persika `#FFB4A2`, hel/hamnön/matcha `#A8D5A2`, cargo/taro `#C3B1E1`, kanoner/blå `#8EC5FF`, plankor `#E8C9A0`.
+- Typsnitt: **Fredoka** (600–700) för siffror och rubriker, **Nunito** (700–800) för text.
+- Placering: mål uppe till vänster, kompass uppe i mitten, status nere till vänster, last/material/kanoner nere i mitten, rund minikarta nere till höger, uppmaningar i mitten.
+
+- [ ] Steg 1 – HUD-tema: ett gemensamt Godot-Theme plus konstanter (en fil) med färger, typsnitt, hörn, skuggor och animationer (studs, tona in/ut) som all HUD använder. Lägg in typsnitten Fredoka och Nunito (Google Fonts, OFL-licens) i `assets/fonts/`.
+- [ ] Steg 2 – Ikoner: enkla, rundade linjeikoner för skatt, tunna, låda, plankor, vrakdelar, hamnen, skrov och kanon i `assets/ui/`.
+- [ ] Steg 3 – Mål-rutan: uppe till vänster: ikon i rund guldbricka, ordet "Mål", kort text och avstånd. Förbereds för mål-systemet i Pace 21.
+- [ ] Steg 4 – Kompassen: uppe i mitten som en rundad list; markörer i runda brickor (skatt = guld, hamnön = matcha).
+- [ ] Steg 5 – Statuspanelen: nere till vänster: kaptenens Dumpling i den färg spelaren valt, skrovmätare (persika), skeppsdelarnas skick som små etiketter (matcha = hel, guld = skadad, persika = borta) och farten stort i km/h.
+- [ ] Steg 6 – Last, material och kanoner: nere i mitten, tre paneler: lasten som rutor med ikoner (tomma platser streckade), material med ikoner och siffror, och kanonerna L2/R2 som ringar som fylls under omladdningen.
+- [ ] Steg 7 – Minikartan: rund, nere till höger, med tjock mörk ram och etiketten "M – stor karta". Lämna plats för en ring runt kartan (eftersökt-mätaren i Pace 21).
+- [ ] Steg 8 – Uppmaning och belöning: i mitten: knappsymbolen inuti förloppsringen (guld) med kort text bredvid, och belöningstext som flyger upp i guld (t.ex. "+2 skatter!").
+- [ ] Steg 9 – Menyerna i samma stil: pausmenyn, hamnmenyn, startskärmen *Välj din Dumpling* och stora kartan.
+- [ ] Steg 10 – Diskret och skalbar: allt utom kompass och minikarta tonas ned när inget händer och fram när något ändras; HUD:en skalar i små webbläsarfönster och fungerar med både tangentbord och handkontroll. Gamla HUD-kod som inte används tas bort.
 
 ---
 
@@ -669,6 +705,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Skeppet lägre ned i bilden och kameran går att tilta (Pace 15)
 
 ### Karta / HUD
+- 🔴 Ny HUD i Dumpling-stil – tema, ikoner, alla paneler och menyer (Pace 24)
 - 🟢 Minikarta och stor karta med markörer (Pace 8)
 - 🟢 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
 - 🟢 Kompass/pil mot hamnen (Pace 8)
@@ -876,3 +913,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 16 · Pace 16 steg 5 – Tangentbord: håll in Q (vänster) eller E (höger) så växer siktet jämnt ut från skeppet (från 5 m till 35 m på 1,5 s, Balance.AIM_KEY_GROW_SECONDS) och släpp för att skjuta – samma sikte som på kontrollen. Ett kort tryck skjuter alltså nära. Q/E-siktet glider inte efter (det växer redan jämnt), så ringen visar exakt var kulorna landar; avtryckarnas sikte glider fortfarande mjukt efter trycket. Musen har ingen egen kanonknapp (höger musknapp vrider kameran) – säg till om du vill ha det.
 - 2026-12-06 – Next 17 · Pace 16 steg 6 – Styrningsrutan i HUD:en visar den nya layouten: handkontroll R1/L1 = gas / broms, back och L2/R2 = "Håll: sikta bredsida (tryck hårdare = längre) – släpp: skjut"; tangentbord Q/E = "Håll: sikta bredsida vänster / höger – släpp: skjut". Alla steg i Pace 16 är klara – väntar på Ottos test.
 - 2026-12-07 – Planering – Släppt från Väntande: Grundloopen (Pace 21), Quest-systemet (Pace 22), Piraterna (Pace 23), målgrupp barn (Visionen + CLAUDE.md) och factions namn/färger (Pace 7). Next 43–63.
+- 2026-12-07 – Planering – Släppt från Väntande: Ny HUD i Dumpling-stil (Pace 24, Next 64–73) – mockupen godkänd av Otto. Görs före Pace 21–22.
