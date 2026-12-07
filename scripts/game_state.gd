@@ -24,6 +24,7 @@ signal wanted_changed(wanted: float)   ## Eftersökt ändrades (Pace 21 steg 3)
 signal quests_changed                  ## Ett uppdrag togs, klarades eller ändrades (Pace 22)
 signal quest_completed(id: String)     ## Ett uppdrag klarades (Pace 22 steg 4–6)
 signal lighthouses_changed             ## En fyr tändes (Pace 25)
+signal lighthouse_lit(id: String)      ## Spelaren tände en fyr (drömsynen visas, steg 6)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
@@ -161,6 +162,8 @@ func light_lighthouse(id: String, free := true) -> bool:
 		inventory_changed.emit()
 	lighthouses_lit.append(id)
 	lighthouses_changed.emit()
+	if not free:
+		lighthouse_lit.emit(id)
 	if not free and not OS.get_cmdline_user_args().has("--no-save"):
 		SaveGame.save(self)
 	return true

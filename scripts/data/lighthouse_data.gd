@@ -12,3 +12,7 @@ extends Resource
 @export var distance := 300.0    ## Avstånd (m) från hamnön
 @export var cost_step := 0       ## Hur mycket dimglas: index i Balance.LIGHTHOUSE_DIMGLASS
 @export var order := 0           ## Ordning i listor (lägst först)
+## Drömsynen när fyren tänds (steg 6): riktiga bilder när de finns, annars ritade
+## platshållare efter motiven ("boat", "bear", "notes", "top", "moon", "star").
+@export var dream_images: Array[Texture2D] = []
+@export var dream_motifs: Array[String] = []

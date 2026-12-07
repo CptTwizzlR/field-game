@@ -11,3 +11,4 @@ angle = -0.15
 distance = 470.0
 cost_step = 2
 order = 3
+dream_motifs = Array[String](["top", "boat", "star"])

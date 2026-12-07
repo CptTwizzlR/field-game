@@ -17,8 +17,11 @@ const BigMapScript := preload("res://scripts/big_map.gd")
 const CompassScript := preload("res://scripts/compass.gd")
 const HudGoalScript := preload("res://scripts/hud_goal.gd")
 const LogbookScript := preload("res://scripts/logbook.gd")
+const DreamVisionScript := preload("res://scripts/dream_vision.gd")
+var _dream: Control  ## Drömsynen när en fyr tänds (Pace 25 steg 6)
 var _logbook: Control  ## Loggboken (Pace 22 steg 8)
 var _logbook_from_pause := false
+const DREAM_DELAY := 1.6  ## Sekunder från att fyren tänds tills drömsynen börjar
 var _goal: PanelContainer  ## Mål-rutan uppe till vänster (Pace 24 steg 3)
 
 ## Sätts av main.gd innan HUD:en läggs till.
@@ -95,6 +98,15 @@ func _ready() -> void:
 	_build_big_map()
 	_logbook = LogbookScript.new()
 	add_child(_logbook)
+	_dream = DreamVisionScript.new()
+	add_child(_dream)
+	_dream.finished.connect(_update_prompt)
+	# En stund efter att fyren tänts (så att man hinner se ljuset) kommer drömsynen
+	Game.lighthouse_lit.connect(func(id: String) -> void:
+		_center.hide_prompt()
+		get_tree().create_timer(DREAM_DELAY, false).timeout.connect(func() -> void:
+			if not _dream.is_playing():
+				_dream.play(GameData.lighthouse(id))))
 	_logbook.closed.connect(func() -> void:
 		if _logbook_from_pause:
 			_pause_root.visible = true
@@ -135,7 +147,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _harbor_menu.is_open() or _big_map.is_open() or _logbook.is_open():
+	if _harbor_menu.is_open() or _big_map.is_open() or _logbook.is_open() or _dream.is_playing():
 		return  # menyn/kartan/loggboken sköter sig själv
 	if event.is_action_pressed("logbook") and not get_tree().paused:
 		open_logbook()
