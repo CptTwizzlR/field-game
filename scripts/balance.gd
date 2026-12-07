@@ -160,6 +160,10 @@ const AREA_ORDER := ["yellow", "blue", "red", "green"]  ## Områdena medsols fr�
 const LIGHTHOUSE_REACH := 9.0          ## Så nära fyren (m) man måste vara för att tända den
 const LIGHTHOUSE_HOLD_SECONDS := 1.6   ## Hur länge man håller in Interagera för att tända
 const LIGHTHOUSE_SWEEP_SPEED := 0.6    ## Ljusets varv per … (rad/s) när fyren är tänd
+const FOG_CLEAR_RADIUS := Vector2(70, 160)  ## Dimman runt en tänd fyr: helt tunn inom x m, vanlig bortom y m
+const FOG_CLEAR_AMOUNT := 0.75     ## Hur mycket en tänd fyr lättar dimman (0–1)
+const FOG_AREA_CLEAR := 0.6        ## Hela området när alla dess fyrar är tända (0–1)
+const FOG_CLEAR_END := 1.7         ## Lättad dimma når så här mycket längre bort (gånger)
 const SMOR_GUARDS_PER_LIGHTHOUSE := 2   ## Smörets skepp som vaktar varje släckt fyr
 const SMOR_DIFFICULTY := 0.15           ## Smör är lätt (0 = lätt, 1 = svår)
 const SMOR_GUARD_RADIUS := 40.0         ## Hur långt från fyren de patrullerar (m)

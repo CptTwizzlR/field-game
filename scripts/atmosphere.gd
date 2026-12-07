@@ -79,7 +79,37 @@ func _mood_at(pos: Vector3) -> Dictionary:
 			mood = _mix(mood, MOODS[world.BIOME_KEYS[i]], w[i] / acc)
 	# Ute på öppet vatten tar havets stämning över
 	var sea := 1.0 - smoothstep(-3.0, 0.0, world.height_at(pos.x, pos.z))
-	return _mix(mood, MOODS.sea, sea * 0.7)
+	mood = _mix(mood, MOODS.sea, sea * 0.7)
+	return _clear_fog(mood, clear_at(Vector2(pos.x, pos.z)))
+
+
+## Hur mycket Drömmarens dimma har lättat i en punkt (Pace 25 steg 5), 0–1: nära en tänd
+## fyr, och i ett helt område när alla dess fyrar är tända.
+func clear_at(p: Vector2) -> float:
+	var lh = get_tree().get_first_node_in_group("lighthouses") if is_inside_tree() else null
+	if lh == null:
+		return 0.0
+	var clear := 0.0
+	for id in Game.lighthouses_lit:
+		if lh.spots.has(id):
+			var d: float = p.distance_to(lh.spots[id])
+			clear = maxf(clear, Balance.FOG_CLEAR_AMOUNT * (1.0 - smoothstep(Balance.FOG_CLEAR_RADIUS.x, Balance.FOG_CLEAR_RADIUS.y, d)))
+	var area: String = lh.area_at(p)
+	if lh.area_lit(area):
+		clear = maxf(clear, Balance.FOG_AREA_CLEAR)
+	return clear
+
+
+## Lättad dimma: når längre bort och blir ljusare och varmare, solen lite starkare.
+func _clear_fog(mood: Dictionary, clear: float) -> Dictionary:
+	if clear <= 0.0:
+		return mood
+	var m := mood.duplicate()
+	m.begin = mood.begin * lerpf(1.0, Balance.FOG_CLEAR_END, clear)
+	m.end = mood.end * lerpf(1.0, Balance.FOG_CLEAR_END, clear)
+	m.fog = (mood.fog as Color).lerp(Color(0.86, 0.86, 0.8), clear * 0.5)
+	m.energy = mood.energy + 0.12 * clear
+	return m
 
 
 func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:

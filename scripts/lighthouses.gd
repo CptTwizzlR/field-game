@@ -123,6 +123,17 @@ func _process(delta: float) -> void:
 		spawn_guards()
 
 
+## true när alla fyrar i ett område är tända (då lättar dimman i hela området).
+func area_lit(area: String) -> bool:
+	var any := false
+	for lh: LighthouseData in GameData.lighthouses():
+		if lh.area == area:
+			any = true
+			if not Game.lighthouses_lit.has(lh.id):
+				return false
+	return any
+
+
 func is_open(lh: LighthouseData) -> bool:
 	return Balance.LIGHTHOUSE_OPEN_AREAS.has(lh.area)
 

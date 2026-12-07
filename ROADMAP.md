@@ -102,7 +102,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 75** · Pace 25 · Steg 2 – Dimglas
 - [x] **Next 76** · Pace 25 · Steg 3 – Smörets skepp
 - [x] **Next 77** · Pace 25 · Steg 4 – Tända en fyr
-- [ ] **Next 78** · Pace 25 · Steg 5 – Dimman lättar
+- [x] **Next 78** · Pace 25 · Steg 5 – Dimman lättar
 - [ ] **Next 79** · Pace 25 · Steg 6 – Drömsyn
 - [ ] **Next 80** · Pace 25 · Steg 7 – Drömskärvor
 - [ ] **Next 81** · Pace 25 · Steg 8 – Main questen i mål-systemet
@@ -640,7 +640,7 @@ leksaker och sånger – mest mysigt, lite sorgset. Barnspel: kusligt men inte l
 - [x] Steg 2 – Dimglas: ett nytt, glödande material som syns i materialpanelen i HUD:en. Dimglas kommer **aldrig** från vanliga skatter – bara från factions skepp, några speciella uppdrag (steg 9) och senare dimmans varelser.
 - [x] Steg 3 – Smörets skepp: en enkel första version av Smör-factionen: gula segel och smörpaket som besättning, patrullerar Smörets område och vaktar fyrarna, och släpper dimglas när de sänks. (Hela factions-systemet kommer i Pace 7.)
 - [x] Steg 4 – Tända en fyr: åk fram till fyren och håll in Interagera (F/✕) – har man tillräckligt med dimglas (3 för den första, fler senare; värden i balansfilen) tänds fyren med ett ljus som sveper över havet.
-- [ ] Steg 5 – Dimman lättar: runt en tänd fyr blir dimman tunnare; när alla 4 fyrar i Smörets område är tända lättar dimman i hela området.
+- [x] Steg 5 – Dimman lättar: runt en tänd fyr blir dimman tunnare; när alla 4 fyrar i Smörets område är tända lättar dimman i hela området.
 - [ ] Steg 6 – Drömsyn: när en fyr tänds visas en kort, tyst drömsyn – några sekunder av bilder, ingen text att läsa. Platshållarbilder tills vidare.
 - [ ] Steg 7 – Drömskärvor: små glödande skärvor man ibland (sällan) hittar när man gräver eller fiskar. De fyller i en stor pusselbild i loggboken. (Inte samma sak som dimglas.)
 - [ ] Steg 8 – Main questen i mål-systemet: questen pekar ut nästa fyr som mål (mål-systemet från Pace 21, uppdragen från Pace 22), och kartan visar tända fyrar som lysande punkter, släckta som grå och räknaren "0 / 16".
@@ -982,3 +982,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 75 · Pace 25 steg 2 – Dimglas är ett nytt material (data/items/dimglass.tres): det syns i HUD:ens materialpanel med en ny glödande ikon (dimglass, turkos UiTheme.DIM) som pulserar mjukt, i hamnmenyns förråd, och som drop är det en glödande, genomskinlig kristall med turkos ljuspelare. Det tar ingen plats i lastrummet och sparas med de andra materialen. Dimglas kommer aldrig från vanliga skatter eller vanliga pirater – bara från factions skepp (steg 3), dimuppdrag (steg 9) och senare dimmans varelser.
 - 2026-12-07 – Next 76 · Pace 25 steg 3 – Smörets skepp: ny fiendetyp data/enemies/smor.tres (gula segel, ljust skrov, besättning = smörpaket, faction = yellow). EnemyTypeData fick crew och faction, enemy_ship.gd set_type(), och dumpling_crew.gd kan bygga smörpaket (gult block med vitt pappersomslag och ansikte). Två Smörskepp (Balance.SMOR_GUARDS_PER_LIGHTHOUSE, lätta: SMOR_DIFFICULTY) vaktar varje släckt fyr och patrullerar runt den; de syns i gult på minikartan. En sänkt vakt ersätts efter SMOR_RESPAWN_SECONDS (inte mitt framför spelaren), men inte vid en tänd fyr. Ett sänkt Smörskepp släpper 1–2 dimglas (SMOR_DIMGLASS_DROP) utöver det vanliga; vanliga pirater släpper aldrig dimglas.
 - 2026-12-07 – Next 77 · Pace 25 steg 4 – Tända en fyr: kör fram till en släckt fyr (inom LIGHTHOUSE_REACH) och håll in Interagera (F/✕) i LIGHTHOUSE_HOLD_SECONDS. Uppmaningen sitter ovanför fyren: räcker dimglaset visar den knappen och en ring som fylls; annars dimglasikonen och hur mycket man har av vad som krävs (t.ex. 1 / 3). Kostnaden står i Balance.LIGHTHOUSE_DIMGLASS (3, 4, 5, 6 – fyrens dimglassteg i datan). När fyren tänds dras dimglaset, handkontrollen vibrerar, lyktan lyser och två mjuka ljuskäglor växer fram och sveper runt över havet (LIGHTHOUSE_SWEEP_SPEED), med ett varmt sken runt lyktan. Släpper man börjar ringen om. Tänd fyr sparas direkt.
+- 2026-12-07 – Next 78 · Pace 25 steg 5 – Dimman lättar: atmosphere.gd räknar ut hur mycket Drömmarens dimma har lättat där skeppet är (clear_at). Runt en tänd fyr (helt inom FOG_CLEAR_RADIUS.x, mjukt ut till .y) når dimman längre bort (upp till FOG_CLEAR_END gånger), blir ljusare och varmare och solen lyser lite starkare. När alla 4 fyrar i ett område är tända (lighthouses.gd area_lit) lättar dimman i hela området (FOG_AREA_CLEAR). Övergången är mjuk, som mellan biomerna. Andra områden påverkas inte.
