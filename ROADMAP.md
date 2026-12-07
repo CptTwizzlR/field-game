@@ -89,7 +89,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 62** · Pace 23 · Steg 5 – Utplacering
 - [ ] **Next 63** · Pace 23 · Steg 6 – Barnvänlig sjunkning
 - [x] **Next 64** · Pace 24 · Steg 1 – HUD-tema
-- [ ] **Next 65** · Pace 24 · Steg 2 – Ikoner
+- [x] **Next 65** · Pace 24 · Steg 2 – Ikoner
 - [ ] **Next 66** · Pace 24 · Steg 3 – Mål-rutan
 - [ ] **Next 67** · Pace 24 · Steg 4 – Kompassen
 - [ ] **Next 68** · Pace 24 · Steg 5 – Statuspanelen
@@ -600,7 +600,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - Placering: mål uppe till vänster, kompass uppe i mitten, status nere till vänster, last/material/kanoner nere i mitten, rund minikarta nere till höger, uppmaningar i mitten.
 
 - [x] Steg 1 – HUD-tema: ett gemensamt Godot-Theme plus konstanter (en fil) med färger, typsnitt, hörn, skuggor och animationer (studs, tona in/ut) som all HUD använder. Lägg in typsnitten Fredoka och Nunito (Google Fonts, OFL-licens) i `assets/fonts/`.
-- [ ] Steg 2 – Ikoner: enkla, rundade linjeikoner för skatt, tunna, låda, plankor, vrakdelar, hamnen, skrov och kanon i `assets/ui/`.
+- [x] Steg 2 – Ikoner: enkla, rundade linjeikoner för skatt, tunna, låda, plankor, vrakdelar, hamnen, skrov och kanon i `assets/ui/`.
 - [ ] Steg 3 – Mål-rutan: uppe till vänster: ikon i rund guldbricka, ordet "Mål", kort text och avstånd. Förbereds för mål-systemet i Pace 21.
 - [ ] Steg 4 – Kompassen: uppe i mitten som en rundad list; markörer i runda brickor (skatt = guld, hamnön = matcha).
 - [ ] Steg 5 – Statuspanelen: nere till vänster: kaptenens Dumpling i den färg spelaren valt, skrovmätare (persika), skeppsdelarnas skick som små etiketter (matcha = hel, guld = skadad, persika = borta) och farten stort i km/h.
@@ -915,3 +915,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Planering – Släppt från Väntande: Grundloopen (Pace 21), Quest-systemet (Pace 22), Piraterna (Pace 23), målgrupp barn (Visionen + CLAUDE.md) och factions namn/färger (Pace 7). Next 43–63.
 - 2026-12-07 – Planering – Släppt från Väntande: Ny HUD i Dumpling-stil (Pace 24, Next 64–73) – mockupen godkänd av Otto. Görs före Pace 21–22.
 - 2026-12-07 – Next 64 · Pace 24 steg 1 – HUD-tema (scripts/ui_theme.gd, klassen UiTheme): mockupens färger (plommonpaneler, deg-text, guld, persika, matcha, taro, blått, plankfärg), typsnitten Fredoka och Nunito (Google Fonts, OFL-licens, i assets/fonts/ med licensfilerna), rundade paneler med mjuk skugga rakt nedåt, rundade knappar med guldram när de är markerade, mätare och små animationer (studs, tona in/ut). Mockupen är ritad för 1600×900 och spelet är 1280×720, så måtten är skalade 0,8. Dagens HUD, pausmenyn och startskärmen använder redan temat; delarna byggs om i mockupens stil i stegen efter.
+- 2026-12-07 – Next 65 · Pace 24 steg 2 – Ikoner: nio rundade linjeikoner i mockupens stil i assets/ui/ – skatt, tunna, låda, säck, plankor, vrakdelar, hamnen, skrov och kanon. De är vita och färgas där de används (skatt guld, cargo taro, plankor och vrakdelar egna färger), importeras i fyrdubbel upplösning så att de är skarpa, och UiTheme har hjälpare för en ikon och för en ikon i en rund färgad bricka. Syns i HUD:en från nästa steg.

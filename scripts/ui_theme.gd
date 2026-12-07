@@ -130,6 +130,46 @@ static func label(text: String, kind: String = "text", size: float = 16.0, color
 	return l
 
 
+# --- Ikoner (Pace 24 steg 2) -----------------------------------------------------
+
+## Rundade linjeikoner i assets/ui/ (vita – färgas med modulate): treasure, barrel, crate, sack,
+## plank, wreck, harbor, hull, cannon.
+const ICONS := ["treasure", "barrel", "crate", "sack", "plank", "wreck", "harbor", "hull", "cannon"]
+
+## Färgen en sak har i HUD:en (skatt guld, cargo taro, plankor och vrakdelar egna färger).
+const ITEM_COLORS := {"treasure": GOLD, "barrel": TARO, "crate": TARO, "sack": TARO,
+		"plank": PLANK, "wreck": WRECK, "harbor": MATCHA, "hull": PEACH, "cannon": BLUE}
+
+
+static func icon(name: String) -> Texture2D:
+	return load("res://assets/ui/%s.svg" % name)
+
+
+## En ikon som nod, i en viss storlek och färg.
+static func icon_rect(name: String, size: float = 26.0, color: Color = DOUGH) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = icon(name)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2.ONE * size * S
+	r.modulate = color
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## En ikon i en rund (eller rundad) färgad bricka, med mörk ikon – som i mockupen.
+static func icon_badge(name: String, color: Color, size: float = 48.0, radius: float = 999.0) -> PanelContainer:
+	var badge := PanelContainer.new()
+	var st := badge_style(color, radius)
+	st.set_content_margin_all(size * S * 0.22)
+	badge.add_theme_stylebox_override("panel", st)
+	badge.custom_minimum_size = Vector2.ONE * size * S
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(icon_rect(name, size * 0.62, color.darkened(0.78)))
+	return badge
+
+
 # --- Animationer --------------------------------------------------------------
 
 ## Liten studs (t.ex. när ett värde ändras).
