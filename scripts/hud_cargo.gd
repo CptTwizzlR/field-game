@@ -11,6 +11,9 @@ var _ring_labels := {}
 var _last_kinds: Array = []
 var cargo_panel: PanelContainer     ## Upplockade saker flyger hit (Pace 21 steg 6)
 var material_panel: PanelContainer
+const MATERIALS := ["plank", "wreck", "dimglass"]  ## Dimglas (Pace 25 steg 2) glöder
+var _dim_icon: Control
+var _time := 0.0
 
 
 func _ready() -> void:
@@ -46,12 +49,14 @@ func _ready() -> void:
 	mrow.add_theme_constant_override("separation", int(14 * S))
 	mrow.custom_minimum_size = Vector2(0, 52 * S)
 	mbox.add_child(mrow)
-	for kind in ["plank", "wreck"]:
+	for kind in MATERIALS:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", int(6 * S))
 		item.add_child(UiTheme.icon_rect(kind, 28.0, UiTheme.ITEM_COLORS[kind]))
 		var n := UiTheme.label("0", "title", 24)
 		item.add_child(n)
+		if kind == "dimglass":
+			_dim_icon = item.get_child(0)  # glöder (pulserar) i _process
 		_mat_labels[kind] = n
 		mrow.add_child(item)
 	# Kanoner
@@ -117,7 +122,7 @@ func _on_inventory_changed() -> void:
 				kinds.append("quest:" + q.id)
 	var capacity := Game.capacity()
 	_cargo_count.text = "%d / %d" % [kinds.size(), capacity]
-	for kind in ["plank", "wreck"]:
+	for kind in MATERIALS:
 		var n: Label = _mat_labels[kind]
 		var text := str(Game.materials.get(kind, 0))
 		if n.text != text:
@@ -164,7 +169,11 @@ func _draw_empty_slot(slot: Control) -> void:
 		slot.draw_arc(r.position + c[0], rad, c[1], c[1] + PI / 2.0, 6, col, w, true)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# Dimglaset glöder: ikonen pulserar mjukt mellan turkos och nästan vitt
+	_time += delta
+	if _dim_icon:
+		_dim_icon.modulate = UiTheme.DIM.lerp(Color(1, 1, 1), 0.35 + 0.35 * sin(_time * 2.4))
 	var ship := get_tree().get_first_node_in_group("player")
 	if ship == null:
 		return

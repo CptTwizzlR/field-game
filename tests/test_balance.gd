@@ -42,8 +42,8 @@ func _initialize() -> void:
 	check("Beskrivningarna som förut (%s)" % ", ".join(descs), descs == ["+20 % toppfart på land och vatten",
 			"+15 % dragkraft", "+12 % svänghastighet och grepp", "+3 platser i lastrummet"])
 	check("Varje uppgradering har en bonus i balansfilen", ups.all(func(u): return Balance.UPGRADE_BONUS.has(u.id)))
-	check("Saker: skatt, 3 cargo, 2 material", GameData.item_ids("treasure") == ["treasure"]
-			and GameData.item_ids("cargo") == ["barrel", "crate", "sack"] and GameData.item_ids("material") == ["plank", "wreck"])
+	check("Saker: skatt, 3 cargo, 3 material (med dimglas)", GameData.item_ids("treasure") == ["treasure"]
+			and GameData.item_ids("cargo") == ["barrel", "crate", "sack"] and GameData.item_ids("material") == ["plank", "wreck", "dimglass"])
 	check("Svenska namn från datafilerna", GameState.describe("crate", 2) == "2 lådor" and GameState.describe("plank", 1) == "1 planka")
 	check("Fiendetypen \"raider\" finns", GameData.enemy_type("raider") != null)
 	var factions := GameData.factions()

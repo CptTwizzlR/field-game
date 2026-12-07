@@ -98,6 +98,26 @@ func _build_model() -> void:
 			for i in 3:
 				var p := _add_box(Vector3(0.25, 0.08, 1.6), Vector3(i * 0.3 - 0.3, 0.06 + i * 0.03, 0), light_wood)
 				p.rotation.y = i * 0.25
+		"dimglass":  # en glödande kristall (Pace 25)
+			var glass := _mat(Color(0.62, 0.9, 0.95, 0.85))
+			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			glass.emission_enabled = true
+			glass.emission = Color(0.55, 0.9, 1.0)
+			glass.emission_energy_multiplier = 1.6
+			var gem := CylinderMesh.new()
+			gem.top_radius = 0.0
+			gem.bottom_radius = 0.3
+			gem.height = 0.5
+			gem.radial_segments = 6
+			gem.material = glass
+			_add_mesh(gem, Vector3(0, 0.6, 0))
+			var low := CylinderMesh.new()
+			low.top_radius = 0.3
+			low.bottom_radius = 0.0
+			low.height = 0.35
+			low.radial_segments = 6
+			low.material = glass
+			_add_mesh(low, Vector3(0, 0.18, 0))
 		"wreck":
 			_add_box(Vector3(0.9, 0.35, 0.6), Vector3(0, 0.2, 0), _mat(Color(0.35, 0.3, 0.27)))
 			var spar := _add_box(Vector3(0.12, 0.12, 1.3), Vector3(0.2, 0.45, 0), iron)

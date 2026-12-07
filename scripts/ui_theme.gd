@@ -18,6 +18,7 @@ const TARO := Color("#C3B1E1")           ## Cargo
 const BLUE := Color("#8EC5FF")           ## Kanoner
 const PLANK := Color("#E8C9A0")          ## Plankor
 const WRECK := Color("#B7C0CC")          ## Vrakdelar
+const DIM := Color("#9FE6EE")            ## Dimglas (Pace 25): glödande, dimmigt turkos
 const DANGER := Color("#FF8A80")         ## Fiender
 const BUTTON := Color("#3A3152")         ## Knappar i menyer
 const BUTTON_HOVER := Color("#4A3F68")
@@ -144,11 +145,11 @@ static func label(text: String, kind: String = "text", size: float = 16.0, color
 ## Rundade linjeikoner i assets/ui/ (vita – färgas med modulate): treasure, barrel, crate, sack,
 ## plank, wreck, harbor, hull, cannon.
 const ICONS := ["treasure", "barrel", "crate", "sack", "plank", "wreck", "harbor", "hull", "cannon",
-		"board", "map", "pin", "check", "exclaim", "book"]
+		"board", "map", "pin", "check", "exclaim", "book", "dimglass"]
 
 ## Färgen en sak har i HUD:en (skatt guld, cargo taro, plankor och vrakdelar egna färger).
 const ITEM_COLORS := {"treasure": GOLD, "barrel": TARO, "crate": TARO, "sack": TARO,
-		"plank": PLANK, "wreck": WRECK, "harbor": MATCHA, "hull": PEACH, "cannon": BLUE}
+		"plank": PLANK, "wreck": WRECK, "dimglass": DIM, "harbor": MATCHA, "hull": PEACH, "cannon": BLUE}
 
 
 static func icon(name: String) -> Texture2D:

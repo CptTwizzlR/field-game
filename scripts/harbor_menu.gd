@@ -137,6 +137,7 @@ func _refresh() -> void:
 			_resources.add_child(UiTheme.icon_count(kind, Game.storage[kind], UiTheme.ITEM_COLORS.get(kind, UiTheme.TARO)))
 	_resources.add_child(UiTheme.icon_count("plank", Game.materials.plank, UiTheme.PLANK))
 	_resources.add_child(UiTheme.icon_count("wreck", Game.materials.wreck, UiTheme.WRECK))
+	_resources.add_child(UiTheme.icon_count("dimglass", Game.materials.dimglass, UiTheme.DIM))
 
 	if Game.offers.is_empty():
 		_offer_box.add_child(UiTheme.label("Alla uppgraderingar är köpta!", "bold", 18, UiTheme.GOLD))
