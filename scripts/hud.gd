@@ -62,8 +62,7 @@ var _controls_tween: Tween
 var _minimap: Control
 var _big_map: Control
 var _compass: Control
-var _hp_bar: ProgressBar
-var _hp_label: Label
+var _last_hp := -1.0
 var _prompt: HBoxContainer
 var _message: Label
 var _message_tween: Tween
@@ -153,7 +152,14 @@ func _panel_style() -> StyleBoxFlat:
 
 func _build_controls_panel() -> void:
 	_controls_panel = PanelContainer.new()
-	_controls_panel.position = Vector2(32, 118) * UiTheme.S  # under mål-rutan
+	# Uppe till höger, så att den inte skymmer mål-rutan eller statuspanelen
+	_controls_panel.anchor_left = 1.0
+	_controls_panel.anchor_right = 1.0
+	_controls_panel.offset_right = -32 * UiTheme.S
+	_controls_panel.offset_top = 104 * UiTheme.S  # under kompassen
+	_controls_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_controls_panel.scale = Vector2.ONE * 0.78  # lite mindre – den visas bara en stund
+	_controls_panel.resized.connect(func() -> void: _controls_panel.pivot_offset = Vector2(_controls_panel.size.x, 0))
 	_controls_panel.add_theme_stylebox_override("panel", _panel_style())
 	_controls_box = VBoxContainer.new()
 	_controls_box.add_theme_constant_override("separation", 5)
@@ -223,8 +229,7 @@ const VALUE_COLOR := UiTheme.DOUGH
 const GOLD := UiTheme.GOLD
 
 var _status: PanelContainer
-var _damage_view: Control
-const DamageViewScript := preload("res://scripts/damage_view.gd")
+const HudStatusScript := preload("res://scripts/hud_status.gd")
 var _values := {}             # rad -> Label med värdet
 var _wake_timer := 0.0
 var _faded := false
@@ -234,58 +239,26 @@ var _last_reload := {-1: 0.0, 1: 0.0}
 ## Allt viktigt samlat i en panel nere till vänster, med samma typsnitt och färger.
 ## Panelen tonas ned när inget händer och fram när något ändras.
 func _build_status() -> void:
-	_status = PanelContainer.new()
-	_status.add_theme_stylebox_override("panel", _panel_style())
+	# Statuspanelen nere till vänster (Pace 24 steg 5): kapten, skrov, delarnas skick och fart
+	_status = HudStatusScript.new()
 	_status.anchor_top = 1.0
 	_status.anchor_bottom = 1.0
-	_status.offset_left = 16
-	_status.offset_bottom = -16
+	_status.offset_left = 32 * UiTheme.S
+	_status.offset_bottom = -32 * UiTheme.S
 	_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
-	_status.add_child(box)
-	# Skrov: namn, värde och mätare
-	var hp_row := HBoxContainer.new()
-	hp_row.add_child(_name_label("Skrov"))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hp_row.add_child(spacer)
-	_hp_label = _value_label(VALUE_COLOR)
-	hp_row.add_child(_hp_label)
-	box.add_child(hp_row)
-	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(300, 12)
-	_hp_bar.show_percentage = false
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.35, 0.8, 0.4)
-	fill.set_corner_radius_all(4)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.15, 0.15, 0.15, 0.9)
-	bg.set_corner_radius_all(4)
-	_hp_bar.add_theme_stylebox_override("fill", fill)
-	_hp_bar.add_theme_stylebox_override("background", bg)
-	box.add_child(_hp_bar)
-	# Övriga rader i ett rutnät: namn | värde
+	add_child(_status)
+	# Last, förråd, material och kanoner ligger tills vidare kvar här (flyttas i steg 6)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 2)
-	# Raderna till vänster, skadeöversikten (skeppets delar) till höger (Pace 17 steg 8)
-	var stats_row := HBoxContainer.new()
-	stats_row.add_theme_constant_override("separation", 12)
-	box.add_child(stats_row)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats_row.add_child(grid)
-	_damage_view = DamageViewScript.new()
-	_damage_view.ship = get_tree().get_first_node_in_group("player")
-	stats_row.add_child(_damage_view)
-	for row in [["speed", "Fart", VALUE_COLOR], ["cargo", "Last", GOLD], ["storage", "Förråd", VALUE_COLOR],
+	_status.extra.add_child(grid)
+	for row in [["cargo", "Last", GOLD], ["storage", "Förråd", VALUE_COLOR],
 			["materials", "Material", VALUE_COLOR], ["cannons", "Kanoner", VALUE_COLOR]]:
 		grid.add_child(_name_label(row[1]))
 		var v := _value_label(row[2])
 		grid.add_child(v)
 		_values[row[0]] = v
-	add_child(_status)
 	_wake()
 
 
@@ -316,9 +289,6 @@ func _wake() -> void:
 func _process_status(delta: float) -> void:
 	var ship := get_tree().get_first_node_in_group("player")
 	if ship and ship.has_method("broadside_reload"):
-		var on_land: bool = ship.ground_factor > 0.0
-		var ground: String = ship._surface.get("name", "–") if on_land else ship._water.get("name", "Vatten")
-		_values.speed.text = "%d km/h  ·  %s" % [roundi(ship.linear_velocity.length() * 3.6), ground]
 		var l: float = ship.broadside_reload(-1)
 		var r: float = ship.broadside_reload(1)
 		var lt := "borta" if ship.parts.is_gone("cannons_left") else _reload_text(l)
@@ -421,19 +391,10 @@ func _build_big_map() -> void:
 	add_child(_big_map)
 
 
-func _on_health_changed(hp: float, max_hp: float) -> void:
-	var old := _hp_bar.value
-	_hp_bar.max_value = max_hp
-	_hp_bar.value = hp
-	_hp_label.text = "%d / %d" % [ceili(hp), int(max_hp)]
-	var f := hp / max_hp
-	var fill: StyleBoxFlat = _hp_bar.get_theme_stylebox("fill")
-	fill.bg_color = Color(0.35, 0.8, 0.4) if f > 0.5 else (Color(0.95, 0.75, 0.2) if f > 0.25 else Color(0.95, 0.3, 0.25))
-	if hp < old:
-		_hp_label.modulate = Color(1, 0.4, 0.4)
-		create_tween().tween_property(_hp_label, "modulate", Color.WHITE, 0.4)
-	if hp != old:
-		_wake()  # tog skada eller lagade skeppet
+func _on_health_changed(hp: float, _max_hp: float) -> void:
+	if hp != _last_hp:
+		_wake()  # tog skada eller lagade skeppet (statuspanelen visar skrovet)
+	_last_hp = hp
 
 
 # --- Uppmaning i hamnen ---------------------------------------------------------
