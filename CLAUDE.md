@@ -30,6 +30,8 @@
 - Bygg i små steg och låt mig testa ofta.
 - Om Godot MCP finns tillgänglig: kör spelet och läs felutskriften efter ändringar.
 - Kommentera koden på svenska.
+- **Spelet är för barn:** inget blod eller grymt våld, kusligt men inte läskigt (inga jump scares), och
+  allt ska gå att förstå utan att läsa – ikoner, pilar och knappsymboler före text.
 - **Bygg rätt:** balanssiffror bara i balansfilen, data (Factions, fiender, cargo, uppgraderingar) i
   `data/` som Resources, all spelpåverkande slump via seedade generatorer, och sparfilen har alltid
   ett versionsnummer – ändras formatet höjs versionen och en migrering läggs till.

@@ -67,6 +67,27 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 40** · Pace 5 · Steg 2 – Dumplings-besättningen som Blender-modeller
 - [ ] **Next 41** · Pace 5 · Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] **Next 42** · Pace 5 · Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
+- [ ] **Next 43** · Pace 21 · Steg 1 – Mål-system
+- [ ] **Next 44** · Pace 21 · Steg 2 – Mjuk start
+- [ ] **Next 45** · Pace 21 · Steg 3 – Mer skatt = fler fiender
+- [ ] **Next 46** · Pace 21 · Steg 4 – Eftersökt syns i HUD:en
+- [ ] **Next 47** · Pace 21 · Steg 5 – Hamnön nollställer
+- [ ] **Next 48** · Pace 21 · Steg 6 – Belöningar
+- [ ] **Next 49** · Pace 21 · Steg 7 – Knappsymbolen bara när den behövs
+- [ ] **Next 50** · Pace 22 · Steg 1 – Uppdragsdata
+- [ ] **Next 51** · Pace 22 · Steg 2 – Anslagstavla i hamnen
+- [ ] **Next 52** · Pace 22 · Steg 3 – Fäst uppdrag
+- [ ] **Next 53** · Pace 22 · Steg 4 – Typ Hitta
+- [ ] **Next 54** · Pace 22 · Steg 5 – Typ Jaga
+- [ ] **Next 55** · Pace 22 · Steg 6 – Typ Leverera
+- [ ] **Next 56** · Pace 22 · Steg 7 – Dumplings på hamnön ger uppdrag
+- [ ] **Next 57** · Pace 22 · Steg 8 – Belöning och loggbok
+- [ ] **Next 58** · Pace 23 · Steg 1 – Fyra piratsorter som data
+- [ ] **Next 59** · Pace 23 · Steg 2 – Katter
+- [ ] **Next 60** · Pace 23 · Steg 3 – Måsar
+- [ ] **Next 61** · Pace 23 · Steg 4 – Grodor
+- [ ] **Next 62** · Pace 23 · Steg 5 – Utplacering
+- [ ] **Next 63** · Pace 23 · Steg 6 – Barnvänlig sjunkning
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -86,6 +107,14 @@ som förut – så träd, stenar, ruiner och hus känns stora. Vanliga fiender (
 Dumplings, medan Factions är djur (t.ex. katter).
 
 **Hemmahamnen:** Spelarens hamn ligger på en egen, ganska liten ö – en trygg fristad.
+
+**Ett spel för barn:** inget blod eller grymt våld (skepp går sönder i plankor och rök, besättningar
+paddlar iväg i en livbåt), kusligt men inte läskigt (stämning och mysterium, inga jump scares), lätt att
+förstå utan att läsa (ikoner, pilar, knappsymboler, korta ord) och snällt mot misstag (att förlora är
+ett bakslag, inte ett straff).
+
+**Fiender:** fyra factions – Smör (gul, lätt), Pingviner (blå), Tvättbjörnar (röd) och Krokodiler
+(grön, svår) – och vanliga pirater av fyra sorter: Dumplings, Katter, Måsar och Grodor.
 
 - Genre/känsla: Fallout och Anno kombinerat, med en touch av Mad Max. Världen ska kännas
   något övergiven.
@@ -237,11 +266,11 @@ balansen är lätt att justera.*
 - [ ] Level styr liv, skotthastighet och skeppets storlek/längd (en tydlig skala, lätt att justera i en tabell)
 - [ ] Fiender skjuter mot spelaren, och högre level skjuter oftare
 - [ ] Drops: besegrade fiender släpper saker, och högre level ger bättre/fler drops
-- [ ] Fyra factions med segelfärg: blå, grön, gul, röd – spelarens skepp har vitt segel
+- [ ] Fyra factions med segelfärg: Smör (gul), Pingviner (blå), Tvättbjörnar (röd), Krokodiler (grön) – spelarens skepp har vitt segel
 - [ ] Fiender placeras ut med blandade levlar och factions (lättare nära hamnen, svårare längre bort)
 - [ ] Varje faction har egna speciella drops (utöver de vanliga), så att det lönar sig att jaga olika factions
 - [ ] Alla factions är fientliga mot spelaren, men factions kan också strida mot varandra när de möts
-- [ ] Varje faction har sin egen djurart som besättning (en faction är katter, de andra andra djur – bestäms senare), med enkla platshållare på däck som kattbesättningen i Pace 13
+- [ ] Varje faction har sin egen besättning: smörpaket, pingviner, tvättbjörnar och krokodiler – med enkla platshållare på däck. Svårighet i ordning: Smör (lätt), Pingviner och Tvättbjörnar (mellan), Krokodiler (svår)
 
 ---
 
@@ -499,6 +528,54 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
+## Pace 21 – Grundloopen 📝 Planerad
+**Mål:** Turen ska vara lätt att greppa utan att läsa: alltid ett mål, mjuk start, ökande tryck med full last och tydliga belöningar.
+**Klart när:** Ett barn kan spela en hel tur – åka ut, ta skatter, välja när det ska vända hem, lämna in och uppgradera – utan att läsa någon text.
+
+> **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Barnspel: inga texter som krävs, inget blod.
+
+- [ ] Steg 1 – Mål-system – ett aktivt mål i taget (närmaste skatt om inget annat är valt) visas uppe till vänster med ikon och avstånd, och som markör på kompass och minikarta.
+- [ ] Steg 2 – Mjuk start – första skatten ligger nära hamnön, de första piraterna nära ön är level 1, och första uppgraderingen har man råd med efter första inlämningen.
+- [ ] Steg 3 – Mer skatt = fler fiender – ett "eftersökt"-värde som stiger med antalet skatter i lasten: pirater dyker upp oftare, i fler skepp, med högre level och jagar längre. Värdena i balansfilen.
+- [ ] Steg 4 – Eftersökt syns i HUD:en – en liten mätare och fler röda prickar på minikartan när trycket ökar.
+- [ ] Steg 5 – Hamnön nollställer – vid inlämning nollställs eftersökt och fienderna släpper jakten och vänder om.
+- [ ] Steg 6 – Belöningar – studs och "+1" som flyger mot lastrummet vid upplockning, liten fest vid inlämning (konfetti, siffror som räknas upp), och det man har råd med lyser i hamnmenyn.
+- [ ] Steg 7 – Knappsymbolen bara när den behövs – uppmaningar visas vid saken och försvinner sedan; rensa bort onödig text i HUD:en.
+
+---
+
+## Pace 22 – Quest-systemet 📝 Planerad
+**Mål:** Side quests som man förstår utan att läsa – varje uppdrag har en ikon och en bild.
+**Klart när:** Otto kan ta ett uppdrag på anslagstavlan, fästa det, följa markören, klara det och få belöningen – för alla tre typerna.
+
+> **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Barnspel: inga texter som krävs, inget blod.
+
+- [ ] Steg 1 – Uppdragsdata – uppdrag som Resources i `data/` (typ, mål, belöning, ikon/bild). Aktiva och klara uppdrag sparas i sparfilen (höj sparversionen och lägg till migrering).
+- [ ] Steg 2 – Anslagstavla i hamnen – bildkort att välja bland, max 3 aktiva uppdrag åt gången.
+- [ ] Steg 3 – Fäst uppdrag – det fästa uppdraget blir målet i mål-systemet (Pace 21) med markör på kompass och karta.
+- [ ] Steg 4 – Typ Hitta – en skattkarta (bild) visar ungefär var man ska gräva.
+- [ ] Steg 5 – Typ Jaga – en viss pirat syns på kartan; sänk den.
+- [ ] Steg 6 – Typ Leverera – frakta cargo från hamnen till någon, t.ex. en Dumpling på en strand.
+- [ ] Steg 7 – Dumplings på hamnön med ett "!" ovanför sig ger också uppdrag.
+- [ ] Steg 8 – Belöning och loggbok – belöningen (skatter, material, delar) ges när uppdraget är klart; en loggbok med bilder visar aktiva och klara uppdrag.
+
+---
+
+## Pace 23 – Piraterna 📝 Planerad
+**Mål:** De vanliga fienderna är pirater av allt möjligt slag – fyra sorter som spelar olika.
+**Klart när:** Otto möter alla fyra piratsorterna och märker att de beter sig olika, och sänkta skepp sjunker på ett barnvänligt sätt.
+
+> **Till Claude Code:** Ett steg per push, testbart på webben efter varje steg. Barnspel: inga texter som krävs, inget blod.
+
+- [ ] Steg 1 – Fyra piratsorter som data – Dumplings, Katter, Måsar och Grodor (besättning, skeppsstil, beteende och värden i `data/`). Dumplings är som i dag (allround).
+- [ ] Steg 2 – Katter – snabba och smidiga skepp.
+- [ ] Steg 3 – Måsar – små skepp som kommer i flock.
+- [ ] Steg 4 – Grodor – långsamma men tåliga, och kan hoppa mellan land och vatten.
+- [ ] Steg 5 – Utplacering – blandade sorter, mest nära hamnön och mellan factions områden; svårare sorter och högre level längre ut.
+- [ ] Steg 6 – Barnvänlig sjunkning – när ett skepp sjunker hoppar besättningen i en livbåt och paddlar iväg; ingen dör.
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -520,6 +597,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 
 ### Mål / Samla
+- 🔴 Mål-system med markör, mjuk start och belöningar (Pace 21)
+- 🔴 Mer skatt i lasten = fler fiender (Pace 21)
+- 🔴 Quests: anslagstavla, Hitta/Jaga/Leverera, loggbok (Pace 22)
 - 🟢 Nedgrävda skatter på land – gräv upp genom att hålla in Interagera (Pace 9)
 - 🟢 Skatter i sjunkna vrak på havsbotten – fiska upp genom att hålla in Interagera (Pace 9)
 - 🟢 Fiender släpper drops: skatter, cargo, plankor/vrakdelar (Pace 4)
@@ -544,6 +624,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
 
 ### Fiender
+- 🔴 Fyra piratsorter: Dumplings, Katter, Måsar, Grodor (Pace 23)
+- 🔴 Barnvänlig sjunkning – besättningen paddlar iväg i en livbåt (Pace 23)
 - 🟢 Piraterna (vanliga fiender) är Dumplings (Pace 19)
 - 🟢 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
 - 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
@@ -793,3 +875,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-06 – Next 15 · Pace 16 steg 4 – Släpp för att skjuta: medan man håller in L2/R2 (Q/E) siktar man, och när man släpper skjuts bredsidan dit siktet pekade. Medan kanonerna laddar om (1,4 s) går siktet inte att få fram, och kanonraden i HUD:en visar hur länge det är kvar ("laddar 0,8 s"). Med en avskjuten kanonsida säger ett tryck fortfarande att kanonerna är borta. Testat med handkontroll (pad_test) och i huvudtestet.
 - 2026-12-06 – Next 16 · Pace 16 steg 5 – Tangentbord: håll in Q (vänster) eller E (höger) så växer siktet jämnt ut från skeppet (från 5 m till 35 m på 1,5 s, Balance.AIM_KEY_GROW_SECONDS) och släpp för att skjuta – samma sikte som på kontrollen. Ett kort tryck skjuter alltså nära. Q/E-siktet glider inte efter (det växer redan jämnt), så ringen visar exakt var kulorna landar; avtryckarnas sikte glider fortfarande mjukt efter trycket. Musen har ingen egen kanonknapp (höger musknapp vrider kameran) – säg till om du vill ha det.
 - 2026-12-06 – Next 17 · Pace 16 steg 6 – Styrningsrutan i HUD:en visar den nya layouten: handkontroll R1/L1 = gas / broms, back och L2/R2 = "Håll: sikta bredsida (tryck hårdare = längre) – släpp: skjut"; tangentbord Q/E = "Håll: sikta bredsida vänster / höger – släpp: skjut". Alla steg i Pace 16 är klara – väntar på Ottos test.
+- 2026-12-07 – Planering – Släppt från Väntande: Grundloopen (Pace 21), Quest-systemet (Pace 22), Piraterna (Pace 23), målgrupp barn (Visionen + CLAUDE.md) och factions namn/färger (Pace 7). Next 43–63.
