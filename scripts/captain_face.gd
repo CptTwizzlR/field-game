@@ -11,6 +11,9 @@ extends Control
 ## Vad kaptenen känner (steg 3): orolig när en fiende är nära eller jagar, rädd en kort stund
 ## när skeppet blir träffat, ledsen när skrovet är lågt och arg en kort stund när man träffar
 ## en fiende som nyss skadade en.
+##
+## Jätteglad (steg 4): när man plockar upp, gräver upp eller fiskar upp en skatt och när man
+## lämnar in i hamnen – stora ögon, öppen mun och ett litet hopp – sedan tillbaka till rätt känsla.
 
 const CrewScript := preload("res://scripts/dumpling_crew.gd")
 
@@ -32,7 +35,7 @@ const MOOD_ORDER := ["happy", "scared", "angry", "sad", "worried", "neutral"]
 ## Ansiktets delar per min:
 ##   eye = ögonens höjd/bredd, brow = ögonbrynens lutning (+ arg, − orolig), brow_a = hur
 ##   mycket ögonbrynen syns, curve = munnens böj (+ leende, − ledsen), mouth_w = munnens
-##   bredd, open = öppen mun, sweat/tear = svettdroppe/tår, shake = darrar, bounce = studsar
+##   bredd, open = öppen mun, sweat/tear = svettdroppe/tår, shake = darrar, bounce = glans i ögonen
 const MOODS := {
 	"neutral": {"eye": Vector2(1.0, 1.0), "brow": 0.0, "brow_a": 0.0, "curve": 1.0, "mouth_w": 1.0, "open": 0.0, "sweat": 0.0, "tear": 0.0, "shake": 0.0, "bounce": 0.0},
 	"worried": {"eye": Vector2(1.0, 1.08), "brow": -0.8, "brow_a": 1.0, "curve": -0.25, "mouth_w": 0.75, "open": 0.0, "sweat": 1.0, "tear": 0.0, "shake": 0.0, "bounce": 0.0},
@@ -49,6 +52,11 @@ const SAD_HP := 0.35             ## Ledsen när skrovet har mindre än så här 
 const ANGRY_TIME := 1.5          ## Sekunder kaptenen är arg
 const ANGRY_MEMORY := 6.0        ## Arg bara om fienden skadade en för högst så här länge sedan (s)
 const WATCH_EVERY := 0.25        ## Hur ofta kaptenen ser sig om efter fiender (s)
+
+# --- Jätteglad (Pace 28 steg 4) ---
+const HAPPY_TIME := 1.8          ## Sekunder kaptenen är jätteglad
+const HOP_TIME := 0.45           ## Hur länge hoppet varar (s)
+const HOP_HEIGHT := 9.0          ## Hur högt den hoppar (bildpunkter, skalas med UiTheme.S)
 
 const EYE := Color("#3A2A20")
 const MOUTH := Color("#7A3328")
@@ -72,6 +80,8 @@ var _face: Dictionary = MOODS.neutral.duplicate()   # ansiktets nuvarande delar 
 var _watch := 0.0         # sekunder tills kaptenen ser sig om efter fiender igen
 var _last_hp := -1.0
 var _enemy_near := false  # vad kaptenen såg senast (skrivs bara när det ändras)
+var _treasure := 0        # skatter ombord senast (fler = en ny skatt)
+var _hop := 0.0           # > 0 medan kaptenen hoppar
 
 
 func _ready() -> void:
@@ -83,7 +93,24 @@ func _ready() -> void:
 	Game.player_hit.connect(func() -> void: feel("scared", SCARED_TIME))
 	Game.health_changed.connect(_on_health_changed)
 	Game.enemy_hit.connect(_on_enemy_hit)
+	Game.inventory_changed.connect(_on_inventory_changed)
+	Game.deposited.connect(func(_summary: String) -> void: cheer())
 	_on_health_changed(Game.hp, Game.max_hp())
+	_treasure = int(Game.onboard.get("treasure", 0))
+
+
+## Jätteglad en stund, med ett litet hopp.
+func cheer() -> void:
+	feel("happy", HAPPY_TIME)
+	_hop = HOP_TIME
+
+
+## En ny skatt ombord (upplockad, uppgrävd eller uppfiskad) gör kaptenen jätteglad.
+func _on_inventory_changed() -> void:
+	var now := int(Game.onboard.get("treasure", 0))
+	if now > _treasure and _time > 1.0:  # inte när ett sparat spel laddas vid start
+		cheer()
+	_treasure = now
 
 
 ## Rädd när skrovet tar skada, ledsen så länge det är lågt.
@@ -146,6 +173,7 @@ func _update_mood() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_hop = maxf(_hop - delta, 0.0)
 	_watch -= delta
 	if _watch <= 0.0:
 		_watch = WATCH_EVERY
@@ -196,12 +224,12 @@ func _draw() -> void:
 	var dough: Color = CrewScript.captain_look(Game.captain).dough
 	var w := size.x
 	var h := size.y
-	# Andas (svag pulsering), gungar lite kring botten, darrar när den är rädd och studsar
-	# när den är glad
+	# Andas (svag pulsering), gungar lite kring botten, darrar när den är rädd och hoppar
+	# när den blir jätteglad
 	var breath := sin(_time * BREATH_SPEED) * BREATH_AMOUNT
 	var sway := sin(_time * SWAY_SPEED) * SWAY_ANGLE
 	var shake: float = sin(_time * 47.0) * 1.2 * S * f.shake
-	var hop: float = -absf(sin(_time * 9.0)) * 6.0 * S * f.bounce
+	var hop: float = -sin(PI * (1.0 - _hop / HOP_TIME)) * HOP_HEIGHT * S if _hop > 0.0 else 0.0
 	var foot := Vector2(w / 2.0 + shake, h + hop)
 	draw_set_transform(foot, sway, Vector2(1.0 + breath * 0.6, 1.0 - breath))
 	var r := Rect2(Vector2(-w / 2.0, -h), Vector2(w, h))
