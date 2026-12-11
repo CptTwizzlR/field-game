@@ -63,7 +63,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 36** · Pace 6 · Steg 3 – Första NPC-handlaren
 - [ ] **Next 37** · Pace 6 · Steg 4 – Handel med NPC
 - [ ] **Next 38** · Pace 6 · Steg 5 – Eget sortiment per handlare
-- [ ] **Next 39** · Pace 5 · Steg 1 – Spelarens piratskepp med hjul som Blender-modell
+- [x] **Next 39** · Pace 5 · Steg 1 – Spelarens piratskepp med hjul som Blender-modell
 - [ ] **Next 40** · Pace 5 · Steg 2 – Dumplings-besättningen som Blender-modeller
 - [ ] **Next 41** · Pace 5 · Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] **Next 42** · Pace 5 · Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
@@ -273,13 +273,13 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 5 – Blender-modeller 📝 Planerad
+## Pace 5 – Blender-modeller 🔨 Pågår
 **Mål:** Byt platshållarna mot riktiga modeller från Blender.
 **Klart när:** Skeppet, hamnen och ruinerna/vraken i världen är Blender-modeller.
 
 *Världens skala, biomer och stämning ligger i Pace 9 – Världen.*
 
-- [ ] Steg 1 – Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för Dumplings-besättningen i dumplingskala (ca 1,3 m långt). Modellen ska ha **separata delar** som går att skjuta av och skada var för sig (Pace 17): skrov fram och bak, nedre och övre mast, segel, hjul vänster och höger, roder och kanoner vänster och höger – och platser för besättningen (rodret, seglet, kanonerna, utkiken). Mysig, lite lappad piratstil som passar Dumpling-HUD:en. Platshållaren finns kvar som reserv tills modellen fungerar.
+- [x] Steg 1 – Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för Dumplings-besättningen i dumplingskala (ca 1,3 m långt). Modellen ska ha **separata delar** som går att skjuta av och skada var för sig (Pace 17): skrov fram och bak, nedre och övre mast, segel, hjul vänster och höger, roder och kanoner vänster och höger – och platser för besättningen (rodret, seglet, kanonerna, utkiken). Mysig, lite lappad piratstil som passar Dumpling-HUD:en. Platshållaren finns kvar som reserv tills modellen fungerar.
 - [ ] Steg 2 – Dumplings-besättningen som Blender-modeller (ersätter platshållarna från Pace 19)
 - [ ] Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
@@ -736,8 +736,12 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
 - 🟢 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
 - 🟢 Liv och skada (Pace 4)
+<<<<<<< Updated upstream
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
 - 🔴 XP och level – från fiender, uppdrag och tända fyrar (Pace 27)
+=======
+- 🟢 Piratskeppsmodell från Blender (Pace 5)
+>>>>>>> Stashed changes
 
 ### Mål / Samla
 - 🟢 Mål-system med markör, mjuk start och belöningar (Pace 21)
@@ -1071,3 +1075,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Planering – Släppt från Väntande: Fem material (Pace 26, Next 83–85) och Levels och XP med fiendenivåer, färg och utseende efter level (Pace 27, Next 86–93). Fiendenivåerna flyttas från Pace 7 till Pace 27.
 - 2026-12-11 – Planering – Pace 5 steg 1 (Next 39): skeppsmodellen byggs för Dumplings och med separata delar som kan skjutas av (Pace 17). Otto vill köra Next 39 före hamnmenyn.
 - 2026-12-11 – Planering – Släppt från Väntande: Kortare räckvidd för kanonerna (Pace 16 steg 7, Next 94) och Kaptenen lever (Pace 28, Next 95–98).
+Piratskeppet är nu en riktig Blender-modell (assets/models/player_ship.glb, byggd med skriptet tools/blender/player_ship.py): rundat skrov med plankskarvar och list, kajuta med fönster och lykta, roder, två master med utkikskorg, buktande segel med vimpel, kanoner i portar och riktiga hjul med ekrar i hjulhus. Varje del heter som skeppets träffzoner, så skadade delar mörknar, skjuts av och lagas som förut. Fienderna använder samma modell i sina egna färger.

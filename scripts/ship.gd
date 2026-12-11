@@ -215,7 +215,16 @@ func apply_upgrades() -> void:
 	water_grip = _base_stats.water_grip * (1.0 + (turn_mult - 1.0) * 0.6)
 
 
-# --- Modell (platshållare tills Blender-modellen finns) ---------------------
+# --- Modell (Blender: assets/models/player_ship.glb, Pace 5 steg 1) ---------------
+
+## Skeppsmodellen från Blender (tools/blender/player_ship.py). Objekten heter som delarna i
+## Balance.SHIP_PARTS, plus ett hjul ("wheel") som sätts ut på fyra ställen.
+const ShipModel := preload("res://assets/models/player_ship.glb")
+## Delens huvudmaterial – det som flygande bitar får när delen skjuts av (variant "").
+const MAIN_MATERIAL := {"hull_front": "hull", "hull_back": "hull", "mast_lower": "trim", "mast_upper": "trim",
+		"sail": "sail", "rudder": "trim", "cannons_left": "iron", "cannons_right": "iron",
+		"wheel_left": "rubber", "wheel_right": "rubber"}
+
 
 func _build_model() -> void:
 	for id in Balance.SHIP_PARTS:
@@ -234,45 +243,26 @@ func _build_model() -> void:
 	_model.scale = Vector3.ONE * _s
 	add_child(_model)
 
-	# Skrov i två halvor (fram och bak), så att de kan ta skada var för sig (Pace 17)
-	_add_part_mesh("hull_front", _box_mesh(Vector3(2.4, 1.0, 2.5), _part_mat("hull_front", hull_color)), Vector3(0, 0.2, -1.25))
-	_add_part_mesh("hull_back", _box_mesh(Vector3(2.4, 1.0, 2.5), _part_mat("hull_back", hull_color)), Vector3(0, 0.2, 1.25))
-	# Fören: ett prisma som pekar framåt (-Z)
-	var bow := PrismMesh.new()
-	bow.size = Vector3(2.4, 1.4, 1.0)
-	bow.material = _part_mat("hull_front", hull_color)
-	var bow_node := _add_part_mesh("hull_front", bow, Vector3(0, 0.2, -3.2))
-	bow_node.rotation_degrees = Vector3(-90, 0, 0)
-	# Reling och hytt i aktern
-	_add_part_mesh("hull_front", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_front", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, -1.25))
-	_add_part_mesh("hull_back", _box_mesh(Vector3(2.5, 0.2, 2.5), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 0.8, 1.25))
-	_add_part_mesh("hull_back", _box_mesh(Vector3(1.8, 0.9, 1.4), _part_mat("hull_back", Color(0.3, 0.2, 0.12), "trim")), Vector3(0, 1.15, 1.7))
-	# Kanoner: tre på varje sida, där bredsidan skjuter ifrån (Pace 17)
-	for side in [-1, 1]:
-		var part := "cannons_left" if side < 0 else "cannons_right"
-		for i in 3:
-			var barrel := CylinderMesh.new()
-			barrel.top_radius = 0.09
-			barrel.bottom_radius = 0.13
-			barrel.height = 0.6
-			barrel.radial_segments = 8
-			barrel.material = _part_mat(part, Color(0.12, 0.12, 0.13))
-			var node := _add_part_mesh(part, barrel, Vector3(side * 1.25, 0.72, -1.4 + i * 1.4))
-			node.rotation_degrees = Vector3(0, 0, -90 * side)  # pipan pekar ut åt sidan
-	# Roder i aktern (Pace 17)
-	_add_part_mesh("rudder", _box_mesh(Vector3(0.12, 0.9, 0.7), _part_mat("rudder", Color(0.3, 0.2, 0.12))), Vector3(0, 0.05, 2.85))
-	# Mast i två delar (nedre och övre) och segel
-	for m in [["mast_lower", 0.12, 0.105, 1.85], ["mast_upper", 0.105, 0.09, 4.35]]:
-		var mast := CylinderMesh.new()
-		mast.bottom_radius = m[1]
-		mast.top_radius = m[2]
-		mast.height = 2.5
-		mast.material = _part_mat(m[0], Color(0.3, 0.2, 0.12))
-		_add_part_mesh(m[0], mast, Vector3(0, m[3], -0.4))
-	_add_part_mesh("sail", _box_mesh(Vector3(2.8, 2.6, 0.05), _part_mat("sail", sail_color)), Vector3(0, 3.6, -0.3))
+	# Delarna från Blender-modellen: varje del får egna material som mörknar med skadan
+	var scene := ShipModel.instantiate()
+	var wheel_mesh: Mesh = null
+	for src: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		var part := String(src.name)
+		if part == "wheel":
+			wheel_mesh = src.mesh
+			continue
+		if not _part_nodes.has(part):
+			continue
+		var node := MeshInstance3D.new()
+		node.mesh = src.mesh
+		node.transform = src.transform
+		_model.add_child(node)
+		_use_part_materials(node, part)
+		_part_nodes[part].append(node)
+	scene.free()
 	_build_hit_zones()
 
-	# Hjul: pivot (fjädring + rullning) med ett liggande cylindernät i
+	# Hjul: pivot (fjädring + rullning) med hjulet från modellen i
 	for mount: Vector3 in _wheel_mounts:
 		var pivot := Node3D.new()
 		pivot.position = Vector3(mount.x * 1.25, mount.y - suspension_rest, mount.z)
@@ -280,24 +270,40 @@ func _build_model() -> void:
 		add_child(pivot)
 		var spin := Node3D.new()
 		pivot.add_child(spin)
-		var wheel := CylinderMesh.new()
-		wheel.top_radius = wheel_radius / _s  # pivoten är redan skalad
-		wheel.bottom_radius = wheel_radius / _s
-		wheel.height = 0.3
 		var side := "wheel_left" if mount.x < 0.0 else "wheel_right"
-		wheel.material = _part_mat(side, Color(0.12, 0.12, 0.12), "rubber")
 		var wheel_node := MeshInstance3D.new()
-		wheel_node.mesh = wheel
-		wheel_node.rotation_degrees = Vector3(0, 0, 90)
+		wheel_node.mesh = wheel_mesh
+		wheel_node.scale = Vector3.ONE * (wheel_radius / _s) / 0.45  # modellens hjul har radien 0,45
 		spin.add_child(wheel_node)
+		_use_part_materials(wheel_node, side)
 		_part_nodes[side].append(wheel_node)
-		# Ett eker-block så att man ser att hjulet snurrar
-		var spoke := MeshInstance3D.new()
-		spoke.mesh = _box_mesh(Vector3(0.32, 0.7, 0.12), _part_mat(side, hull_color, "spoke"))
-		spin.add_child(spoke)
-		_part_nodes[side].append(spoke)
 		_wheel_pivots.append(pivot)
 		_wheel_spin.append(spin)
+
+
+## Byter modellens material mot delens egna (de mörknar med skadan). Materialnamnen från
+## Blender: "hull" och "hull_low" får skeppets skrovfärg, "sail" seglets färg – så att fiender
+## och factions behåller sina färger. Lysande material (fönster, lyktor) lyser kvar.
+func _use_part_materials(node: MeshInstance3D, part: String) -> void:
+	for i in node.mesh.get_surface_count():
+		var src := node.mesh.surface_get_material(i) as BaseMaterial3D
+		if src == null:
+			continue
+		var name := src.resource_name
+		var color := src.albedo_color
+		match name:
+			"hull":
+				color = hull_color
+			"hull_low":
+				color = hull_color.darkened(0.35)
+			"sail":
+				color = sail_color
+		var mat := _part_mat(part, color, "" if name == MAIN_MATERIAL.get(part, "") else name)
+		if src.emission_enabled:
+			mat.emission_enabled = true
+			mat.emission = src.emission
+			mat.emission_energy_multiplier = src.emission_energy_multiplier
+		node.set_surface_override_material(i, mat)
 
 
 ## Ett material som hör till en del: mörknar när delen tar skada. `variant` skiljer
@@ -309,12 +315,6 @@ func _part_mat(part: String, color: Color, variant: String = "") -> StandardMate
 		mat.set_meta("base_color", color)
 		_part_mats[key] = mat
 	return _part_mats[key]
-
-
-func _add_part_mesh(part: String, mesh: Mesh, pos: Vector3) -> MeshInstance3D:
-	var node := _add_mesh(mesh, pos)
-	_part_nodes[part].append(node)
-	return node
 
 
 ## Osynliga träffzoner för masten, seglet och hjulen (lager LAYER_HITZONE): kanonkulor kan
@@ -581,21 +581,6 @@ func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	return mat
-
-
-func _box_mesh(size: Vector3, mat: Material) -> BoxMesh:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = mat
-	return mesh
-
-
-func _add_mesh(mesh: Mesh, pos: Vector3) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.position = pos
-	_model.add_child(node)
-	return node
 
 
 # --- Fysik ------------------------------------------------------------------
