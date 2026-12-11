@@ -119,7 +119,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 92** · Pace 27 · Steg 7 – Utseende efter level
 - [ ] **Next 93** · Pace 27 · Steg 8 – Egen skeppsdesign per faction
 - [ ] **Next 94** · Pace 16 · Steg 7 – Kortare räckvidd för kanonerna
-- [ ] **Next 95** · Pace 28 · Steg 1 – Kaptenen lever
+- [x] **Next 95** · Pace 28 · Steg 1 – Kaptenen lever
 - [ ] **Next 96** · Pace 28 · Steg 2 – Känslor och miner
 - [ ] **Next 97** · Pace 28 · Steg 3 – Orolig, rädd, ledsen och arg
 - [ ] **Next 98** · Pace 28 · Steg 4 – Jätteglad
@@ -705,13 +705,13 @@ ger grundnivån (tryggt nära hamnön, farligt långt ut) och din egen level fly
 
 ---
 
-## Pace 28 – Kaptenen lever 📝 Planerad
+## Pace 28 – Kaptenen lever 🔨 Pågår
 **Mål:** Kaptenens Dumpling i statuspanelen nere till vänster lever och visar hur det går – så att ett barn förstår läget utan att läsa.
 **Klart när:** Otto ser kaptenen se snäll ut och röra på sig när inget händer, bli orolig när fiender kommer, rädd/ledsen/arg när skeppet skadas och jätteglad när han hittar en skatt.
 
 > **Till Claude Code:** Ingen ny spelmekanik – en fördjupning av HUD:en från Pace 24 (kaptenen ritas i `scripts/hud_status.gd`). Samma färg och stil som spelarens valda Dumpling. Värden (tider, gränser) som konstanter överst i filen eller i balansfilen. Ett steg per push.
 
-- [ ] Steg 1 – Kaptenen lever: i neutralt läge har den en snäll min, blinkar ibland, andas (svag pulsering som på däck) och rör lite på sig – gungar, tittar åt sidan ibland. Inte så mycket att det stör.
+- [x] Steg 1 – Kaptenen lever: i neutralt läge har den en snäll min, blinkar ibland, andas (svag pulsering som på däck) och rör lite på sig – gungar, tittar åt sidan ibland. Inte så mycket att det stör.
 - [ ] Steg 2 – Känslor och miner: ett litet känslosystem med minerna neutral, orolig, rädd, ledsen, arg och jätteglad (ögon, ögonbryn, mun och små tecken som svettdroppe eller tår – barnvänligt). Mjuka övergångar mellan minerna, och den viktigaste känslan vinner: glad (en kort stund) före skadad före orolig före neutral.
 - [ ] Steg 3 – Orolig, rädd, ledsen och arg: orolig när en fiende är nära eller jagar; rädd en kort stund när skeppet blir träffat eller tappar en del; ledsen när skrovet är lågt; arg en kort stund när man själv träffar en fiende som just har skadat en.
 - [ ] Steg 4 – Jätteglad: när man plockar upp, gräver upp eller fiskar upp en skatt och när man lämnar in i hamnen blir kaptenen jätteglad – stora ögon, öppen mun och ett litet hopp – och sedan tillbaka till rätt känsla.
@@ -822,7 +822,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Minikarta och stor karta med markörer (Pace 8)
 - 🟢 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
 - 🟢 Kompass/pil mot hamnen (Pace 8)
-- 🔴 Kaptenen i HUD:en lever och visar känslor (Pace 28)
+- 🟡 Kaptenen i HUD:en lever och visar känslor (Pace 28)
 
 ### Story
 - 🟢 Main quest kapitel 1: Smörets 4 fyrar, dimglas, drömsyner och drömskärvor (Pace 25)
@@ -1074,3 +1074,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Planering – Släppt från Väntande: Kortare räckvidd för kanonerna (Pace 16 steg 7, Next 94) och Kaptenen lever (Pace 28, Next 95–98).
 - 2026-12-11 – Next 39 · Pace 5 steg 1 – Piratskeppet är nu en riktig Blender-modell (assets/models/player_ship.glb, byggd med skriptet tools/blender/player_ship.py): rundat skrov med plankskarvar och list, kajuta med fönster och lykta, roder, två master med utkikskorg, buktande segel med vimpel, kanoner i portar och riktiga hjul med ekrar i hjulhus. Varje del heter som skeppets träffzoner, så skadade delar mörknar, skjuts av och lagas som förut. Fienderna använder samma modell i sina egna färger.
 - 2026-12-11 – Next 40 · Pace 5 steg 2 – Dumplings-besättningen är nu Blender-modeller (assets/models/dumpling.glb, skriptet tools/blender/dumpling.py): en mjuk bao-kropp med veck som vrider sig upp mot en knut, blanka ögon med en vit glans, ett litet leende och rosa kinder. Kaptenen har en riktig trekantshatt med guldkant och guldknapp, och Smörets besättning är smörpaket med pappersomslag, blå rand och bistra ögonbryn. Färgerna (kaptensvalet, piraternas färgsättningar) fungerar som förut och varje Dumpling är fortfarande bara ett ritanrop.
+- 2026-12-11 – Next 95 · Pace 28 steg 1 – Kaptenen i statuspanelen lever: den andas (svag pulsering som på däck), gungar lite, blinkar ibland och tittar åt sidan då och då. Den har fått ett snällt leende, rosa kinder, en glans i ögonen och en liten knut på toppen. Ny fil scripts/captain_face.gd ritar kaptenen; tiderna ligger som konstanter överst i filen.

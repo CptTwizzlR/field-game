@@ -1,9 +1,9 @@
 extends PanelContainer
 ## Statuspanelen nere till vänster (Pace 24 steg 5): kaptenens Dumpling i den färg spelaren
-## valt, skrovmätare (persika), skeppsdelarnas skick som små etiketter (matcha = hel,
+## valt (lever och visar känslor, captain_face.gd), skrovmätare (persika), skeppsdelarnas skick som små etiketter (matcha = hel,
 ## guld = skadad, persika = borta) och farten stort i km/h.
 
-const CrewScript := preload("res://scripts/dumpling_crew.gd")
+const CaptainFace := preload("res://scripts/captain_face.gd")
 ## Delarna i etiketterna: namn, delar som ingår, och ord för skadad/borta (rätt böjning).
 const GROUPS := [
 	["Mast", ["mast_lower", "mast_upper", "sail"], "skadad", "borta"],
@@ -40,9 +40,8 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", int(14 * S))
 	box.add_child(top)
-	_captain = Control.new()
+	_captain = CaptainFace.new()  # kaptenen lever (Pace 28)
 	_captain.custom_minimum_size = Vector2(62, 54) * S
-	_captain.draw.connect(_draw_captain)
 	top.add_child(_captain)
 	var hull := VBoxContainer.new()
 	hull.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -93,30 +92,7 @@ func _ready() -> void:
 	_fit.size_flags_vertical = Control.SIZE_SHRINK_END
 	speed_row.add_child(_fit)
 	Game.health_changed.connect(_on_health_changed)
-	Game.captain_changed.connect(_captain.queue_redraw)
 	_on_health_changed(Game.hp, Game.max_hp())
-
-
-## Kaptenen: en rund Dumpling i den valda färgen, med två ögon (som i mockupen).
-func _draw_captain() -> void:
-	var look: Dictionary = CrewScript.captain_look(Game.captain)
-	var dough: Color = look.dough
-	var r := Rect2(Vector2.ZERO, _captain.size)
-	var body := StyleBoxFlat.new()
-	body.bg_color = dough
-	body.corner_radius_top_left = int(r.size.x * 0.5)
-	body.corner_radius_top_right = int(r.size.x * 0.5)
-	body.corner_radius_bottom_left = int(r.size.y * 0.42)
-	body.corner_radius_bottom_right = int(r.size.y * 0.42)
-	body.border_width_bottom = int(6 * UiTheme.S)  # mörkare undersida
-	body.border_color = dough.darkened(0.12)
-	body.anti_aliasing = true
-	_captain.draw_style_box(body, r)
-	var eye := Color("#3A2A20")
-	for x in [-0.12, 0.12]:
-		_captain.draw_set_transform(r.get_center() + Vector2(r.size.x * x, -2 * UiTheme.S), 0.0, Vector2(0.8, 1.0))
-		_captain.draw_circle(Vector2.ZERO, 4.5 * UiTheme.S, eye)
-	_captain.draw_set_transform(Vector2.ZERO)
 
 
 func _on_health_changed(hp: float, max_hp: float) -> void:
