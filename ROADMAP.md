@@ -107,6 +107,17 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 80** · Pace 25 · Steg 7 – Drömskärvor
 - [x] **Next 81** · Pace 25 · Steg 8 – Main questen i mål-systemet
 - [x] **Next 82** · Pace 25 · Steg 9 – Dimuppdrag
+- [ ] **Next 83** · Pace 26 · Steg 1 – Fem material som data
+- [ ] **Next 84** · Pace 26 · Steg 2 – Var materialen kommer ifrån
+- [ ] **Next 85** · Pace 26 · Steg 3 – Vad materialen används till
+- [ ] **Next 86** · Pace 27 · Steg 1 – XP och level
+- [ ] **Next 87** · Pace 27 · Steg 2 – Level-upp-ögonblicket
+- [ ] **Next 88** · Pace 27 · Steg 3 – Låsta delar
+- [ ] **Next 89** · Pace 27 · Steg 4 – Uppdragens belöningar
+- [ ] **Next 90** · Pace 27 · Steg 5 – Fiender får level i spelet
+- [ ] **Next 91** · Pace 27 · Steg 6 – Fiendens level syns med färg
+- [ ] **Next 92** · Pace 27 · Steg 7 – Utseende efter level
+- [ ] **Next 93** · Pace 27 · Steg 8 – Egen skeppsdesign per faction
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -286,8 +297,8 @@ balansen är lätt att justera.*
 **Mål:** Fiender ska variera i svårighet och tillhöra olika factions, och svårare fiender ska löna sig.
 **Klart när:** Otto kan se skillnad på en level 1- och en level 10-fiende, och den svårare ger bättre byte.
 
-- [ ] Fiender har en level 1–10 som syns ovanför skeppet
-- [ ] Level styr liv, skotthastighet och skeppets storlek/längd (en tydlig skala, lätt att justera i en tabell)
+- [ ] Fiender har en level 1–10 som syns ovanför skeppet (görs i Pace 27)
+- [ ] Level styr liv, skotthastighet och skeppets storlek/längd (en tydlig skala, lätt att justera i en tabell) (görs i Pace 27)
 - [ ] Fiender skjuter mot spelaren, och högre level skjuter oftare
 - [ ] Drops: besegrade fiender släpper saker, och högre level ger bättre/fler drops
 - [ ] Fyra factions med segelfärg: Smör (gul), Pingviner (blå), Tvättbjörnar (röd), Krokodiler (grön) – spelarens skepp har vitt segel
@@ -648,6 +659,46 @@ leksaker och sånger – mest mysigt, lite sorgset. Barnspel: kusligt men inte l
 
 ---
 
+## Pace 26 – Fem material 📝 Planerad
+**Mål:** Fem tydliga byggmaterial i stället för plankor och vrakdelar, så att det finns något att samla till varje slags uppgradering.
+**Klart när:** Otto ser de fem materialen med egna ikoner i HUD:en, vet var de kommer ifrån och märker att finare delar kräver ovanligare material.
+
+*Materialen, från vanligast till ovanligast:* **Trä** (i dag plankor) – skrov, master, segel och lagning.
+**Skrot** (i dag vrakdelar) – rostig metall från vrak och sänkta skepp; hjul, roder och lagning. **Spikar** –
+behövs i de flesta uppgraderingar. **Beslag** – gångjärn och järnbeslag; finare delar som kanoner, ramm och
+pansar. **Järntackor** – sällsynta, för de högsta nivåerna (3–4) av skeppsdelarna. Dimglas är kvar som eget,
+speciellt material för fyrarna och räknas inte hit.
+
+> **Till Claude Code:** Ingen ny spelmekanik – en fördjupning av materialen från Pace 4. Ett steg per push.
+
+- [ ] Steg 1 – Fem material som data: trä, skrot, spikar, beslag och järntackor som Resources i `data/items/`, med egen ikon och färg i HUD:ens materialpanel (samma stil som Pace 24). Plankor byter namn till trä och vrakdelar till skrot i kod och text. Sparfilen får en ny version med migrering: plankor → trä, vrakdelar → skrot.
+- [ ] Steg 2 – Var materialen kommer ifrån: trä och skrot är vanliga drops (som plankor/vrakdelar i dag, även avskjutna delar från Pace 17), spikar släpps ibland, beslag och järntackor bara av fiender längre ut/med högre svårighet. Andelarna i balansfilen.
+- [ ] Steg 3 – Vad materialen används till: reparation med trä och skrot (som i dag med plankor/vrakdelar); uppgraderingar och skeppsdelarnas nivåer (Pace 10) kostar efter rollerna ovan – spikar i de flesta, beslag för kanoner, ramm och pansar, järntackor för nivå 3–4. Kostnaderna i balansfilen, och hamnmenyn visar materialen som ikoner med antal.
+
+---
+
+## Pace 27 – Levels och XP 📝 Planerad
+**Mål:** Spelaren går upp i level genom att besegra fiender och klara uppdrag, och fienderna har levels som syns och märks – så att man känner sig starkare och vet vad som är farligt.
+**Klart när:** Otto går upp i level av att sänka fiender och tända en fyr, ser att en röd fiende är farligare än en grön, och kan inte köpa en låst del förrän han nått rätt level.
+
+*Beslut:* Din level kommer från **XP**: när man besegrar fiender, från vissa uppdrag och – mest – när man tänder en
+fyr. Vissa delar är låsta tills man når en viss level. **Fiendernas level** är en blandning: avståndet från hamnön
+ger grundnivån (tryggt nära hamnön, farligt långt ut) och din egen level flyttar den lite upp eller ned (t.ex.
+±1–2). **Alla fiender är piratskepp** – även factions, som får var sin unika skeppsdesign.
+
+> **Till Claude Code:** En ny spelmekanik (levels/XP). Använd fiendenivåtabellen som redan finns i balansfilen (`Balance.ENEMY_LEVELS`, Pace 14 steg 2). Max-level, XP-kurva och vilka delar som låses vid vilken level är värden i balansfilen – välj rimliga startvärden och skriv dem i loggen så att Otto kan be om justering. Ett steg per push.
+
+- [ ] Steg 1 – XP och level: man får XP när man besegrar en fiende (mer för högre level) och en stor klump när man tänder en fyr. XP-kurva och max-level i balansfilen. Level och en XP-mätare syns vid kaptenens Dumpling i statuspanelen, och XP som man får flyger dit som "+XP" (samma stil som belöningarna i Pace 21). Level och XP sparas (ny sparversion med migrering – gamla sparfiler börjar på level 1).
+- [ ] Steg 2 – Level-upp-ögonblicket: när man går upp i level syns det tydligt utan text att läsa – en glimt runt skeppet, Dumplingsen studsar och den nya siffran poppar upp i HUD:en.
+- [ ] Steg 3 – Låsta delar: vissa uppgraderingar och nivåer på skeppsdelarna (Pace 10) kräver en viss level (t.ex. nivå 3-segel först vid level 5). I hamnmenyn syns de med ett lås och "Level 5", och går inte att köpa förrän man nått dit. Vilka som låses står i balansfilen.
+- [ ] Steg 4 – Uppdragens belöningar: uppdragen på anslagstavlan (Pace 22) ger olika slags belöning – vissa XP, vissa en färdig skeppsdel och vissa material (Pace 26) – och belöningen syns som ikon på bildkortet, så att man kan välja uppdrag efter vad man behöver. Dimuppdragen ger fortfarande dimglas.
+- [ ] Steg 5 – Fiender får level i spelet: varje fiende får en level 1–10 när den skapas – grundnivån följer avståndet från hamnön, och spelarens level flyttar den lite upp eller ned (värdena i balansfilen). Liv, skotthastighet, omladdning, storlek/längd och drops följer `Balance.ENEMY_LEVELS`. Seedad slump som förut.
+- [ ] Steg 6 – Fiendens level syns med färg: siffran syns i en liten bricka ovanför skeppet när man är nära, i grönt (lägre än din level), gult (ungefär samma) eller rött (högre) – så att ett barn ser vad som är farligt utan att läsa.
+- [ ] Steg 7 – Utseende efter level: alla fiender är piratskepp, men högre level syns på skeppet i några steg – level 1–3 litet och lappat, 4–6 fler kanoner och större segel, 7–8 pansar och flaggor, 9–10 stort skepp med extra mast och glödande detaljer. Platshållare tills Blender-modellerna finns.
+- [ ] Steg 8 – Egen skeppsdesign per faction: Smörets skepp (Pace 25) får en egen, unik piratskeppsdesign i Smörets stil (fortfarande ett skepp – inte ett smörpaket eller fat), med samma level-steg som i steg 7. De andra factions får sina designer när de byggs i Pace 7.
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -667,6 +718,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
 - 🟢 Liv och skada (Pace 4)
 - 🔴 Piratskeppsmodell från Blender (Pace 5)
+- 🔴 XP och level – från fiender, uppdrag och tända fyrar (Pace 27)
 
 ### Mål / Samla
 - 🟢 Mål-system med markör, mjuk start och belöningar (Pace 21)
@@ -679,6 +731,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Skatter att plocka upp (Pace 2)
 - 🟢 Räknare för last och förråd (Pace 2)
 - 🟢 Inlämning vid dockan (Pace 2)
+- 🔴 Fem material: trä, skrot, spikar, beslag och järntackor (Pace 26)
+- 🔴 Uppdrag ger XP, skeppsdelar eller material (Pace 27)
 
 ### Uppgraderingar
 - 🟡 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
@@ -700,7 +754,9 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Barnvänlig sjunkning – besättningen paddlar iväg i en livbåt (Pace 23)
 - 🟢 Piraterna (vanliga fiender) är Dumplings (Pace 19)
 - 🟢 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
-- 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 7)
+- 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 27)
+- 🔴 Fiendens level syns med färg (grön/gul/röd) och på skeppets utseende (Pace 27)
+- 🔴 Varje faction har en egen piratskeppsdesign (Pace 27)
 - 🔴 Fiender skjuter (Pace 7)
 - 🔴 Drops som blir bättre ju högre level (Pace 7)
 - 🔴 Fyra factions med segelfärg: blå, grön, gul, röd (Pace 7)
@@ -991,3 +1047,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Next 29 · Pace 10 steg 3 – Däck för olika underlag: tre sorters däck i data/ship_parts/ – vanliga (lagom överallt), breda sanddäck (bra i sand, öken och träsk, sämre i snö) och dubbdäck (bra i snö och på berg, sämre i sand). Grepp och fart per underlag i Balance.SHIP_PART_FIT. En liten pil vid underlaget i HUD:en visar om däcken passar (grön upp) eller inte (röd ned). Däcksorten sparas (sparversion 7 med migrering, tests/saves/save_v7.json). Man byter däck i hamnmenyn (steg 6).
 - 2026-12-11 – Next 30 · Pace 10 steg 4 – Segel och skrov för olika vatten: tre segel (vanligt, storsegel – snabbt i lätt vatten, stormsegel – bra i tjockt vatten och svänger bra) och tre skrov (vanligt, platt – glider i tjockt vatten men sladdar i lätt, kölskrov – stadigt och snabbt i lätt vatten men fastnar i tjockt). Värden i Balance.SHIP_PART_FIT. Pilen i HUD:en visar nu även på vatten om segel och skrov passar. Sparas med däcken.
 - 2026-12-11 – Next 31 · Pace 10 steg 5 – Pansar, ramm och lastrum: pansret ger mer liv (100 → 175 på nivå 4, livet växer i samma andel) och tar en del av varje träff; rammen skadar en fiende man kör in i framför fören (mer ju hårdare smäll och högre nivå) och man tar mindre skada själv när man rammar; lastrummet ger fler platser (5 → 12). Livsmätaren och lastplatserna i HUD:en följer med.
+- 2026-12-11 – Planering – Släppt från Väntande: Fem material (Pace 26, Next 83–85) och Levels och XP med fiendenivåer, färg och utseende efter level (Pace 27, Next 86–93). Fiendenivåerna flyttas från Pace 7 till Pace 27.
