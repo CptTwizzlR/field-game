@@ -64,7 +64,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 37** · Pace 6 · Steg 4 – Handel med NPC
 - [ ] **Next 38** · Pace 6 · Steg 5 – Eget sortiment per handlare
 - [x] **Next 39** · Pace 5 · Steg 1 – Spelarens piratskepp med hjul som Blender-modell
-- [ ] **Next 40** · Pace 5 · Steg 2 – Dumplings-besättningen som Blender-modeller
+- [x] **Next 40** · Pace 5 · Steg 2 – Dumplings-besättningen som Blender-modeller
 - [ ] **Next 41** · Pace 5 · Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] **Next 42** · Pace 5 · Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller
 - [x] **Next 43** · Pace 21 · Steg 1 – Mål-system
@@ -280,7 +280,7 @@ balansen är lätt att justera.*
 *Världens skala, biomer och stämning ligger i Pace 9 – Världen.*
 
 - [x] Steg 1 – Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för Dumplings-besättningen i dumplingskala (ca 1,3 m långt). Modellen ska ha **separata delar** som går att skjuta av och skada var för sig (Pace 17): skrov fram och bak, nedre och övre mast, segel, hjul vänster och höger, roder och kanoner vänster och höger – och platser för besättningen (rodret, seglet, kanonerna, utkiken). Mysig, lite lappad piratstil som passar Dumpling-HUD:en. Platshållaren finns kvar som reserv tills modellen fungerar.
-- [ ] Steg 2 – Dumplings-besättningen som Blender-modeller (ersätter platshållarna från Pace 19)
+- [x] Steg 2 – Dumplings-besättningen som Blender-modeller (ersätter platshållarna från Pace 19)
 - [ ] Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
 
@@ -737,6 +737,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
 - 🟢 Liv och skada (Pace 4)
 - 🟢 Piratskeppsmodell från Blender (Pace 5)
+- 🟢 Dumplings-besättningen som Blender-modeller (Pace 5)
 - 🔴 XP och level – från fiender, uppdrag och tända fyrar (Pace 27)
 
 ### Mål / Samla
@@ -1072,3 +1073,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Planering – Pace 5 steg 1 (Next 39): skeppsmodellen byggs för Dumplings och med separata delar som kan skjutas av (Pace 17). Otto vill köra Next 39 före hamnmenyn.
 - 2026-12-11 – Planering – Släppt från Väntande: Kortare räckvidd för kanonerna (Pace 16 steg 7, Next 94) och Kaptenen lever (Pace 28, Next 95–98).
 - 2026-12-11 – Next 39 · Pace 5 steg 1 – Piratskeppet är nu en riktig Blender-modell (assets/models/player_ship.glb, byggd med skriptet tools/blender/player_ship.py): rundat skrov med plankskarvar och list, kajuta med fönster och lykta, roder, två master med utkikskorg, buktande segel med vimpel, kanoner i portar och riktiga hjul med ekrar i hjulhus. Varje del heter som skeppets träffzoner, så skadade delar mörknar, skjuts av och lagas som förut. Fienderna använder samma modell i sina egna färger.
+- 2026-12-11 – Next 40 · Pace 5 steg 2 – Dumplings-besättningen är nu Blender-modeller (assets/models/dumpling.glb, skriptet tools/blender/dumpling.py): en mjuk bao-kropp med veck som vrider sig upp mot en knut, blanka ögon med en vit glans, ett litet leende och rosa kinder. Kaptenen har en riktig trekantshatt med guldkant och guldknapp, och Smörets besättning är smörpaket med pappersomslag, blå rand och bistra ögonbryn. Färgerna (kaptensvalet, piraternas färgsättningar) fungerar som förut och varje Dumpling är fortfarande bara ett ritanrop.

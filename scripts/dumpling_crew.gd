@@ -1,6 +1,6 @@
 extends Node3D
-## Dumplings-besättningen på däck (Pace 19) – enkla platshållare tills Blender-modellerna
-## finns (Pace 5).
+## Dumplings-besättningen på däck (Pace 19). Modellerna kommer från Blender (Pace 5 steg 2,
+## assets/models/dumpling.glb, byggd med tools/blender/dumpling.py).
 ##
 ## Fyra Dumplings: kaptenen (spelaren) vid rodret, en vid seglet, en vid kanonerna och en
 ## utkik i fören. En Dumpling är en rund, mjuk bao: lite tillplattad kropp, veck som samlas
@@ -63,8 +63,6 @@ const PIRATE_VIEW_DISTANCE := WorldScale.DETAIL_DISTANCE  ## Ritas bara nära ka
 var pirate := false        ## true = besättning på ett fiendeskepp
 var pirate_palette := 0    ## Vilken färgsättning (index i PIRATE_PALETTES, räknas runt)
 var butter := false        ## Smörpaket i stället för Dumplings (Smörets skepp, Pace 25)
-const BUTTER := Color(0.98, 0.88, 0.45)
-const BUTTER_PAPER := Color(0.97, 0.95, 0.9)
 
 ## Varje Dumpling: roll, plats på däck (m), riktning (rad), degfärg, storlek (1 = vanlig)
 ## och ev. kaptenshatt. Färg och storlek är bara utseende (Pace 19 steg 3).
@@ -83,7 +81,6 @@ var _lean := 0.0
 var _squish: Array[float] = []      # nuvarande tillplattning per Dumpling (0 = rund)
 var _squish_vel: Array[float] = []
 var _time := 0.0
-var _mats := {}
 
 
 func _ready() -> void:
@@ -122,44 +119,58 @@ func _rebuild_captain() -> void:
 	_finish_parts()
 
 
-func _mat(color: Color) -> StandardMaterial3D:
-	if not _mats.has(color):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = color
-		m.roughness = 0.9
-		_mats[color] = m
-	return _mats[color]
+## Blender-modellen: kroppen (med ansikte), kaptenshatten och smörpaketet. Materialen
+## "dough", "fold" och "hat" färgas om per Dumpling, resten behåller sin färg.
+const DumplingModel := preload("res://assets/models/dumpling.glb")
+static var _model_parts := {}  # objektnamn -> [{arrays, material}] (läses in en gång)
+
+
+static func _model_part(part: String) -> Array:
+	if _model_parts.is_empty():
+		var scene := DumplingModel.instantiate()
+		for src: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			var surfaces := []
+			for i in src.mesh.get_surface_count():
+				var m := src.mesh.surface_get_material(i) as BaseMaterial3D
+				surfaces.append({"arrays": src.mesh.surface_get_arrays(i),
+						"material": m.resource_name if m else "", "color": m.albedo_color if m else Color.WHITE})
+			_model_parts[String(src.name)] = surfaces
+		scene.free()
+	return _model_parts.get(part, [])
 
 
 ## Delarna samlas per Dumpling i en SurfaceTool och blir till en modell – så att varje
-## Dumpling bara kostar ett ritanrop i stället för ett per del.
+## Dumpling bara kostar ett ritanrop i stället för ett per material.
 var _tools := {}  # förälder-nod -> SurfaceTool
 
 
-func _part(parent: Node3D, mesh: PrimitiveMesh, pos: Vector3, color: Color, rot: Vector3 = Vector3.ZERO) -> void:
+## Lägger till en del av Blender-modellen med punktfärger. `colors` byter färg på material
+## (t.ex. {"dough": rosa}); övriga material behåller färgen från Blender.
+func _part(parent: Node3D, part: String, colors: Dictionary) -> void:
 	if not _tools.has(parent):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_tools[parent] = st
 	var tool: SurfaceTool = _tools[parent]
-	var arrays := mesh.get_mesh_arrays()
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	var xf := Transform3D(Basis.from_euler(rot), pos)
-	var lin := color.srgb_to_linear()  # punktfärger tolkas som linjära
-	for i in indices:
-		tool.set_color(lin)
-		tool.add_vertex(xf * verts[i])
+	for surface in _model_part(part):
+		var arrays: Array = surface.arrays
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var color: Color = colors.get(surface.material, surface.color)
+		var lin := color.srgb_to_linear()  # punktfärger tolkas som linjära
+		for i: int in arrays[Mesh.ARRAY_INDEX]:
+			tool.set_color(lin)
+			tool.set_normal(normals[i])
+			tool.add_vertex(verts[i])
 
 
 ## Gör om de insamlade delarna till en modell per förälder-nod.
 func _finish_parts() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.9
+	mat.roughness = 0.8
 	for parent in _tools:
 		var tool: SurfaceTool = _tools[parent]
-		tool.generate_normals()
 		var mesh := tool.commit()
 		mesh.surface_set_material(0, mat)
 		var node := MeshInstance3D.new()
@@ -170,26 +181,8 @@ func _finish_parts() -> void:
 	_tools.clear()
 
 
-func _sphere(r: float, h: float) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = h
-	m.radial_segments = 10
-	m.rings = 5
-	return m
-
-
-func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
-	var m := CylinderMesh.new()
-	m.top_radius = top
-	m.bottom_radius = bottom
-	m.height = h
-	m.radial_segments = 8
-	return m
-
-
-## En Dumpling av enkla former: bao-kropp, veck som möts i en knut på toppen och ett
-## ansikte framtill (-Z). Allt sitter på en "kropps"-nod som kan plattas till och studsa.
+## En Dumpling: bao-kroppen från Blender (ansiktet framtill, -Z) i sin degfärg, och kaptenen
+## får trekantshatten. Allt sitter på en "kropps"-nod som kan plattas till och studsa.
 func _add_dumpling(info: Dictionary, index: int = -1) -> void:
 	var root := Node3D.new()
 	root.name = "Dumpling_" + info.role
@@ -200,34 +193,12 @@ func _add_dumpling(info: Dictionary, index: int = -1) -> void:
 	var body := Node3D.new()  # skalas och vrids (andning, utkikens spaning)
 	root.add_child(body)
 	if butter:
-		_add_butter(body)
-		_dumplings.append(root)
-		_bodies.append(body)
-		_squish.append(0.0)
-		_squish_vel.append(0.0)
-		return
-	var dough: Color = info.get("dough", DOUGH)
-	var fold := dough.darkened(0.12)
-	# Kroppen: en tillplattad boll
-	_part(body, _sphere(0.075, 0.11), Vector3(0, 0.055, 0), dough)
-	# Vecken: åtta avlånga bullar runt toppen som lutar in mot mitten
-	for k in 8:
-		var a := TAU * k / 8.0
-		var dir := Vector3(sin(a), 0, cos(a))
-		var rot := Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, -0.75)  # luta in mot mitten
-		_part(body, _sphere(0.016, 0.05), dir * 0.032 + Vector3(0, 0.1, 0), fold, rot.get_euler())
-	_part(body, _sphere(0.017, 0.028), Vector3(0, 0.122, 0), fold)  # knuten
-	# Ansiktet framtill: två ögonprickar, en liten mun och rosa kinder
-	for x in [-0.022, 0.022]:
-		_part(body, _sphere(0.008, 0.014), Vector3(x, 0.064, -0.071), Color(0.08, 0.06, 0.05))
-	_part(body, _sphere(0.007, 0.006), Vector3(0, 0.047, -0.074), Color(0.35, 0.12, 0.1))
-	for x in [-0.042, 0.042]:
-		_part(body, _sphere(0.011, 0.006), Vector3(x, 0.05, -0.062), Color(0.98, 0.62, 0.6),
-				Vector3(PI / 2.0 - 0.6, 0, x * -8.0))
-	if info.get("hat", false):  # kaptenens trekantshatt på knuten
-		var hat: Color = info.get("hat_color", Color(0.08, 0.07, 0.07))
-		_part(body, _cyl(0.06, 0.06, 0.012), Vector3(0, 0.13, 0), hat)
-		_part(body, _cyl(0.03, 0.035, 0.04), Vector3(0, 0.155, 0), hat)
+		_part(body, "butter", {})  # ett smörpaket med pappersomslag (lite surt – vaktar fyrarna)
+	else:
+		var dough: Color = info.get("dough", DOUGH)
+		_part(body, "dumpling", {"dough": dough, "fold": dough.darkened(0.1)})
+		if info.get("hat", false):  # kaptenens trekantshatt på knuten
+			_part(body, "hat", {"hat": info.get("hat_color", Color(0.08, 0.07, 0.07))})
 	if index >= 0:  # ersätter en befintlig (kaptenen när valet ändras)
 		_dumplings[index] = root
 		_bodies[index] = body
@@ -236,22 +207,6 @@ func _add_dumpling(info: Dictionary, index: int = -1) -> void:
 	_bodies.append(body)
 	_squish.append(0.0)
 	_squish_vel.append(0.0)
-
-
-## Ett smörpaket: ett gult block med ett vitt pappersomslag runt mitten och samma
-## enkla ansikte som Dumplings (lite surt – de vaktar fyrarna).
-func _add_butter(body: Node3D) -> void:
-	var block := BoxMesh.new()
-	block.size = Vector3(0.12, 0.1, 0.09)
-	_part(body, block, Vector3(0, 0.05, 0), BUTTER)
-	var paper := BoxMesh.new()
-	paper.size = Vector3(0.124, 0.104, 0.045)
-	_part(body, paper, Vector3(0, 0.05, 0.012), BUTTER_PAPER)
-	for x in [-0.024, 0.024]:
-		_part(body, _sphere(0.008, 0.014), Vector3(x, 0.066, -0.046), Color(0.08, 0.06, 0.05))
-	var mouth := BoxMesh.new()
-	mouth.size = Vector3(0.022, 0.004, 0.004)
-	_part(body, mouth, Vector3(0, 0.045, -0.046), Color(0.35, 0.12, 0.1))
 
 
 func _process(delta: float) -> void:
