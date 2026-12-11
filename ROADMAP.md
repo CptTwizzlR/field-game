@@ -118,6 +118,11 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 91** · Pace 27 · Steg 6 – Fiendens level syns med färg
 - [ ] **Next 92** · Pace 27 · Steg 7 – Utseende efter level
 - [ ] **Next 93** · Pace 27 · Steg 8 – Egen skeppsdesign per faction
+- [ ] **Next 94** · Pace 16 · Steg 7 – Kortare räckvidd för kanonerna
+- [ ] **Next 95** · Pace 28 · Steg 1 – Kaptenen lever
+- [ ] **Next 96** · Pace 28 · Steg 2 – Känslor och miner
+- [ ] **Next 97** · Pace 28 · Steg 3 – Orolig, rädd, ledsen och arg
+- [ ] **Next 98** · Pace 28 · Steg 4 – Jätteglad
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
 Pace 12 steget "testa med en riktig DualSense" (görs av Otto).
@@ -490,6 +495,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Släpp för att skjuta: när man släpper L2/R2 avfyras bredsidan mot där siktet var. Kort omladdning syns i siktet/HUD:en, och siktet går inte att få fram igen förrän kanonerna laddat om.
 - [x] Steg 5 – Tangentbord och mus: håll in Q (vänster) eller E (höger) – siktet växer ut sakta medan man håller – och släpp för att skjuta. Samma sikte som på kontrollen.
 - [x] Steg 6 – Knappsymbolerna i HUD:en visar den nya layouten (R1/L1 för gas/broms, L2/R2 för kanoner).
+- [ ] Steg 7 – Kortare räckvidd: max räckvidd sänks från 35 till 25 m (Balance.AIM_MAX_RANGE), så att striderna blir närmare och siktet alltid syns på skärmen även utzoomat. Q/E-siktet och avtryckarna följer den nya gränsen, och kulor som missar flyger inte längre än siktets ring (de plaskar/landar där). Värdet bara i balansfilen.
 
 ---
 
@@ -699,6 +705,19 @@ ger grundnivån (tryggt nära hamnön, farligt långt ut) och din egen level fly
 
 ---
 
+## Pace 28 – Kaptenen lever 📝 Planerad
+**Mål:** Kaptenens Dumpling i statuspanelen nere till vänster lever och visar hur det går – så att ett barn förstår läget utan att läsa.
+**Klart när:** Otto ser kaptenen se snäll ut och röra på sig när inget händer, bli orolig när fiender kommer, rädd/ledsen/arg när skeppet skadas och jätteglad när han hittar en skatt.
+
+> **Till Claude Code:** Ingen ny spelmekanik – en fördjupning av HUD:en från Pace 24 (kaptenen ritas i `scripts/hud_status.gd`). Samma färg och stil som spelarens valda Dumpling. Värden (tider, gränser) som konstanter överst i filen eller i balansfilen. Ett steg per push.
+
+- [ ] Steg 1 – Kaptenen lever: i neutralt läge har den en snäll min, blinkar ibland, andas (svag pulsering som på däck) och rör lite på sig – gungar, tittar åt sidan ibland. Inte så mycket att det stör.
+- [ ] Steg 2 – Känslor och miner: ett litet känslosystem med minerna neutral, orolig, rädd, ledsen, arg och jätteglad (ögon, ögonbryn, mun och små tecken som svettdroppe eller tår – barnvänligt). Mjuka övergångar mellan minerna, och den viktigaste känslan vinner: glad (en kort stund) före skadad före orolig före neutral.
+- [ ] Steg 3 – Orolig, rädd, ledsen och arg: orolig när en fiende är nära eller jagar; rädd en kort stund när skeppet blir träffat eller tappar en del; ledsen när skrovet är lågt; arg en kort stund när man själv träffar en fiende som just har skadat en.
+- [ ] Steg 4 – Jätteglad: när man plockar upp, gräver upp eller fiskar upp en skatt och när man lämnar in i hamnen blir kaptenen jätteglad – stora ögon, öppen mun och ett litet hopp – och sedan tillbaka till rätt känsla.
+
+---
+
 ## Funktioner per kategori
 *Status: 🟢 Klar · 🟡 Pågår (i aktiv Pace) · 🔴 Inte påbörjad.
 Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
@@ -785,6 +804,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Sikta med L2/R2 (tryckkänsligt) – håll för sikte, släpp för att skjuta (Pace 16)
 - 🟢 Enkel bredsida (Pace 4)
 - 🔴 Fler vapen – görs om och bestäms senare (Pace 11)
+- 🔴 Kortare räckvidd för kanonerna: max 25 m (Pace 16)
 
 ### Handkontroll
 - 🟢 Ny layout: R1 gasa, L1 bromsa/backa, L2/R2 kanoner (Pace 16)
@@ -801,6 +821,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Minikarta och stor karta med markörer (Pace 8)
 - 🟢 Sammanhållen, diskret HUD: liv, last, förråd, fart (Pace 8)
 - 🟢 Kompass/pil mot hamnen (Pace 8)
+- 🔴 Kaptenen i HUD:en lever och visar känslor (Pace 28)
 
 ### Story
 - 🟢 Main quest kapitel 1: Smörets 4 fyrar, dimglas, drömsyner och drömskärvor (Pace 25)
@@ -1049,3 +1070,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Next 31 · Pace 10 steg 5 – Pansar, ramm och lastrum: pansret ger mer liv (100 → 175 på nivå 4, livet växer i samma andel) och tar en del av varje träff; rammen skadar en fiende man kör in i framför fören (mer ju hårdare smäll och högre nivå) och man tar mindre skada själv när man rammar; lastrummet ger fler platser (5 → 12). Livsmätaren och lastplatserna i HUD:en följer med.
 - 2026-12-11 – Planering – Släppt från Väntande: Fem material (Pace 26, Next 83–85) och Levels och XP med fiendenivåer, färg och utseende efter level (Pace 27, Next 86–93). Fiendenivåerna flyttas från Pace 7 till Pace 27.
 - 2026-12-11 – Planering – Pace 5 steg 1 (Next 39): skeppsmodellen byggs för Dumplings och med separata delar som kan skjutas av (Pace 17). Otto vill köra Next 39 före hamnmenyn.
+- 2026-12-11 – Planering – Släppt från Väntande: Kortare räckvidd för kanonerna (Pace 16 steg 7, Next 94) och Kaptenen lever (Pace 28, Next 95–98).
