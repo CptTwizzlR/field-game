@@ -139,9 +139,9 @@ func _process(delta: float) -> void:
 	_timer = 0.25
 	var on_land: bool = ship.ground_factor > 0.0
 	_ground.text = "· " + (ship._surface.get("name", "") if on_land else ship._water.get("name", "Vatten"))
-	# Passar delarna underlaget? (Pace 10 steg 3: däcken på land)
-	var fit := Game.part_fit("tires", ship.surface) if on_land else {}
-	var score := (float(fit.get("grip", 1.0)) + float(fit.get("speed", 1.0))) / 2.0
+	# Passar delarna underlaget? Däcken på land, segel och skrov på vatten (Pace 10 steg 3–4)
+	var fit := Game.part_fit("tires", ship.surface) if on_land else Game.parts_fit(["sail", "hull"], ship.water_type)
+	var score := Game.fit_score(fit)
 	_fit.set_fit(1 if score >= Balance.SHIP_PART_FIT_GOOD else (-1 if score <= Balance.SHIP_PART_FIT_BAD else 0))
 	for i in GROUPS.size():
 		_set_tag(_tags[i], GROUPS[i], ship.parts)

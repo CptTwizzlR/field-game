@@ -512,6 +512,24 @@ func part_fit(slot: String, ground: String) -> Dictionary:
 	return Balance.SHIP_PART_FIT.get(ship_parts.get(slot, ""), {}).get(ground, {})
 
 
+## Flera delar tillsammans (t.ex. segel och skrov på vatten): värdena gångras ihop.
+func parts_fit(slots: Array, ground: String) -> Dictionary:
+	var fit := {}
+	for slot in slots:
+		var f := part_fit(slot, ground)
+		for key in f:
+			fit[key] = float(fit.get(key, 1.0)) * float(f[key])
+	return fit
+
+
+## Hur bra det passar på det hela (1.0 = lagom): medel av grepp, sväng och motstånd, med
+## farten dubbelt. Motstånd räknas omvänt (mindre motstånd = bättre).
+static func fit_score(fit: Dictionary) -> float:
+	var sum := 2.0 * float(fit.get("speed", 1.0)) + float(fit.get("grip", 1.0)) + float(fit.get("turn", 1.0))
+	sum += 1.0 / float(fit.get("drag", 1.0))
+	return sum / 5.0
+
+
 # --- Uppgraderingar -----------------------------------------------------------
 
 ## Total bonus från en uppgradering (t.ex. 0.24 = +24 %).

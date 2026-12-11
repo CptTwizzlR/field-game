@@ -76,6 +76,7 @@ var _lava_warn_timer := 0.0
 var _water: Dictionary = {}
 var _surface_timer := 0.0
 var _tire_fit: Dictionary = {}  ## Hur bra däcken passar underlaget (Game.part_fit), bara spelaren
+var _water_fit: Dictionary = {} ## Hur bra segel och skrov passar vattnet (Game.parts_fit), bara spelaren
 var _world: Node
 
 var ground_factor := 0.0  ## 0–1: andel hjul med markkontakt
@@ -684,12 +685,13 @@ func _physics_process(delta: float) -> void:
 	var speed_mult: float = _surface.get("speed", 1.0) * _tire_fit.get("speed", 1.0) * part_land_speed()  # avskjutna hjul
 	var turn_mult: float = _surface.get("turn", 1.0)
 	var drag_mult: float = _surface.get("drag", 1.0)
-	var w_speed: float = _water.get("speed", 1.0) * part_water_speed()  # avskjuten mast/segel
+	# Segel och skrov passar olika bra i olika vatten (Pace 10 steg 4)
+	var w_speed: float = _water.get("speed", 1.0) * _water_fit.get("speed", 1.0) * part_water_speed()  # avskjuten mast/segel
 	if is_player and water_type == "heavy":  # skrovet tar sig fram bättre i tjockt vatten (Pace 10)
 		w_speed = minf(w_speed * Game.slot_value("hull", "heavy_water"), part_water_speed())
-	var w_drag: float = _water.get("drag", 1.0)
-	var w_turn: float = _water.get("turn", 1.0)
-	var w_grip: float = _water.get("grip", 1.0)
+	var w_drag: float = _water.get("drag", 1.0) * _water_fit.get("drag", 1.0)
+	var w_turn: float = _water.get("turn", 1.0) * _water_fit.get("turn", 1.0)
+	var w_grip: float = _water.get("grip", 1.0) * _water_fit.get("grip", 1.0)
 
 	ground_factor = _apply_suspension(up, delta)
 	water_factor = _apply_buoyancy()
@@ -836,6 +838,7 @@ func _update_surface(delta: float) -> void:
 	on_lava = surface == "volcano" and _world.is_lava(global_position.x, global_position.z)
 	if is_player:
 		_tire_fit = Game.part_fit("tires", surface)
+		_water_fit = Game.parts_fit(["sail", "hull"], water_type)
 
 
 ## Räknar ut motorkraften utifrån gas/broms och nuvarande fart.

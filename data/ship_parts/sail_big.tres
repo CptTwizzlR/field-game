@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ShipPartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ship_part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sail_big"
+slot = "sail"
+name = "Storsegel"
+color = Color(0.98, 0.86, 0.62, 1)
+order = 11

@@ -54,7 +54,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 27** · Pace 10 · Steg 1 – Delsystem
 - [x] **Next 28** · Pace 10 · Steg 2 – Varje del har nivå 1–4 med värden
 - [x] **Next 29** · Pace 10 · Steg 3 – Däck presterar olika på olika underlag
-- [ ] **Next 30** · Pace 10 · Steg 4 – Segel och skrov presterar olika på olika slags vatten
+- [x] **Next 30** · Pace 10 · Steg 4 – Segel och skrov presterar olika på olika slags vatten
 - [ ] **Next 31** · Pace 10 · Steg 5 – Pansar, ramm och lastrum
 - [ ] **Next 32** · Pace 10 · Steg 6 – Hamnmeny för skeppet
 - [ ] **Next 33** · Pace 10 · Steg 7 – Delarna syns på skeppet
@@ -378,7 +378,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 1 – Delsystem: skeppet har platser för däck, drivlina, segel, skrov, roder, pansar, ramm och lastrum
 - [x] Steg 2 – Varje del har nivå 1–4 med värden (fart, acceleration, svängradie, grepp, liv …) i en tabell
 - [x] Steg 3 – Däck presterar olika på olika underlag (t.ex. bra i öken, dåligt i snö)
-- [ ] Steg 4 – Segel och skrov presterar olika på olika slags vatten
+- [x] Steg 4 – Segel och skrov presterar olika på olika slags vatten
 - [ ] Steg 5 – Pansar ger mer liv, ramm ger skada vid kollision, lastrum ger större last
 - [ ] Steg 6 – Hamnmeny för skeppet: se alla delar, uppgradera och jämför värden före/efter
 - [ ] Steg 7 – Delarna syns på skeppet (åtminstone olika färg/form som placeholder)
@@ -989,3 +989,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 82 · Pace 25 steg 9 – Dimuppdrag: tre sällsynta dimuppdrag (Hitta/Jaga/Leverera, längre bort och svårare) med dimglas som belöning; syns på tavlan efter 2 klara uppdrag, ett åt gången, som ett glödande, dimmigt kort. Pace 25 klar.
 - 2026-12-11 – Next 28 · Pace 10 steg 2 – Nivåtabell för delarna: Balance.SHIP_SLOT_LEVELS har värden för nivå 1–4 för alla åtta delar (fart, acceleration, svängar, grepp, fart i tjockt vatten, liv, skada, ramm och lastplatser). Game.slot_value läser dem och skeppet använder rörelsedelarnas värden (drivlina, segel, skrov, roder, däck). Nivå 1 = som förut, så inget ändras förrän man uppgraderar (hamnmenyn kommer i steg 6).
 - 2026-12-11 – Next 29 · Pace 10 steg 3 – Däck för olika underlag: tre sorters däck i data/ship_parts/ – vanliga (lagom överallt), breda sanddäck (bra i sand, öken och träsk, sämre i snö) och dubbdäck (bra i snö och på berg, sämre i sand). Grepp och fart per underlag i Balance.SHIP_PART_FIT. En liten pil vid underlaget i HUD:en visar om däcken passar (grön upp) eller inte (röd ned). Däcksorten sparas (sparversion 7 med migrering, tests/saves/save_v7.json). Man byter däck i hamnmenyn (steg 6).
+- 2026-12-11 – Next 30 · Pace 10 steg 4 – Segel och skrov för olika vatten: tre segel (vanligt, storsegel – snabbt i lätt vatten, stormsegel – bra i tjockt vatten och svänger bra) och tre skrov (vanligt, platt – glider i tjockt vatten men sladdar i lätt, kölskrov – stadigt och snabbt i lätt vatten men fastnar i tjockt). Värden i Balance.SHIP_PART_FIT. Pilen i HUD:en visar nu även på vatten om segel och skrov passar. Sparas med däcken.

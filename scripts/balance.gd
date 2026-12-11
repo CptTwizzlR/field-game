@@ -105,7 +105,8 @@ const SHIP_SLOT_LEVELS := {
 
 ## Hur bra varje sorts del passar olika underlag och vatten (Pace 10 steg 3–4), gånger
 ## underlagets vanliga värden (World.SURFACES / WATER_TYPES). Saknas ett underlag = 1.0.
-## Däck: "grip" och "speed" på land.
+## Däck: "grip" och "speed" på land. Segel och skrov: "speed", "drag", "turn" och "grip"
+## på vatten (lätt vatten "light" och tjockt vatten "heavy").
 const SHIP_PART_FIT := {
 	"tires_standard": {},  # lagom överallt
 	"tires_sand": {        # bra i sand, öken och träsk – sämre i snö och på hårt underlag
@@ -118,10 +119,24 @@ const SHIP_PART_FIT := {
 		"volcano": {"grip": 1.15}, "sand": {"grip": 0.85, "speed": 0.85},
 		"desert": {"grip": 0.8, "speed": 0.8}, "swamp": {"speed": 0.9}, "road": {"speed": 0.95},
 	},
+	"sail_standard": {},   # lagom överallt
+	"sail_big": {          # snabbt i lätt vatten – tungt att svänga, sämre i tjockt vatten
+		"light": {"speed": 1.25, "turn": 0.9}, "heavy": {"speed": 0.85, "turn": 0.8},
+	},
+	"sail_storm": {        # litet och starkt segel: svänger bra och drar i tjockt vatten
+		"light": {"speed": 0.92, "turn": 1.2}, "heavy": {"speed": 1.3, "turn": 1.15},
+	},
+	"hull_standard": {},   # lagom överallt
+	"hull_flat": {         # glider ovanpå tjockt vatten – men sladdar i lätt vatten
+		"light": {"grip": 0.65}, "heavy": {"speed": 1.4, "drag": 0.6},
+	},
+	"hull_keel": {         # djup köl: stadig och snabb i lätt vatten – fastnar i tjockt vatten
+		"light": {"grip": 1.4, "speed": 1.1}, "heavy": {"speed": 0.8, "drag": 1.3},
+	},
 }
 ## HUD:en visar en pil vid underlaget när delen passar bra (över) eller dåligt (under).
-const SHIP_PART_FIT_GOOD := 1.08
-const SHIP_PART_FIT_BAD := 0.93
+const SHIP_PART_FIT_GOOD := 1.06
+const SHIP_PART_FIT_BAD := 0.935
 
 
 # --- Last och uppgraderingar --------------------------------------------------
