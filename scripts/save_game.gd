@@ -155,6 +155,7 @@ static func apply(game: Node, data: Dictionary) -> void:
 	for id in data.get("lighthouses", {}).get("lit", []):
 		if GameData.lighthouse(str(id)) != null and not game.lighthouses_lit.has(str(id)):
 			game.lighthouses_lit.append(str(id))
+	game.hp = game.max_hp()  # pansrets nivå kan ge mer liv
 	game.dream_shards = clampi(int(data.get("dream_shards", 0)), 0, Balance.DREAM_SHARD_COUNT)
 	for id in game.upgrade_levels:
 		game.upgrade_levels[id] = clampi(int(data.get("upgrades", {}).get(id, 0)), 0, Balance.UPGRADE_MAX_LEVEL)

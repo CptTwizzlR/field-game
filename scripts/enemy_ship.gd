@@ -187,7 +187,9 @@ func _physics_process(delta: float) -> void:
 		toward.y = 0.0
 		var at: Vector3 = player.global_position + toward.normalized() * 0.3 * _s / 0.2 + Vector3.UP * 0.1 * _s / 0.2
 		if player.has_method("take_hit"):
-			player.take_hit(contact_dps * delta, at)
+			# Rammar spelaren tar rammen en del av smällen (Pace 10 steg 5)
+			var share: float = Game.slot_value("ram", "ram_self") if player.ramming(self) else 1.0
+			player.take_hit(contact_dps * delta * share, at)
 		else:
 			Game.damage(contact_dps * delta)
 		if not Game.is_player_safe() and Game.invulnerable_time == 0.0:

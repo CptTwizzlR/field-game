@@ -140,7 +140,7 @@ func _ready() -> void:
 	Game.input_device_changed.connect(_on_input_device_changed)
 	Game.hunt_changed.connect(_on_hunt_changed)
 	_on_inventory_changed()
-	_on_health_changed(Game.hp, Game.MAX_HP)
+	_on_health_changed(Game.hp, Game.max_hp())
 	_update_prompt()
 	# Styrningsrutan visas inte av sig själv vid start längre (Pace 21 steg 7) – uppmaningarna
 	# vid sakerna lär ut knapparna. Den finns i pausmenyn och visas när man byter kontroll.
@@ -340,7 +340,7 @@ func _process_status(delta: float) -> void:
 	# Tona ned när inget hänt på en stund – men inte när skrovet är illa skadat
 	if _wake_timer > 0.0:
 		_wake_timer -= delta
-	elif not _faded and Game.hp > Game.MAX_HP * 0.3:
+	elif not _faded and Game.hp > Game.max_hp() * 0.3:
 		_faded = true
 		for panel in _fading_panels():
 			UiTheme.fade(panel, IDLE_ALPHA, 1.0)

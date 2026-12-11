@@ -94,7 +94,7 @@ func _ready() -> void:
 	speed_row.add_child(_fit)
 	Game.health_changed.connect(_on_health_changed)
 	Game.captain_changed.connect(_captain.queue_redraw)
-	_on_health_changed(Game.hp, Game.MAX_HP)
+	_on_health_changed(Game.hp, Game.max_hp())
 
 
 ## Kaptenen: en rund Dumpling i den valda färgen, med två ögon (som i mockupen).

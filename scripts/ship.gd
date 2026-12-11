@@ -442,6 +442,7 @@ func take_hit(amount: float, at: Variant = null) -> void:
 		return
 	var part: String = part_at(at) if at is Vector3 else "hull_back"
 	_last_hit = part if part in ShipParts.HULL else ""
+	amount *= Game.slot_value("armor", "damage_taken")  # pansret tar en del av smällen (Pace 10 steg 5)
 	var lost := []
 	var to_hull := parts.damage(part, amount, lost)
 	apply_lost_parts(lost)
@@ -464,7 +465,7 @@ func most_needed_repair() -> String:
 		if share < best_share:
 			best = id
 			best_share = share
-	var hull_share := Game.hp / Game.MAX_HP
+	var hull_share := Game.hp / Game.max_hp()
 	if hull_share < best_share and best_share > 0.0:
 		return "hull"  # skrovet är värst (men delar som är borta byggs alltid först)
 	return best
@@ -809,6 +810,37 @@ func _check_impact(delta: float) -> void:
 		if crew:
 			crew.bump(strength)
 		_impact_timer = impact_cooldown
+		if is_player:
+			ram(strength)
+
+
+## Rammen (Pace 10 steg 5): smäller spelaren in i en fiende som ligger framför fören tar
+## fienden skada efter rammens nivå och hur hård smällen var. Returnerar fienden, eller null.
+func ram(strength: float) -> Node3D:
+	var forward := -global_basis.z
+	var best: Node3D = null
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy._sinking:
+			continue
+		var to: Vector3 = enemy.global_position - global_position
+		to.y = 0.0
+		# Räckvidd: halva skeppslängden för båda skeppen (fiender kan vara större)
+		var reach: float = Balance.RAM_REACH_SHIPS * 3.2 * (_s + enemy._s)
+		if to.length() < reach and forward.dot(to.normalized()) > Balance.RAM_CONE \
+				and (best == null or to.length() < best.global_position.distance_to(global_position)):
+			best = enemy
+	if best == null:
+		return null
+	var at := global_position + forward * 3.2 * _s
+	best.take_damage(Game.slot_value("ram", "ram_damage", 0.0) * strength, self, at)
+	return best
+
+
+## Kör spelaren mot `enemy` (rammar)? Då tar spelaren mindre skada av krocken.
+func ramming(enemy: Node3D) -> bool:
+	var to := enemy.global_position - global_position
+	to.y = 0.0
+	return linear_velocity.dot(to.normalized()) > Balance.RAM_MIN_SPEED
 
 
 ## Lava: skrovet brinner. Spelaren tar skada (med varning och vibration),

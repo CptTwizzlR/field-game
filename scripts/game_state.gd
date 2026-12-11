@@ -31,7 +31,7 @@ signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
 ## Balanssiffrorna ligger i Balance (scripts/balance.gd); de här är bara genvägar.
 const MAX_LEVEL := Balance.UPGRADE_MAX_LEVEL
-const MAX_HP := Balance.MAX_HP
+const MAX_HP := Balance.MAX_HP  ## Liv utan pansar – max_hp() ger livet med pansret
 
 ## Uppgraderingarna: id -> {"name", "bonus", "desc"}, byggs från data/upgrades/ och
 ## Balance.UPGRADE_BONUS när spelet startar.
@@ -268,12 +268,12 @@ func reset() -> void:
 	quests_done.clear()
 	lighthouses_lit.clear()
 	dream_shards = 0
-	hp = MAX_HP
+	hp = max_hp()
 	invulnerable_time = 0.0
 	player_in_harbor = false
 	player_on_island = false
 	inventory_changed.emit()
-	health_changed.emit(hp, MAX_HP)
+	health_changed.emit(hp, max_hp())
 	upgrades_changed.emit()
 
 
@@ -339,8 +339,9 @@ func _update_wanted() -> void:
 		wanted_changed.emit(wanted)
 
 
+## Platser i lastrummet: lastrummets nivå (Pace 10 steg 5) plus gamla uppgraderingar.
 func capacity() -> int:
-	return Balance.BASE_CAPACITY + int(upgrades.cargo.bonus) * upgrade_levels.cargo
+	return int(slot_value("cargo_hold", "capacity", Balance.BASE_CAPACITY)) + int(upgrades.cargo.bonus) * upgrade_levels.cargo
 
 
 func onboard_total() -> int:
@@ -423,14 +424,19 @@ func damage(amount: float) -> void:
 	if not can_take_damage():
 		return
 	hp = maxf(hp - amount, 0.0)
-	health_changed.emit(hp, MAX_HP)
+	health_changed.emit(hp, max_hp())
 	if hp <= 0.0:
 		ship_sunk.emit()
 
 
 func heal_full() -> void:
-	hp = MAX_HP
-	health_changed.emit(hp, MAX_HP)
+	hp = max_hp()
+	health_changed.emit(hp, max_hp())
+
+
+## Skrovets fulla liv: pansret ger mer (Pace 10 steg 5, Balance.SHIP_SLOT_LEVELS.armor).
+func max_hp() -> float:
+	return slot_value("armor", "max_hp", MAX_HP)
 
 
 ## Lagar skeppet med en planka (eller en vrakdel om plankorna är slut).
@@ -451,8 +457,8 @@ func repair_with_material() -> void:
 	var amount := Balance.REPAIR_PLANK if kind == "plank" else Balance.REPAIR_WRECK
 	var text := "Lagade skrovet med %s" % describe(kind, 1)
 	if part == "hull":
-		hp = minf(hp + amount, MAX_HP)
-		health_changed.emit(hp, MAX_HP)
+		hp = minf(hp + amount, max_hp())
+		health_changed.emit(hp, max_hp())
 	else:
 		var was_gone: bool = ship.parts.is_gone(part)
 		ship.repair_part(part, amount)
@@ -466,7 +472,7 @@ func repair_with_material() -> void:
 ## I hamnen repareras allt (Pace 17 steg 9). Returnerar true om något behövde lagas.
 func repair_all_in_harbor() -> bool:
 	var ship := get_tree().get_first_node_in_group("player")
-	var needed: bool = hp < MAX_HP or (ship != null and ship.most_needed_repair() != "")
+	var needed: bool = hp < max_hp() or (ship != null and ship.most_needed_repair() != "")
 	if not needed:
 		return false
 	if ship:
@@ -492,8 +498,13 @@ func slot_value(slot: String, key: String, fallback := 1.0) -> float:
 func set_slot_level(slot: String, level: int) -> void:
 	if not ship_slots.has(slot):
 		return
+	var old_max := max_hp()
 	ship_slots[slot] = clampi(level, Balance.SHIP_SLOT_START_LEVEL, Balance.SHIP_SLOT_MAX_LEVEL)
+	if max_hp() != old_max:  # pansret: livet växer (eller krymper) i samma andel
+		hp = hp / old_max * max_hp()
+		health_changed.emit(hp, max_hp())
 	upgrades_changed.emit()
+	inventory_changed.emit()  # lastrummet kan ha fått fler platser
 
 
 ## Byter sort på en plats (t.ex. sanddäck). false om sorten inte passar platsen.

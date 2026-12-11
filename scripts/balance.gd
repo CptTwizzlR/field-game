@@ -134,6 +134,13 @@ const SHIP_PART_FIT := {
 		"light": {"grip": 1.4, "speed": 1.1}, "heavy": {"speed": 0.8, "drag": 1.3},
 	},
 }
+## Ramm (Pace 10 steg 5): en smäll räknas som ramning om en fiende ligger framför fören,
+## inom så många halva skeppslängder (spelarens + fiendens, mitt till mitt) och inom den
+## här vinkeln (cos) från fören.
+const RAM_REACH_SHIPS := 1.2
+const RAM_CONE := 0.5
+const RAM_MIN_SPEED := 1.0   ## Spelaren kör mot fienden minst så fort (m/s) = rammar (mindre egen skada)
+
 ## HUD:en visar en pil vid underlaget när delen passar bra (över) eller dåligt (under).
 const SHIP_PART_FIT_GOOD := 1.06
 const SHIP_PART_FIT_BAD := 0.935
