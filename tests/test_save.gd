@@ -82,6 +82,10 @@ func _run() -> void:
 	check("Version 5 → 6 ger 0 drömskärvor", int(v5.get("dream_shards", -1)) == 0)
 	SaveGame.path = "res://tests/saves/save_v6.json"
 	check("Version 6 laddar drömskärvorna (5)", game.load_save() and game.dream_shards == 5)
+	var v6 := SaveGame.load_migrated("res://tests/saves/save_v6.json")
+	check("Version 6 → 7 ger vanliga däck", v6.get("ship_parts", {}).get("tires", "") == "tires_standard")
+	SaveGame.path = "res://tests/saves/save_v7.json"
+	check("Version 7 laddar sanddäcken", game.load_save() and game.ship_parts.tires == "tires_sand")
 	# Hela laddningen in i spelet, med exempelfilen för version 1
 	SaveGame.path = "res://tests/saves/save_v1.json"
 	check("load_save() hittar sparfilen", game.load_save())

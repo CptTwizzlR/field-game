@@ -14,7 +14,9 @@ class_name SaveGame
 
 ## 1 = Pace 14. 2 = Pace 19: kaptenens utseende ("captain"). 3 = Pace 10: skeppets
 ## delsystem och deras nivåer ("ship_slots"). 4 = Pace 22: uppdragen ("quests").
-const VERSION := 6
+## 5 = Pace 25: tända fyrar. 6 = Pace 25: drömskärvor. 7 = Pace 10 steg 3: vilken sorts
+## del som sitter på platserna, t.ex. sanddäck ("ship_parts").
+const VERSION := 7
 const DEFAULT_PATH := "user://save.json"
 ## Var sparfilen ligger (testerna byter till en egen fil så att den riktiga inte rörs).
 static var path := DEFAULT_PATH
@@ -30,6 +32,7 @@ static func make(game: Node) -> Dictionary:
 		"upgrades": game.upgrade_levels.duplicate(),
 		"captain": game.captain.duplicate(),
 		"ship_slots": game.ship_slots.duplicate(),
+		"ship_parts": game.ship_parts.duplicate(),
 		"quests": {"active": game.quests_active.duplicate(true), "done": game.quests_done.duplicate()},
 		"lighthouses": {"lit": game.lighthouses_lit.duplicate()},
 		"dream_shards": game.dream_shards,
@@ -108,6 +111,9 @@ static func _migrate_from(version: int, data: Dictionary) -> Dictionary:
 		5:  # Pace 25 steg 7: inga drömskärvor än
 			data.dream_shards = 0
 			return data
+		6:  # Pace 10 steg 3: standardsorten på alla platser
+			data.ship_parts = GameData.default_ship_parts()
+			return data
 	return {}
 
 
@@ -120,6 +126,13 @@ static func apply(game: Node, data: Dictionary) -> void:
 		game.materials[kind] = int(data.get("materials", {}).get(kind, 0))
 	var cap: Dictionary = data.get("captain", {})
 	game.captain = {"color": str(cap.get("color", "dough")), "size": str(cap.get("size", "medium"))}
+	# Delarnas sorter: bara sådana som finns och passar platsen, annars standard
+	game.ship_parts = GameData.default_ship_parts()
+	var parts: Dictionary = data.get("ship_parts", {})
+	for slot in parts:
+		var p := GameData.ship_part(str(parts[slot]))
+		if p != null and p.slot == str(slot):
+			game.ship_parts[str(slot)] = p.id
 	for id in game.ship_slots:
 		game.ship_slots[id] = clampi(int(data.get("ship_slots", {}).get(id, Balance.SHIP_SLOT_START_LEVEL)),
 				Balance.SHIP_SLOT_START_LEVEL, Balance.SHIP_SLOT_MAX_LEVEL)

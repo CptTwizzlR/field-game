@@ -18,6 +18,7 @@ var _hp_bar: ProgressBar
 var _tags: Array[Label] = []
 var _speed: Label
 var _ground: Label
+var _fit: Control   ## Pil vid underlaget: grön upp = delen passar bra, röd ned = passar dåligt
 var _timer := 0.0
 
 
@@ -87,6 +88,10 @@ func _ready() -> void:
 	_ground = UiTheme.label("", "text", 13, UiTheme.MUTED)
 	_ground.size_flags_vertical = Control.SIZE_SHRINK_END
 	speed_row.add_child(_ground)
+	_fit = FitArrow.new()
+	_fit.custom_minimum_size = Vector2(16, 16) * S
+	_fit.size_flags_vertical = Control.SIZE_SHRINK_END
+	speed_row.add_child(_fit)
 	Game.health_changed.connect(_on_health_changed)
 	Game.captain_changed.connect(_captain.queue_redraw)
 	_on_health_changed(Game.hp, Game.MAX_HP)
@@ -134,6 +139,10 @@ func _process(delta: float) -> void:
 	_timer = 0.25
 	var on_land: bool = ship.ground_factor > 0.0
 	_ground.text = "· " + (ship._surface.get("name", "") if on_land else ship._water.get("name", "Vatten"))
+	# Passar delarna underlaget? (Pace 10 steg 3: däcken på land)
+	var fit := Game.part_fit("tires", ship.surface) if on_land else {}
+	var score := (float(fit.get("grip", 1.0)) + float(fit.get("speed", 1.0))) / 2.0
+	_fit.set_fit(1 if score >= Balance.SHIP_PART_FIT_GOOD else (-1 if score <= Balance.SHIP_PART_FIT_BAD else 0))
 	for i in GROUPS.size():
 		_set_tag(_tags[i], GROUPS[i], ship.parts)
 
@@ -153,3 +162,28 @@ func _set_tag(tag: Label, group: Array, parts: ShipParts) -> void:
 		(tag.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Color(color, 0.2)
 		if worst != "ok":
 			UiTheme.bounce(tag)
+
+
+## En liten pil vid underlaget (Pace 10 steg 3): grön uppåt när delen passar underlaget bra,
+## röd nedåt när den passar dåligt, inget när den är lagom.
+class FitArrow extends Control:
+	var fit := 0
+
+	func set_fit(f: int) -> void:
+		if f != fit:
+			fit = f
+			queue_redraw()
+			if f != 0:
+				pivot_offset = size / 2.0
+				UiTheme.bounce(self, 0.2)
+
+	func _draw() -> void:
+		if fit == 0:
+			return
+		var c := size / 2.0
+		var r := minf(size.x, size.y) / 2.0
+		var col := UiTheme.MATCHA if fit > 0 else UiTheme.PEACH
+		draw_circle(c, r, col)
+		var d := -1.0 if fit > 0 else 1.0
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, d * r * 0.6), c + Vector2(-r * 0.55, -d * r * 0.3),
+				c + Vector2(r * 0.55, -d * r * 0.3)]), UiTheme.PANEL)

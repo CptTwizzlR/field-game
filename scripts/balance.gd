@@ -103,6 +103,26 @@ const SHIP_SLOT_LEVELS := {
 	"cargo_hold": {"capacity": [5, 7, 9, 12]},                                  ## Platser i lastrummet (steg 5)
 }
 
+## Hur bra varje sorts del passar olika underlag och vatten (Pace 10 steg 3–4), gånger
+## underlagets vanliga värden (World.SURFACES / WATER_TYPES). Saknas ett underlag = 1.0.
+## Däck: "grip" och "speed" på land.
+const SHIP_PART_FIT := {
+	"tires_standard": {},  # lagom överallt
+	"tires_sand": {        # bra i sand, öken och träsk – sämre i snö och på hårt underlag
+		"sand": {"grip": 1.35, "speed": 1.25}, "desert": {"grip": 1.45, "speed": 1.35},
+		"swamp": {"grip": 1.3, "speed": 1.3}, "snow": {"grip": 0.8, "speed": 0.85},
+		"road": {"speed": 0.92}, "grass": {"speed": 0.95}, "mountain": {"grip": 0.9, "speed": 0.9},
+	},
+	"tires_spike": {       # bra i snö och på berg – sämre i sand och öken
+		"snow": {"grip": 2.4, "speed": 1.15}, "mountain": {"grip": 1.2, "speed": 1.1},
+		"volcano": {"grip": 1.15}, "sand": {"grip": 0.85, "speed": 0.85},
+		"desert": {"grip": 0.8, "speed": 0.8}, "swamp": {"speed": 0.9}, "road": {"speed": 0.95},
+	},
+}
+## HUD:en visar en pil vid underlaget när delen passar bra (över) eller dåligt (under).
+const SHIP_PART_FIT_GOOD := 1.08
+const SHIP_PART_FIT_BAD := 0.93
+
 
 # --- Last och uppgraderingar --------------------------------------------------
 

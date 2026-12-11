@@ -75,6 +75,7 @@ var on_lava := false       ## true när hjulen står i en vulkans lavakrater
 var _lava_warn_timer := 0.0
 var _water: Dictionary = {}
 var _surface_timer := 0.0
+var _tire_fit: Dictionary = {}  ## Hur bra däcken passar underlaget (Game.part_fit), bara spelaren
 var _world: Node
 
 var ground_factor := 0.0  ## 0–1: andel hjul med markkontakt
@@ -678,8 +679,9 @@ func _physics_process(delta: float) -> void:
 	var steer := controls.y
 
 	_update_surface(delta)
-	var grip_mult: float = _surface.get("grip", 1.0)
-	var speed_mult: float = _surface.get("speed", 1.0) * part_land_speed()  # avskjutna hjul
+	# Däcken passar olika bra på olika underlag (Pace 10 steg 3)
+	var grip_mult: float = _surface.get("grip", 1.0) * _tire_fit.get("grip", 1.0)
+	var speed_mult: float = _surface.get("speed", 1.0) * _tire_fit.get("speed", 1.0) * part_land_speed()  # avskjutna hjul
 	var turn_mult: float = _surface.get("turn", 1.0)
 	var drag_mult: float = _surface.get("drag", 1.0)
 	var w_speed: float = _water.get("speed", 1.0) * part_water_speed()  # avskjuten mast/segel
@@ -832,6 +834,8 @@ func _update_surface(delta: float) -> void:
 	water_type = _world.water_at(global_position.x, global_position.z)
 	_water = _world.WATER_TYPES.get(water_type, {})
 	on_lava = surface == "volcano" and _world.is_lava(global_position.x, global_position.z)
+	if is_player:
+		_tire_fit = Game.part_fit("tires", surface)
 
 
 ## Räknar ut motorkraften utifrån gas/broms och nuvarande fart.

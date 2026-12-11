@@ -45,6 +45,9 @@ var invulnerable_time := 0.0  ## Skyddstid efter att man börjat om
 var upgrade_levels := {}
 ## Skeppets delsystem (Pace 10): plats (ShipSlotData.id) -> nivå 1–4. Sparas i sparfilen.
 var ship_slots := {}
+## Vilken sorts del som sitter på platser med flera sorter (Pace 10 steg 3–4):
+## plats -> ShipPartData.id, t.ex. {"tires": "tires_sand"}. Sparas i sparfilen.
+var ship_parts := {}
 ## Kaptenens utseende (Pace 19 steg 4): {"color": id, "size": id}, se CAPTAIN_COLORS/SIZES i
 ## dumpling_crew.gd. Bara utseende – nollställs inte av en ny omgång (det är ett eget val).
 var captain := {"color": "dough", "size": "medium"}
@@ -258,6 +261,7 @@ func reset() -> void:
 	ship_slots.clear()
 	for slot: ShipSlotData in GameData.ship_slots():
 		ship_slots[slot.id] = Balance.SHIP_SLOT_START_LEVEL
+	ship_parts = GameData.default_ship_parts()
 	offers.clear()
 	_refill_offers()
 	quests_active.clear()
@@ -490,6 +494,22 @@ func set_slot_level(slot: String, level: int) -> void:
 		return
 	ship_slots[slot] = clampi(level, Balance.SHIP_SLOT_START_LEVEL, Balance.SHIP_SLOT_MAX_LEVEL)
 	upgrades_changed.emit()
+
+
+## Byter sort på en plats (t.ex. sanddäck). false om sorten inte passar platsen.
+func set_ship_part(slot: String, id: String) -> bool:
+	var p := GameData.ship_part(id)
+	if p == null or p.slot != slot:
+		return false
+	ship_parts[slot] = id
+	upgrades_changed.emit()
+	return true
+
+
+## Hur bra delen på en plats passar ett underlag eller vatten (Balance.SHIP_PART_FIT):
+## t.ex. {"grip": 1.45, "speed": 1.35} för sanddäck i öken. Tom = lagom.
+func part_fit(slot: String, ground: String) -> Dictionary:
+	return Balance.SHIP_PART_FIT.get(ship_parts.get(slot, ""), {}).get(ground, {})
 
 
 # --- Uppgraderingar -----------------------------------------------------------

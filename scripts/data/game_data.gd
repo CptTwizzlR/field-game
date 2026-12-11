@@ -77,6 +77,24 @@ static func quest(id: String) -> QuestData:
 	return find("quests", id)
 
 
+## Sorterna av delar (Pace 10 steg 3–4), alla eller bara de som sitter på en viss plats.
+static func ship_parts(slot: String = "") -> Array:
+	return all("ship_parts").filter(func(p: ShipPartData) -> bool: return slot == "" or p.slot == slot)
+
+
+static func ship_part(id: String) -> ShipPartData:
+	return find("ship_parts", id)
+
+
+## Standardsorten på varje plats som har sorter (den första i data/ship_parts/).
+static func default_ship_parts() -> Dictionary:
+	var parts := {}
+	for p: ShipPartData in ship_parts():
+		if not parts.has(p.slot):
+			parts[p.slot] = p.id
+	return parts
+
+
 ## Skeppets platser för delar (Pace 10): däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum.
 static func ship_slots() -> Array:
 	return all("ship_slots")
