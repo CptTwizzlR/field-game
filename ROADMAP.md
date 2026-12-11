@@ -52,7 +52,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 25** · Pace 17 · Steg 8 – Skadeöversikt i HUD
 - [x] **Next 26** · Pace 17 · Steg 9 – Reparera delar
 - [x] **Next 27** · Pace 10 · Steg 1 – Delsystem
-- [ ] **Next 28** · Pace 10 · Steg 2 – Varje del har nivå 1–4 med värden
+- [x] **Next 28** · Pace 10 · Steg 2 – Varje del har nivå 1–4 med värden
 - [ ] **Next 29** · Pace 10 · Steg 3 – Däck presterar olika på olika underlag
 - [ ] **Next 30** · Pace 10 · Steg 4 – Segel och skrov presterar olika på olika slags vatten
 - [ ] **Next 31** · Pace 10 · Steg 5 – Pansar, ramm och lastrum
@@ -376,7 +376,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 **Klart när:** Otto kan uppgradera rörelse-, försvars- och lastdelar vid hamnen och märka skillnad – och olika däck/segel/skrov passar olika biomer.
 
 - [x] Steg 1 – Delsystem: skeppet har platser för däck, drivlina, segel, skrov, roder, pansar, ramm och lastrum
-- [ ] Steg 2 – Varje del har nivå 1–4 med värden (fart, acceleration, svängradie, grepp, liv …) i en tabell
+- [x] Steg 2 – Varje del har nivå 1–4 med värden (fart, acceleration, svängradie, grepp, liv …) i en tabell
 - [ ] Steg 3 – Däck presterar olika på olika underlag (t.ex. bra i öken, dåligt i snö)
 - [ ] Steg 4 – Segel och skrov presterar olika på olika slags vatten
 - [ ] Steg 5 – Pansar ger mer liv, ramm ger skada vid kollision, lastrum ger större last
@@ -681,7 +681,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Inlämning vid dockan (Pace 2)
 
 ### Uppgraderingar
-- 🔴 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
+- 🟡 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
 - 🔴 Delar som passar olika underlag och vatten (Pace 10)
 - 🔴 Hamnmeny för skeppet med jämförelse före/efter (Pace 10)
 - 🟢 Uppgraderingsmeny vid dockan (Pace 3)
@@ -987,3 +987,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-07 – Next 80 · Pace 25 steg 7 – Drömskärvor: sällsynta skärvor i skatter fyller i en 4×3-bild av Drömmaren i loggboken (räknare N / 12, sparas, sparformat v6).
 - 2026-12-07 – Next 81 · Pace 25 steg 8 – Main questen i mål-systemet: utan fäst uppdrag pekar målet på nästa släckta fyr (när man har dimglas eller tänt en fyr); stora kartan visar tända fyrar som lysande guld, släckta grå och räknaren "N / 16".
 - 2026-12-07 – Next 82 · Pace 25 steg 9 – Dimuppdrag: tre sällsynta dimuppdrag (Hitta/Jaga/Leverera, längre bort och svårare) med dimglas som belöning; syns på tavlan efter 2 klara uppdrag, ett åt gången, som ett glödande, dimmigt kort. Pace 25 klar.
+- 2026-12-11 – Next 28 · Pace 10 steg 2 – Nivåtabell för delarna: Balance.SHIP_SLOT_LEVELS har värden för nivå 1–4 för alla åtta delar (fart, acceleration, svängar, grepp, fart i tjockt vatten, liv, skada, ramm och lastplatser). Game.slot_value läser dem och skeppet använder rörelsedelarnas värden (drivlina, segel, skrov, roder, däck). Nivå 1 = som förut, så inget ändras förrän man uppgraderar (hamnmenyn kommer i steg 6).

@@ -472,6 +472,26 @@ func repair_all_in_harbor() -> bool:
 	return true
 
 
+# --- Skeppets delar (Pace 10) ------------------------------------------------
+
+## Ett värde för en del på dess nuvarande nivå (Balance.SHIP_SLOT_LEVELS), t.ex.
+## slot_value("drivetrain", "land_speed") = 1.25 på nivå 3. `fallback` om värdet saknas.
+func slot_value(slot: String, key: String, fallback := 1.0) -> float:
+	var levels: Array = Balance.SHIP_SLOT_LEVELS.get(slot, {}).get(key, [])
+	if levels.is_empty():
+		return fallback
+	var level := int(ship_slots.get(slot, Balance.SHIP_SLOT_START_LEVEL))
+	return float(levels[clampi(level - 1, 0, levels.size() - 1)])
+
+
+## Sätter en dels nivå (1–4) och låter skeppet räkna om sina värden.
+func set_slot_level(slot: String, level: int) -> void:
+	if not ship_slots.has(slot):
+		return
+	ship_slots[slot] = clampi(level, Balance.SHIP_SLOT_START_LEVEL, Balance.SHIP_SLOT_MAX_LEVEL)
+	upgrades_changed.emit()
+
+
 # --- Uppgraderingar -----------------------------------------------------------
 
 ## Total bonus från en uppgradering (t.ex. 0.24 = +24 %).

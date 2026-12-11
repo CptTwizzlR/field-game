@@ -194,18 +194,22 @@ func _apply_ship_scale() -> void:
 	_righting_torque *= _s * _s
 
 
-## Räknar om skeppets värden utifrån köpta uppgraderingar (se Game.upgrades).
+## Räknar om skeppets värden utifrån köpta uppgraderingar (se Game.upgrades) och
+## delarnas nivåer (Pace 10 steg 2, Game.slot_value): drivlina = fart och acceleration
+## på land, segel = fart på vatten, skrov = acceleration på vatten, roder = svängar,
+## däck = grepp på land.
 func apply_upgrades() -> void:
 	var speed_mult := 1.0 + Game.upgrade_bonus("top_speed")
 	var accel_mult := 1.0 + Game.upgrade_bonus("acceleration")
 	var turn_mult := 1.0 + Game.upgrade_bonus("turning")
-	land_max_speed = _base_stats.land_max_speed * speed_mult
-	water_max_speed = _base_stats.water_max_speed * speed_mult
-	land_engine_force = _base_stats.land_engine_force * accel_mult
-	water_engine_force = _base_stats.water_engine_force * accel_mult
-	land_turn_rate = _base_stats.land_turn_rate * turn_mult
-	water_turn_rate = _base_stats.water_turn_rate * turn_mult
-	land_grip = _base_stats.land_grip * (1.0 + (turn_mult - 1.0) * 0.6)
+	var slot_turn := Game.slot_value("rudder", "turn")
+	land_max_speed = _base_stats.land_max_speed * speed_mult * Game.slot_value("drivetrain", "land_speed")
+	water_max_speed = _base_stats.water_max_speed * speed_mult * Game.slot_value("sail", "water_speed")
+	land_engine_force = _base_stats.land_engine_force * accel_mult * Game.slot_value("drivetrain", "land_accel")
+	water_engine_force = _base_stats.water_engine_force * accel_mult * Game.slot_value("hull", "water_accel")
+	land_turn_rate = _base_stats.land_turn_rate * turn_mult * slot_turn
+	water_turn_rate = _base_stats.water_turn_rate * turn_mult * slot_turn
+	land_grip = _base_stats.land_grip * (1.0 + (turn_mult - 1.0) * 0.6) * Game.slot_value("tires", "grip")
 	water_grip = _base_stats.water_grip * (1.0 + (turn_mult - 1.0) * 0.6)
 
 
@@ -679,6 +683,8 @@ func _physics_process(delta: float) -> void:
 	var turn_mult: float = _surface.get("turn", 1.0)
 	var drag_mult: float = _surface.get("drag", 1.0)
 	var w_speed: float = _water.get("speed", 1.0) * part_water_speed()  # avskjuten mast/segel
+	if is_player and water_type == "heavy":  # skrovet tar sig fram bättre i tjockt vatten (Pace 10)
+		w_speed = minf(w_speed * Game.slot_value("hull", "heavy_water"), part_water_speed())
 	var w_drag: float = _water.get("drag", 1.0)
 	var w_turn: float = _water.get("turn", 1.0)
 	var w_grip: float = _water.get("grip", 1.0)

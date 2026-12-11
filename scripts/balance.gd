@@ -83,7 +83,25 @@ const DEBRIS_SECONDS := 2.5     ## Så länge en avskjuten del flyger innan den 
 # --- Skeppets delsystem (Pace 10) ---------------------------------------------
 
 const SHIP_SLOT_START_LEVEL := 1   ## Nivå på alla delar från början
-const SHIP_SLOT_MAX_LEVEL := 4     ## Högsta nivån (värdena per nivå kommer i Pace 10 steg 2)
+const SHIP_SLOT_MAX_LEVEL := 4     ## Högsta nivån
+
+## Värdena för varje del på nivå 1–4 (Pace 10 steg 2) – index 0 = nivå 1.
+## Fartvärden är gånger grundvärdet (1.0 = skeppet som det är från början). Liv, skada och
+## lastplatser är riktiga tal; nivå 1 ger samma som MAX_HP och BASE_CAPACITY.
+const SHIP_SLOT_LEVELS := {
+	"tires":      {"grip": [1.0, 1.15, 1.3, 1.5]},                              ## Grepp på land
+	"drivetrain": {"land_speed": [1.0, 1.12, 1.25, 1.4],                        ## Toppfart på land
+			"land_accel": [1.0, 1.15, 1.32, 1.5]},                              ## Acceleration på land
+	"sail":       {"water_speed": [1.0, 1.12, 1.25, 1.4]},                      ## Toppfart på vatten
+	"hull":       {"water_accel": [1.0, 1.1, 1.2, 1.32],                        ## Acceleration på vatten
+			"heavy_water": [1.0, 1.15, 1.3, 1.45]},                             ## Fart i tjockt vatten
+	"rudder":     {"turn": [1.0, 1.1, 1.2, 1.32]},                              ## Svängar (land och vatten)
+	"armor":      {"max_hp": [100.0, 120.0, 145.0, 175.0],                      ## Liv (används i steg 5)
+			"damage_taken": [1.0, 0.92, 0.84, 0.75]},                           ## Andel av skadan man tar
+	"ram":        {"ram_damage": [6.0, 12.0, 20.0, 30.0],                       ## Skada på fienden vid krock (steg 5)
+			"ram_self": [1.0, 0.8, 0.6, 0.4]},                                  ## Andel egen skada vid krock
+	"cargo_hold": {"capacity": [5, 7, 9, 12]},                                  ## Platser i lastrummet (steg 5)
+}
 
 
 # --- Last och uppgraderingar --------------------------------------------------
