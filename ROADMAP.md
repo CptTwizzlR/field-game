@@ -274,7 +274,7 @@ balansen är lätt att justera.*
 
 *Världens skala, biomer och stämning ligger i Pace 9 – Världen.*
 
-- [ ] Steg 1 – Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för en kattbesättning
+- [ ] Steg 1 – Spelarens piratskepp med hjul som Blender-modell (.glb i `assets/models/`), byggt för Dumplings-besättningen i dumplingskala (ca 1,3 m långt). Modellen ska ha **separata delar** som går att skjuta av och skada var för sig (Pace 17): skrov fram och bak, nedre och övre mast, segel, hjul vänster och höger, roder och kanoner vänster och höger – och platser för besättningen (rodret, seglet, kanonerna, utkiken). Mysig, lite lappad piratstil som passar Dumpling-HUD:en. Platshållaren finns kvar som reserv tills modellen fungerar.
 - [ ] Steg 2 – Dumplings-besättningen som Blender-modeller (ersätter platshållarna från Pace 19)
 - [ ] Steg 3 – Dockan/hamnen som Blender-modell
 - [ ] Steg 4 – Träd, stenar, hyddor, ruiner, vrak och rost som Blender-modeller (ersätter platshållarna från Pace 9)
@@ -1048,3 +1048,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Next 30 · Pace 10 steg 4 – Segel och skrov för olika vatten: tre segel (vanligt, storsegel – snabbt i lätt vatten, stormsegel – bra i tjockt vatten och svänger bra) och tre skrov (vanligt, platt – glider i tjockt vatten men sladdar i lätt, kölskrov – stadigt och snabbt i lätt vatten men fastnar i tjockt). Värden i Balance.SHIP_PART_FIT. Pilen i HUD:en visar nu även på vatten om segel och skrov passar. Sparas med däcken.
 - 2026-12-11 – Next 31 · Pace 10 steg 5 – Pansar, ramm och lastrum: pansret ger mer liv (100 → 175 på nivå 4, livet växer i samma andel) och tar en del av varje träff; rammen skadar en fiende man kör in i framför fören (mer ju hårdare smäll och högre nivå) och man tar mindre skada själv när man rammar; lastrummet ger fler platser (5 → 12). Livsmätaren och lastplatserna i HUD:en följer med.
 - 2026-12-11 – Planering – Släppt från Väntande: Fem material (Pace 26, Next 83–85) och Levels och XP med fiendenivåer, färg och utseende efter level (Pace 27, Next 86–93). Fiendenivåerna flyttas från Pace 7 till Pace 27.
+- 2026-12-11 – Planering – Pace 5 steg 1 (Next 39): skeppsmodellen byggs för Dumplings och med separata delar som kan skjutas av (Pace 17). Otto vill köra Next 39 före hamnmenyn.
