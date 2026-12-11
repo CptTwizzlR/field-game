@@ -736,12 +736,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Amfibieskepp (piratskepp med hjul) med körkänsla (Pace 1)
 - 🟢 Olika beteende på land och vatten, med övergång mellan dem (Pace 1)
 - 🟢 Liv och skada (Pace 4)
-<<<<<<< Updated upstream
-- 🔴 Piratskeppsmodell från Blender (Pace 5)
-- 🔴 XP och level – från fiender, uppdrag och tända fyrar (Pace 27)
-=======
 - 🟢 Piratskeppsmodell från Blender (Pace 5)
->>>>>>> Stashed changes
+- 🔴 XP och level – från fiender, uppdrag och tända fyrar (Pace 27)
 
 ### Mål / Samla
 - 🟢 Mål-system med markör, mjuk start och belöningar (Pace 21)
@@ -1075,4 +1071,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Planering – Släppt från Väntande: Fem material (Pace 26, Next 83–85) och Levels och XP med fiendenivåer, färg och utseende efter level (Pace 27, Next 86–93). Fiendenivåerna flyttas från Pace 7 till Pace 27.
 - 2026-12-11 – Planering – Pace 5 steg 1 (Next 39): skeppsmodellen byggs för Dumplings och med separata delar som kan skjutas av (Pace 17). Otto vill köra Next 39 före hamnmenyn.
 - 2026-12-11 – Planering – Släppt från Väntande: Kortare räckvidd för kanonerna (Pace 16 steg 7, Next 94) och Kaptenen lever (Pace 28, Next 95–98).
-Piratskeppet är nu en riktig Blender-modell (assets/models/player_ship.glb, byggd med skriptet tools/blender/player_ship.py): rundat skrov med plankskarvar och list, kajuta med fönster och lykta, roder, två master med utkikskorg, buktande segel med vimpel, kanoner i portar och riktiga hjul med ekrar i hjulhus. Varje del heter som skeppets träffzoner, så skadade delar mörknar, skjuts av och lagas som förut. Fienderna använder samma modell i sina egna färger.
+- 2026-12-11 – Next 39 · Pace 5 steg 1 – Piratskeppet är nu en riktig Blender-modell (assets/models/player_ship.glb, byggd med skriptet tools/blender/player_ship.py): rundat skrov med plankskarvar och list, kajuta med fönster och lykta, roder, två master med utkikskorg, buktande segel med vimpel, kanoner i portar och riktiga hjul med ekrar i hjulhus. Varje del heter som skeppets träffzoner, så skadade delar mörknar, skjuts av och lagas som förut. Fienderna använder samma modell i sina egna färger.
