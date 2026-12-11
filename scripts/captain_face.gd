@@ -7,6 +7,10 @@ extends Control
 ## ett mål för ansiktets delar (ögon, ögonbryn, mun, svettdroppe, tår) och ansiktet glider
 ## mjukt dit. Den viktigaste känslan vinner: glad före skadad (rädd, arg, ledsen) före orolig
 ## före neutral. Korta känslor sätts med feel(), varaktiga med set_lasting().
+##
+## Vad kaptenen känner (steg 3): orolig när en fiende är nära eller jagar, rädd en kort stund
+## när skeppet blir träffat, ledsen när skrovet är lågt och arg en kort stund när man träffar
+## en fiende som nyss skadade en.
 
 const CrewScript := preload("res://scripts/dumpling_crew.gd")
 
@@ -38,6 +42,14 @@ const MOODS := {
 	"happy": {"eye": Vector2(1.2, 1.3), "brow": -0.3, "brow_a": 0.0, "curve": 0.35, "mouth_w": 1.35, "open": 1.0, "sweat": 0.0, "tear": 0.0, "shake": 0.0, "bounce": 1.0},
 }
 
+# --- Vad kaptenen känner (Pace 28 steg 3) ---
+const WORRY_DISTANCE := 20.0     ## Orolig när en fiende är så här nära (m) – eller jagar
+const SCARED_TIME := 1.2         ## Sekunder kaptenen är rädd efter en träff
+const SAD_HP := 0.35             ## Ledsen när skrovet har mindre än så här kvar (andel)
+const ANGRY_TIME := 1.5          ## Sekunder kaptenen är arg
+const ANGRY_MEMORY := 6.0        ## Arg bara om fienden skadade en för högst så här länge sedan (s)
+const WATCH_EVERY := 0.25        ## Hur ofta kaptenen ser sig om efter fiender (s)
+
 const EYE := Color("#3A2A20")
 const MOUTH := Color("#7A3328")
 const MOUTH_INSIDE := Color("#5A2420")
@@ -57,6 +69,9 @@ var _timers := {}         # korta känslor: min -> sekunder kvar
 var _lasting := {}        # varaktiga känslor: min -> på/av
 var _mood := "neutral"    # minen som vinner just nu
 var _face: Dictionary = MOODS.neutral.duplicate()   # ansiktets nuvarande delar (glider mot minen)
+var _watch := 0.0         # sekunder tills kaptenen ser sig om efter fiender igen
+var _last_hp := -1.0
+var _enemy_near := false  # vad kaptenen såg senast (skrivs bara när det ändras)
 
 
 func _ready() -> void:
@@ -65,6 +80,43 @@ func _ready() -> void:
 	_blink_in = _rng.randf_range(BLINK_EVERY.x, BLINK_EVERY.y)
 	_look_in = _rng.randf_range(LOOK_EVERY.x, LOOK_EVERY.y)
 	Game.captain_changed.connect(queue_redraw)
+	Game.player_hit.connect(func() -> void: feel("scared", SCARED_TIME))
+	Game.health_changed.connect(_on_health_changed)
+	Game.enemy_hit.connect(_on_enemy_hit)
+	_on_health_changed(Game.hp, Game.max_hp())
+
+
+## Rädd när skrovet tar skada, ledsen så länge det är lågt.
+func _on_health_changed(hp: float, max_hp: float) -> void:
+	if _last_hp >= 0.0 and hp < _last_hp - 0.001:
+		feel("scared", SCARED_TIME)
+	_last_hp = hp
+	set_lasting("sad", max_hp > 0.0 and hp / max_hp < SAD_HP)
+
+
+## Arg när man träffar en fiende som nyss skadade en.
+func _on_enemy_hit(enemy: Node3D) -> void:
+	if not "hurt_player_msec" in enemy:
+		return
+	if (Time.get_ticks_msec() - enemy.hurt_player_msec) / 1000.0 < ANGRY_MEMORY:
+		feel("angry", ANGRY_TIME)
+
+
+## Orolig när en fiende är nära eller jagar (men inte i hamnen eller på en ö).
+func _watch_enemies() -> void:
+	var worried := false
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player and not Game.is_player_safe():
+		for e: Node3D in get_tree().get_nodes_in_group("enemy"):
+			if e.get("_sinking"):
+				continue
+			var chasing: bool = "state" in e and e.state == e.State.CHASE
+			if chasing or e.global_position.distance_to(player.global_position) < WORRY_DISTANCE:
+				worried = true
+				break
+	if worried != _enemy_near:
+		_enemy_near = worried
+		set_lasting("worried", worried)
 
 
 ## En kort känsla i `seconds` sekunder (t.ex. rädd när skeppet blir träffat).
@@ -94,6 +146,10 @@ func _update_mood() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_watch -= delta
+	if _watch <= 0.0:
+		_watch = WATCH_EVERY
+		_watch_enemies()
 	for m in _timers:
 		_timers[m] = maxf(_timers[m] - delta, 0.0)
 	_update_mood()

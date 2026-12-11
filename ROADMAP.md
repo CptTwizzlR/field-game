@@ -121,7 +121,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [ ] **Next 94** · Pace 16 · Steg 7 – Kortare räckvidd för kanonerna
 - [x] **Next 95** · Pace 28 · Steg 1 – Kaptenen lever
 - [x] **Next 96** · Pace 28 · Steg 2 – Känslor och miner
-- [ ] **Next 97** · Pace 28 · Steg 3 – Orolig, rädd, ledsen och arg
+- [x] **Next 97** · Pace 28 · Steg 3 – Orolig, rädd, ledsen och arg
 - [ ] **Next 98** · Pace 28 · Steg 4 – Jätteglad
 
 *Inte i kön ännu:* Pace 7 (Factions skrivs om – väntar i chatten), Pace 11 (vapnen planeras),
@@ -713,7 +713,7 @@ ger grundnivån (tryggt nära hamnön, farligt långt ut) och din egen level fly
 
 - [x] Steg 1 – Kaptenen lever: i neutralt läge har den en snäll min, blinkar ibland, andas (svag pulsering som på däck) och rör lite på sig – gungar, tittar åt sidan ibland. Inte så mycket att det stör.
 - [x] Steg 2 – Känslor och miner: ett litet känslosystem med minerna neutral, orolig, rädd, ledsen, arg och jätteglad (ögon, ögonbryn, mun och små tecken som svettdroppe eller tår – barnvänligt). Mjuka övergångar mellan minerna, och den viktigaste känslan vinner: glad (en kort stund) före skadad före orolig före neutral.
-- [ ] Steg 3 – Orolig, rädd, ledsen och arg: orolig när en fiende är nära eller jagar; rädd en kort stund när skeppet blir träffat eller tappar en del; ledsen när skrovet är lågt; arg en kort stund när man själv träffar en fiende som just har skadat en.
+- [x] Steg 3 – Orolig, rädd, ledsen och arg: orolig när en fiende är nära eller jagar; rädd en kort stund när skeppet blir träffat eller tappar en del; ledsen när skrovet är lågt; arg en kort stund när man själv träffar en fiende som just har skadat en.
 - [ ] Steg 4 – Jätteglad: när man plockar upp, gräver upp eller fiskar upp en skatt och när man lämnar in i hamnen blir kaptenen jätteglad – stora ögon, öppen mun och ett litet hopp – och sedan tillbaka till rätt känsla.
 
 ---
@@ -1076,3 +1076,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Next 40 · Pace 5 steg 2 – Dumplings-besättningen är nu Blender-modeller (assets/models/dumpling.glb, skriptet tools/blender/dumpling.py): en mjuk bao-kropp med veck som vrider sig upp mot en knut, blanka ögon med en vit glans, ett litet leende och rosa kinder. Kaptenen har en riktig trekantshatt med guldkant och guldknapp, och Smörets besättning är smörpaket med pappersomslag, blå rand och bistra ögonbryn. Färgerna (kaptensvalet, piraternas färgsättningar) fungerar som förut och varje Dumpling är fortfarande bara ett ritanrop.
 - 2026-12-11 – Next 95 · Pace 28 steg 1 – Kaptenen i statuspanelen lever: den andas (svag pulsering som på däck), gungar lite, blinkar ibland och tittar åt sidan då och då. Den har fått ett snällt leende, rosa kinder, en glans i ögonen och en liten knut på toppen. Ny fil scripts/captain_face.gd ritar kaptenen; tiderna ligger som konstanter överst i filen.
 - 2026-12-11 – Next 96 · Pace 28 steg 2 – Kaptenen har fått ett litet känslosystem med sex miner: neutral, orolig (ögonbryn upp på mitten, svettdroppe), rädd (stora ögon, liten öppen mun, darrar), ledsen (nedåtböjd mun och en tår), arg (sneda ögonbryn, smala ögon) och jätteglad (stora glansiga ögon, stort öppet leende, studsar). Ansiktet glider mjukt mellan minerna och den viktigaste känslan vinner: glad före skadad före orolig före neutral. Korta känslor sätts med feel(), varaktiga med set_lasting(); minerna kopplas till spelet i steg 3–4.
+- 2026-12-11 – Next 97 · Pace 28 steg 3 – Kaptenen känner nu vad som händer: orolig när en fiende är närmare än 20 m eller jagar (inte i hamnen eller på hemön), rädd en kort stund när skeppet blir träffat eller tappar en del, ledsen när skrovet har mindre än 35 % kvar och arg en kort stund när man träffar en fiende som skadade en de senaste 6 sekunderna. Nya signaler Game.player_hit och Game.enemy_hit; fienden minns när den senast skadade spelaren. Gränser och tider som konstanter överst i captain_face.gd.

@@ -26,6 +26,8 @@ signal quest_completed(id: String)     ## Ett uppdrag klarades (Pace 22 steg 4�
 signal lighthouses_changed             ## En fyr tändes (Pace 25)
 signal lighthouse_lit(id: String)      ## Spelaren tände en fyr (drömsynen visas, steg 6)
 signal dream_shard_found               ## En drömskärva hittades (Pace 25 steg 7)
+signal player_hit                      ## Spelarens skepp blev träffat (kaptenen blir rädd, Pace 28)
+signal enemy_hit(enemy: Node3D)        ## Spelaren träffade en fiende (kaptenen kan bli arg, Pace 28)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
 ## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).

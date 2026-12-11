@@ -440,6 +440,7 @@ func _throw_debris(id: String) -> void:
 func take_hit(amount: float, at: Variant = null) -> void:
 	if not Game.can_take_damage():
 		return
+	Game.player_hit.emit()
 	var part: String = part_at(at) if at is Vector3 else "hull_back"
 	_last_hit = part if part in ShipParts.HULL else ""
 	amount *= Game.slot_value("armor", "damage_taken")  # pansret tar en del av smällen (Pace 10 steg 5)

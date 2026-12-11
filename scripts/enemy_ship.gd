@@ -36,6 +36,7 @@ var harbor_radius := 9.0
 var player: Node3D
 var hp := 100.0
 var state := State.PATROL
+var hurt_player_msec := -1000000  ## När fienden senast skadade spelaren (Time.get_ticks_msec)
 var _waypoint := Vector3.ZERO
 var _stuck_time := 0.0
 var _reverse_time := 0.0
@@ -138,6 +139,8 @@ func _process(_delta: float) -> void:
 func take_damage(amount: float, _from: Node3D = null, at: Variant = null) -> void:
 	if _sinking:
 		return
+	if _from and _from.is_in_group("player"):
+		Game.enemy_hit.emit(self)
 	var part: String = part_at(at) if at is Vector3 else "hull_back"
 	var lost := []
 	hp -= parts.damage(part, amount, lost)
@@ -186,6 +189,8 @@ func _physics_process(delta: float) -> void:
 		var toward: Vector3 = (global_position - player.global_position)
 		toward.y = 0.0
 		var at: Vector3 = player.global_position + toward.normalized() * 0.3 * _s / 0.2 + Vector3.UP * 0.1 * _s / 0.2
+		if Game.can_take_damage():
+			hurt_player_msec = Time.get_ticks_msec()  # kaptenen minns vem som skadade en (Pace 28)
 		if player.has_method("take_hit"):
 			# Rammar spelaren tar rammen en del av smällen (Pace 10 steg 5)
 			var share: float = Game.slot_value("ram", "ram_self") if player.ramming(self) else 1.0
