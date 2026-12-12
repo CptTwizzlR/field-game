@@ -19,7 +19,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-## Spelar lite (lämnar in last, köper en uppgradering, sänker två fiender) och
+## Spelar lite (lämnar in last, uppgraderar en del, sänker två fiender) och
 ## returnerar en ögonblicksbild av omgången.
 func _play_round() -> Dictionary:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
@@ -27,7 +27,7 @@ func _play_round() -> Dictionary:
 	await process_frame
 	var start := {
 		"storage": game.storage.duplicate(), "materials": game.materials.duplicate(),
-		"upgrades": game.upgrade_levels.duplicate(), "offers": game.offers.duplicate(),
+		"slots": game.ship_slots.duplicate(), "parts": game.ship_parts.duplicate(),
 		"hp": game.hp,
 	}
 	var treasures: Array[String] = []
@@ -43,8 +43,8 @@ func _play_round() -> Dictionary:
 	game.storage.treasure = 10
 	game.pick_up("treasure")
 	game.deposit_cargo()
-	game.buy_upgrade(game.offers[0])
-	var offers_after: Array = game.offers.duplicate()
+	game.buy_slot("sail")
+	var slots_after: Dictionary = game.ship_slots.duplicate()
 	var drops: Array[String] = []
 	for e in enemies.slice(0, 2):
 		var at: Vector3 = e.global_position
@@ -58,7 +58,7 @@ func _play_round() -> Dictionary:
 	await process_frame
 	await process_frame
 	return {"start": start, "treasures": treasures, "enemies": enemy_spots,
-			"offers_after": offers_after, "drops": drops}
+			"slots_after": slots_after, "drops": drops}
 
 
 func _run() -> void:
@@ -73,16 +73,16 @@ func _run() -> void:
 	game.new_game(2026)
 	saved = SaveGame.read()
 	check("Ny omgång nollställer sparfilen", int(saved.storage.treasure) == 0
-			and saved.upgrades.values().all(func(v): return int(v) == 0) and int(saved.save_version) == SaveGame.VERSION)
+			and saved.ship_slots.values().all(func(v): return int(v) == 1) and int(saved.save_version) == SaveGame.VERSION)
 	check("Ny omgång nollställer spelet", game.storage.treasure == 0 and game.hp == Balance.MAX_HP
-			and game.upgrade_levels.values().all(func(v): return v == 0))
+			and game.ship_slots.values().all(func(v): return v == 1))
 	var first := await _play_round()
 	game.new_game(2026)
 	var second := await _play_round()
-	check("Samma start (förråd, material, uppgraderingar, erbjudanden)", first.start == second.start)
+	check("Samma start (förråd, material, delar)", first.start == second.start)
 	check("Samma skatter (%d st)" % first.treasures.size(), first.treasures == second.treasures)
 	check("Samma fiender och patrullmål (%d st)" % first.enemies.size(), first.enemies == second.enemies)
-	check("Samma erbjudanden efter ett köp", first.offers_after == second.offers_after)
+	check("Samma delar efter ett köp (segel nivå %d)" % first.slots_after.sail, first.slots_after == second.slots_after and first.slots_after.sail == 2)
 	check("Samma drops", first.drops == second.drops)
 	# Ett annat frö ger en annan omgång
 	game.new_game(99)

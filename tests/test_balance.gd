@@ -34,14 +34,12 @@ func _initialize() -> void:
 	check("enemy_level(1) och (10) ger första och sista raden", Balance.enemy_level(1) == levels[0] and Balance.enemy_level(10) == levels[9])
 	check("Nivåer utanför 1–10 hamnar på närmaste", Balance.enemy_level(0) == levels[0] and Balance.enemy_level(42) == levels[9])
 	# Steg 3: datafilerna i data/ läses in
-	var ups := GameData.upgrades()
-	check("Uppgraderingar från data/upgrades/: %d st" % ups.size(), ups.size() == 4)
-	var descs := []
-	for u: UpgradeData in ups:
-		descs.append(u.description(Balance.UPGRADE_BONUS[u.id]))
-	check("Beskrivningarna som förut (%s)" % ", ".join(descs), descs == ["+20 % toppfart på land och vatten",
-			"+15 % dragkraft", "+12 % svänghastighet och grepp", "+3 platser i lastrummet"])
-	check("Varje uppgradering har en bonus i balansfilen", ups.all(func(u): return Balance.UPGRADE_BONUS.has(u.id)))
+	check("Skeppets delar från data/ship_slots/: 8 st", GameData.ship_slots().size() == 8)
+	var steps := Balance.SHIP_SLOT_MAX_LEVEL - Balance.SHIP_SLOT_START_LEVEL
+	var costs := [Balance.SHIP_SLOT_COST_TREASURE, Balance.SHIP_SLOT_COST_PLANK, Balance.SHIP_SLOT_COST_WRECK]
+	check("En kostnad per nivå att köpa", costs.all(func(c): return c.size() == steps))
+	check("Nästa nivå kostar mer skatter", Balance.SHIP_SLOT_COST_TREASURE[0] < Balance.SHIP_SLOT_COST_TREASURE[1]
+			and Balance.SHIP_SLOT_COST_TREASURE[1] < Balance.SHIP_SLOT_COST_TREASURE[2])
 	check("Saker: skatt, 3 cargo, 3 material (med dimglas)", GameData.item_ids("treasure") == ["treasure"]
 			and GameData.item_ids("cargo") == ["barrel", "crate", "sack"] and GameData.item_ids("material") == ["plank", "wreck", "dimglass"])
 	check("Svenska namn från datafilerna", GameState.describe("crate", 2) == "2 lådor" and GameState.describe("plank", 1) == "1 planka")

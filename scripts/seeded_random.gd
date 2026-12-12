@@ -14,7 +14,6 @@ class_name SeededRandom
 ##   "patrol"         – fröet till varje fiendes egen patrullgenerator
 ##   "drops"          – hur många drops och var de hamnar
 ##   "cargo"          – vilken sorts cargo som släpps
-##   "offers"         – vilka uppgraderingar hamnen erbjuder
 ##   "cannon"         – kanonkulornas spridning
 
 const DEFAULT_SEED := 2026

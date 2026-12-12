@@ -2,7 +2,7 @@ class_name SaveGame
 ## Sparfilen (Pace 14 steg 6): en JSON-fil i user://, som fungerar även på webben
 ## (där sparas den i webbläsarens lagring).
 ##
-## Innehåll: versionsnummer, världsfrö, hamnens förråd, material, uppgraderingar och
+## Innehåll: versionsnummer, världsfrö, hamnens förråd, material, skeppets delar och
 ## kaptenens utseende (från version 2).
 ##
 ## Ändras formatet (Pace 14 steg 7):
@@ -15,9 +15,13 @@ class_name SaveGame
 ## 1 = Pace 14. 2 = Pace 19: kaptenens utseende ("captain"). 3 = Pace 10: skeppets
 ## delsystem och deras nivåer ("ship_slots"). 4 = Pace 22: uppdragen ("quests").
 ## 5 = Pace 25: tända fyrar. 6 = Pace 25: drömskärvor. 7 = Pace 10 steg 3: vilken sorts
-## del som sitter på platserna, t.ex. sanddäck ("ship_parts").
-const VERSION := 7
+## del som sitter på platserna, t.ex. sanddäck ("ship_parts"). 8 = Pace 10 steg 6: de gamla
+## uppgraderingarna ("upgrades") blir delarnas nivåer.
+const VERSION := 8
 const DEFAULT_PATH := "user://save.json"
+## Version 7 → 8: vilka delar de gamla uppgraderingarna blir.
+const OLD_UPGRADES := {"top_speed": ["drivetrain", "sail"], "acceleration": ["drivetrain", "hull"],
+		"turning": ["rudder", "tires"], "cargo": ["cargo_hold"]}
 ## Var sparfilen ligger (testerna byter till en egen fil så att den riktiga inte rörs).
 static var path := DEFAULT_PATH
 
@@ -29,7 +33,6 @@ static func make(game: Node) -> Dictionary:
 		"world_seed": SeededRandom.world_seed,
 		"storage": game.storage.duplicate(),
 		"materials": game.materials.duplicate(),
-		"upgrades": game.upgrade_levels.duplicate(),
 		"captain": game.captain.duplicate(),
 		"ship_slots": game.ship_slots.duplicate(),
 		"ship_parts": game.ship_parts.duplicate(),
@@ -111,6 +114,16 @@ static func _migrate_from(version: int, data: Dictionary) -> Dictionary:
 		5:  # Pace 25 steg 7: inga drömskärvor än
 			data.dream_shards = 0
 			return data
+		7:  # Pace 10 steg 6: gamla uppgraderingar (nivå 0–5) blir delarnas nivåer (1–4)
+			var slots: Dictionary = data.get("ship_slots", {})
+			var old: Dictionary = data.get("upgrades", {})
+			for id in OLD_UPGRADES:
+				var level := 1 + ceili(int(old.get(id, 0)) * 3.0 / 5.0)
+				for slot in OLD_UPGRADES[id]:
+					slots[slot] = maxi(int(slots.get(slot, 1)), level)
+			data.ship_slots = slots
+			data.erase("upgrades")
+			return data
 		6:  # Pace 10 steg 3: standardsorten på alla platser
 			data.ship_parts = GameData.default_ship_parts()
 			return data
@@ -157,5 +170,3 @@ static func apply(game: Node, data: Dictionary) -> void:
 			game.lighthouses_lit.append(str(id))
 	game.hp = game.max_hp()  # pansrets nivå kan ge mer liv
 	game.dream_shards = clampi(int(data.get("dream_shards", 0)), 0, Balance.DREAM_SHARD_COUNT)
-	for id in game.upgrade_levels:
-		game.upgrade_levels[id] = clampi(int(data.get("upgrades", {}).get(id, 0)), 0, Balance.UPGRADE_MAX_LEVEL)

@@ -1,6 +1,6 @@
 class_name GameData
 ## Läser spelets datafiler i data/ (Pace 14 steg 3) och håller dem i minnet.
-## Lägg till en ny uppgradering, sak, fiendetyp eller Faction genom att lägga en
+## Lägg till en ny del, sak, fiendetyp eller Faction genom att lägga en
 ## .tres-fil i rätt mapp – koden hittar den själv.
 
 static var _cache := {}
@@ -28,10 +28,6 @@ static func find(folder: String, id: String) -> Resource:
 		if r.id == id:
 			return r
 	return null
-
-
-static func upgrades() -> Array:
-	return all("upgrades")
 
 
 static func item(id: String) -> ItemData:

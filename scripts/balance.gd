@@ -84,6 +84,11 @@ const DEBRIS_SECONDS := 2.5     ## Så länge en avskjuten del flyger innan den 
 
 const SHIP_SLOT_START_LEVEL := 1   ## Nivå på alla delar från början
 const SHIP_SLOT_MAX_LEVEL := 4     ## Högsta nivån
+## Vad nästa nivå kostar i hamnen (Pace 10 steg 6) – index 0 = från nivå 1 till 2.
+## Skatter tas från förrådet, plankor och vrakdelar från materialen.
+const SHIP_SLOT_COST_TREASURE := [2, 6, 12]
+const SHIP_SLOT_COST_PLANK := [0, 2, 4]
+const SHIP_SLOT_COST_WRECK := [0, 1, 3]
 
 ## Värdena för varje del på nivå 1–4 (Pace 10 steg 2) – index 0 = nivå 1.
 ## Fartvärden är gånger grundvärdet (1.0 = skeppet som det är från början). Liv, skada och
@@ -146,24 +151,9 @@ const SHIP_PART_FIT_GOOD := 1.06
 const SHIP_PART_FIT_BAD := 0.935
 
 
-# --- Last och uppgraderingar --------------------------------------------------
+# --- Last ---------------------------------------------------------------------
 
-const BASE_CAPACITY := 5   ## Platser i lastrummet utan uppgradering
-
-## Uppgraderingarnas bonus per nivå (namn och beskrivning finns i data/upgrades/).
-## 0,2 = +20 %; lastutrymmet räknas i platser. Max UPGRADE_MAX_LEVEL nivåer.
-const UPGRADE_BONUS := {
-	"top_speed": 0.2,
-	"acceleration": 0.15,
-	"turning": 0.12,
-	"cargo": 3,
-}
-const UPGRADE_MAX_LEVEL := 5
-## Kostnad för att köpa nivå 1, 2, 3 … (index = nuvarande nivå).
-const UPGRADE_COST_TREASURE := [2, 5, 8, 12, 16]
-const UPGRADE_COST_PLANK := [0, 1, 2, 3, 5]
-const UPGRADE_COST_WRECK := [0, 0, 1, 1, 2]
-const UPGRADE_OFFER_COUNT := 3   ## Hur många uppgraderingar hamnen erbjuder åt gången
+const BASE_CAPACITY := 5   ## Platser i lastrummet på nivå 1 (se SHIP_SLOT_LEVELS.cargo_hold)
 
 
 # --- Skatter ------------------------------------------------------------------
@@ -175,7 +165,7 @@ const TREASURE_VALUE := 1              ## Skatter per skattplats
 const HUNT_DURATION := {"dig": 2.5, "fish": 3.0}  ## Sekunder man måste hålla in för att gräva/fiska
 ## Mjuk start (Pace 21 steg 2): en första skatt på fastlandet mitt emot hamnön, så nära
 ## att man hittar den direkt. Den är lite större, så att första inlämningen räcker till
-## första uppgraderingen (UPGRADE_COST_TREASURE[0]).
+## första uppgraderingen (SHIP_SLOT_COST_TREASURE[0]).
 const START_TREASURE_DIST := Vector2(45.0, 85.0)  ## Från hamnen (m), från x till y
 const START_TREASURE_VALUE := 2
 

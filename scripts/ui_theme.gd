@@ -145,7 +145,8 @@ static func label(text: String, kind: String = "text", size: float = 16.0, color
 ## Rundade linjeikoner i assets/ui/ (vita – färgas med modulate): treasure, barrel, crate, sack,
 ## plank, wreck, harbor, hull, cannon.
 const ICONS := ["treasure", "barrel", "crate", "sack", "plank", "wreck", "harbor", "hull", "cannon",
-		"board", "map", "pin", "check", "exclaim", "book", "dimglass", "shard"]
+		"board", "map", "pin", "check", "exclaim", "book", "dimglass", "shard", "lighthouse",
+		"wheel", "gear", "sail", "rudder", "shield", "ram"]
 
 ## Färgen en sak har i HUD:en (skatt guld, cargo taro, plankor och vrakdelar egna färger).
 const ITEM_COLORS := {"treasure": GOLD, "barrel": TARO, "crate": TARO, "sack": TARO,

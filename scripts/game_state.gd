@@ -30,21 +30,15 @@ signal player_hit                      ## Spelarens skepp blev träffat (kaptene
 signal enemy_hit(enemy: Node3D)        ## Spelaren träffade en fiende (kaptenen kan bli arg, Pace 28)
 signal goal_changed                    ## Ett mål sattes eller togs bort (Pace 21, se set_goal)
 
-## Sakerna (skatter, cargo och material) och uppgraderingarna läses från data/ (GameData).
+## Sakerna (skatter, cargo och material) och skeppets delar läses från data/ (GameData).
 ## Balanssiffrorna ligger i Balance (scripts/balance.gd); de här är bara genvägar.
-const MAX_LEVEL := Balance.UPGRADE_MAX_LEVEL
 const MAX_HP := Balance.MAX_HP  ## Liv utan pansar – max_hp() ger livet med pansret
-
-## Uppgraderingarna: id -> {"name", "bonus", "desc"}, byggs från data/upgrades/ och
-## Balance.UPGRADE_BONUS när spelet startar.
-var upgrades := {}
 
 var onboard := {}     ## Lasten ombord: sort -> antal
 var storage := {}     ## Hamnens förråd: sort -> antal
 var materials := {}   ## Material ombord: sort -> antal (förloras inte när skeppet sjunker)
 var hp := MAX_HP
 var invulnerable_time := 0.0  ## Skyddstid efter att man börjat om
-var upgrade_levels := {}
 ## Skeppets delsystem (Pace 10): plats (ShipSlotData.id) -> nivå 1–4. Sparas i sparfilen.
 var ship_slots := {}
 ## Vilken sorts del som sitter på platser med flera sorter (Pace 10 steg 3–4):
@@ -53,7 +47,6 @@ var ship_parts := {}
 ## Kaptenens utseende (Pace 19 steg 4): {"color": id, "size": id}, se CAPTAIN_COLORS/SIZES i
 ## dumpling_crew.gd. Bara utseende – nollställs inte av en ny omgång (det är ett eget val).
 var captain := {"color": "dough", "size": "medium"}
-var offers: Array[String] = []
 var player_in_harbor := false  ## Vid bryggan (inlämning och hamnmeny)
 var player_on_island := false  ## Någonstans på hamnön (Pace 20)
 var using_gamepad := false    ## true om senaste inmatningen kom från en handkontroll
@@ -76,7 +69,6 @@ func _ready() -> void:
 	inventory_changed.connect(_update_wanted)
 	process_mode = Node.PROCESS_MODE_ALWAYS  # ska fungera även när spelet är pausat
 	_add_gamepad_menu_controls()
-	_load_upgrades()
 	using_gamepad = not Input.get_connected_joypads().is_empty()
 	reset()
 	# Fortsätt där man slutade (testerna startar med "-- --no-save" för en ren omgång)
@@ -258,14 +250,10 @@ func reset() -> void:
 		storage[kind] = 0
 	for kind in GameData.item_ids("material"):
 		materials[kind] = 0
-	for id in upgrades:
-		upgrade_levels[id] = 0
 	ship_slots.clear()
 	for slot: ShipSlotData in GameData.ship_slots():
 		ship_slots[slot.id] = Balance.SHIP_SLOT_START_LEVEL
 	ship_parts = GameData.default_ship_parts()
-	offers.clear()
-	_refill_offers()
 	quests_active.clear()
 	quests_done.clear()
 	lighthouses_lit.clear()
@@ -297,9 +285,6 @@ func load_save() -> bool:
 	reset()
 	SaveGame.apply(self, data)
 	captain_changed.emit()
-	# Erbjudandena väljs om, eftersom några uppgraderingar kan vara fullt köpta
-	offers.clear()
-	_refill_offers()
 	inventory_changed.emit()
 	upgrades_changed.emit()
 	return true
@@ -324,13 +309,6 @@ static func cargo_kinds() -> Array[String]:
 	return GameData.item_ids("treasure") + GameData.item_ids("cargo")
 
 
-func _load_upgrades() -> void:
-	upgrades.clear()
-	for u: UpgradeData in GameData.upgrades():
-		var bonus: float = Balance.UPGRADE_BONUS.get(u.id, 0.0)
-		upgrades[u.id] = {"name": u.name, "bonus": bonus, "desc": u.description(bonus)}
-
-
 # --- Last och förråd ----------------------------------------------------------
 
 ## Räknar om eftersökt efter skatterna i lasten (anropas när lasten ändras).
@@ -341,9 +319,9 @@ func _update_wanted() -> void:
 		wanted_changed.emit(wanted)
 
 
-## Platser i lastrummet: lastrummets nivå (Pace 10 steg 5) plus gamla uppgraderingar.
+## Platser i lastrummet efter lastrummets nivå (Pace 10 steg 5).
 func capacity() -> int:
-	return int(slot_value("cargo_hold", "capacity", Balance.BASE_CAPACITY)) + int(upgrades.cargo.bonus) * upgrade_levels.cargo
+	return int(slot_value("cargo_hold", "capacity", Balance.BASE_CAPACITY))
 
 
 func onboard_total() -> int:
@@ -543,59 +521,40 @@ static func fit_score(fit: Dictionary) -> float:
 	return sum / 5.0
 
 
-# --- Uppgraderingar -----------------------------------------------------------
+# --- Uppgraderingar i hamnen (Pace 10 steg 6) -----------------------------------
 
-## Total bonus från en uppgradering (t.ex. 0.24 = +24 %).
-func upgrade_bonus(id: String) -> float:
-	return upgrades[id].bonus * upgrade_levels[id]
-
-
-## Kostnaden för nästa nivå: {"treasure": x, "plank": y, "wreck": z}.
-func upgrade_cost(id: String) -> Dictionary:
-	var level: int = upgrade_levels[id]
-	if level >= MAX_LEVEL:
+## Vad nästa nivå på en del kostar: {"treasure", "plank", "wreck"}. Tom på högsta nivån.
+func slot_cost(slot: String) -> Dictionary:
+	var level := int(ship_slots.get(slot, Balance.SHIP_SLOT_MAX_LEVEL))
+	if level >= Balance.SHIP_SLOT_MAX_LEVEL:
 		return {}
-	return {"treasure": Balance.UPGRADE_COST_TREASURE[level], "plank": Balance.UPGRADE_COST_PLANK[level],
-			"wreck": Balance.UPGRADE_COST_WRECK[level]}
+	var i := level - Balance.SHIP_SLOT_START_LEVEL
+	return {"treasure": Balance.SHIP_SLOT_COST_TREASURE[i], "plank": Balance.SHIP_SLOT_COST_PLANK[i],
+			"wreck": Balance.SHIP_SLOT_COST_WRECK[i]}
 
 
 ## Skatter betalas från förrådet, material från det man har ombord.
-func can_afford(id: String) -> bool:
-	var cost := upgrade_cost(id)
+func can_afford_slot(slot: String) -> bool:
+	var cost := slot_cost(slot)
 	if cost.is_empty():
 		return false
 	return storage.treasure >= cost.treasure and materials.plank >= cost.plank \
 			and materials.wreck >= cost.wreck
 
 
-func buy_upgrade(id: String) -> bool:
-	if not can_afford(id):
+## Uppgraderar en del en nivå. false om det inte räcker eller delen redan har högsta nivån.
+func buy_slot(slot: String) -> bool:
+	if not can_afford_slot(slot):
 		return false
-	var cost := upgrade_cost(id)
+	var cost := slot_cost(slot)
 	storage.treasure -= cost.treasure
 	materials.plank -= cost.plank
 	materials.wreck -= cost.wreck
-	upgrade_levels[id] += 1
-	# Den köpta byts mot en annan, så att man väljer mellan olika varje gång
-	offers.erase(id)
-	_refill_offers(id)
-	inventory_changed.emit()
-	upgrades_changed.emit()
+	set_slot_level(slot, ship_slots[slot] + 1)
+	if slot == "armor":
+		heal_full()  # i hamnen lagas skeppet ändå – nytt pansar = fullt liv
 	SaveGame.save(self)  # köpet sparas direkt, så att det inte går förlorat
 	return true
-
-
-func _refill_offers(just_bought: String = "") -> void:
-	var candidates: Array[String] = []
-	for id in upgrades:
-		if upgrade_levels[id] < MAX_LEVEL and not offers.has(id) and id != just_bought:
-			candidates.append(id)
-	SeededRandom.shuffle(candidates, SeededRandom.stream("offers"))
-	while offers.size() < Balance.UPGRADE_OFFER_COUNT and not candidates.is_empty():
-		offers.append(candidates.pop_back())
-	# Om inget annat finns kvar får den nyss köpta komma tillbaka
-	if offers.size() < Balance.UPGRADE_OFFER_COUNT and just_bought != "" and upgrade_levels[just_bought] < MAX_LEVEL:
-		offers.append(just_bought)
 
 
 # --- Styrning: tangentbord eller handkontroll -------------------------------

@@ -24,7 +24,7 @@ func _run() -> void:
 	game.storage.treasure = 7
 	game.storage.barrel = 2
 	game.materials.plank = 3
-	game.upgrade_levels.cargo = 2
+	game.ship_slots.cargo_hold = 3
 	SeededRandom.world_seed = 4242
 	check("Sparar till user://", SaveGame.save(game, TEST_PATH))
 	var data := SaveGame.read(TEST_PATH)
@@ -33,7 +33,7 @@ func _run() -> void:
 	check("Världsfröet sparat", int(data.get("world_seed", 0)) == 4242)
 	check("Förrådet sparat", int(data.storage.treasure) == 7 and int(data.storage.barrel) == 2)
 	check("Materialen sparade", int(data.materials.plank) == 3)
-	check("Uppgraderingarna sparade", int(data.upgrades.cargo) == 2)
+	check("Delarnas nivåer sparade", int(data.ship_slots.cargo_hold) == 3 and not data.has("upgrades"))
 	SaveGame.delete(TEST_PATH)
 	check("Testfilen borttagen", not FileAccess.file_exists(TEST_PATH))
 	# Autosparning när lasten lämnas in i hamnen
@@ -58,11 +58,12 @@ func _run() -> void:
 	SaveGame.path = "res://tests/saves/save_v2.json"
 	check("Version 2 laddar kaptenens val (taro, liten)", game.load_save() and game.captain == {"color": "taro", "size": "small"})
 	# Version 2 → 3 ger skeppets delsystem startnivån; version 3 laddar nivåerna
-	var v2 := SaveGame.load_migrated("res://tests/saves/save_v2.json")
+	var v2 := SaveGame._migrate_from(2, SaveGame.read("res://tests/saves/save_v2.json"))
 	check("Version 2 → 3 ger alla delsystem nivå 1 (%d st)" % v2.get("ship_slots", {}).size(),
 			v2.get("ship_slots", {}).size() == 8 and v2.ship_slots.values().all(func(v): return int(v) == 1))
 	SaveGame.path = "res://tests/saves/save_v3.json"
-	check("Version 3 laddar delsystemens nivåer (segel 2)", game.load_save() and game.ship_slots.sail == 2 and game.ship_slots.tires == 1)
+	# Segel 2 i filen, men den gamla toppfartsuppgraderingen (nivå 3) blir segel 3 i version 8
+	check("Version 3 laddar delsystemens nivåer (segel 3, däck 1)", game.load_save() and game.ship_slots.sail == 3 and game.ship_slots.tires == 1)
 	# Version 3 → 4 (Pace 22): inga uppdrag; version 4 laddar aktiva och klara uppdrag
 	var v3 := SaveGame.load_migrated("res://tests/saves/save_v3.json")
 	check("Version 3 → 4 ger tomma uppdrag", v3.get("quests", {}) == {"active": [], "done": []})
@@ -86,15 +87,23 @@ func _run() -> void:
 	check("Version 6 → 7 ger vanliga däck", v6.get("ship_parts", {}).get("tires", "") == "tires_standard")
 	SaveGame.path = "res://tests/saves/save_v7.json"
 	check("Version 7 laddar sanddäcken", game.load_save() and game.ship_parts.tires == "tires_sand")
+	var v7 := SaveGame.load_migrated("res://tests/saves/save_v7.json")
+	var s7: Dictionary = v7.get("ship_slots", {})
+	check("Version 7 → 8: gamla uppgraderingar blir delarnas nivåer (%s)" % str(s7),
+			int(s7.drivetrain) == 3 and int(s7.sail) == 3 and int(s7.hull) == 2 and int(s7.cargo_hold) == 3
+			and int(s7.rudder) == 1 and not v7.has("upgrades"))
+	SaveGame.path = "res://tests/saves/save_v8.json"
+	check("Version 8 laddar delarna (pansar 2 = mer liv)", game.load_save() and game.ship_slots.armor == 2
+			and game.hp == game.max_hp() and game.max_hp() > Balance.MAX_HP)
 	# Hela laddningen in i spelet, med exempelfilen för version 1
 	SaveGame.path = "res://tests/saves/save_v1.json"
 	check("load_save() hittar sparfilen", game.load_save())
 	check("Förrådet laddat (12 skatter, 2 tunnor)", game.storage.treasure == 12 and game.storage.barrel == 2)
 	check("Materialen laddade (3 plankor, 1 vrakdel)", game.materials.plank == 3 and game.materials.wreck == 1)
-	check("Uppgraderingarna laddade (toppfart 3, lastrum 2)", game.upgrade_levels.top_speed == 3 and game.upgrade_levels.cargo == 2)
-	check("Lastrummet följer uppgraderingen (%d platser)" % game.capacity(), game.capacity() == Balance.BASE_CAPACITY + 2 * int(Balance.UPGRADE_BONUS.cargo))
+	check("Uppgraderingarna blev delar (drivlina 3, segel 3, lastrum 3)", game.ship_slots.drivetrain == 3
+			and game.ship_slots.sail == 3 and game.ship_slots.cargo_hold == 3)
+	check("Lastrummet följer nivån (%d platser)" % game.capacity(), game.capacity() == Balance.SHIP_SLOT_LEVELS.cargo_hold.capacity[2])
 	check("Världsfröet laddat", SeededRandom.world_seed == 2026)
-	check("Hamnen erbjuder uppgraderingar", game.offers.size() == Balance.UPGRADE_OFFER_COUNT)
 	SaveGame.path = SaveGame.DEFAULT_PATH
 	# Trasiga och för nya filer kastas inte in i spelet
 	check("Fil från en nyare version laddas inte", SaveGame.migrate({"save_version": SaveGame.VERSION + 1}).is_empty())

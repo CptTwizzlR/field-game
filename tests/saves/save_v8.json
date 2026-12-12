@@ -1,0 +1,60 @@
+{
+	"captain": {
+		"color": "taro",
+		"size": "small"
+	},
+	"materials": {
+		"plank": 3,
+		"wreck": 1
+	},
+	"quests": {
+		"active": [
+			{
+				"id": "hunt_raider",
+				"pinned": true,
+				"progress": 0,
+				"target": [
+					120.5,
+					-80.0
+				]
+			},
+			{
+				"id": "finns_inte_langre",
+				"pinned": false,
+				"progress": 0,
+				"target": []
+			}
+		],
+		"done": [
+			"find_old_chest"
+		]
+	},
+	"save_version": 8,
+	"ship_slots": {
+		"armor": 2,
+		"cargo_hold": 3,
+		"drivetrain": 3,
+		"hull": 2,
+		"ram": 1,
+		"rudder": 1,
+		"sail": 3,
+		"tires": 1
+	},
+	"storage": {
+		"barrel": 2,
+		"crate": 0,
+		"sack": 1,
+		"treasure": 12
+	},
+	"world_seed": 2026,
+	"lighthouses": {
+		"lit": [
+			"smor_1",
+			"finns_inte_langre"
+		]
+	},
+	"dream_shards": 5,
+	"ship_parts": {
+		"tires": "tires_sand"
+	}
+}

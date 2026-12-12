@@ -1,19 +1,21 @@
 extends Control
 ## Hamnmenyn: öppnas med ✕ / F när skeppet står i hamnen.
-## Visar förrådet och materialen och erbjuder 2–3 uppgraderingar att välja mellan.
-## Den köpta uppgraderingen byts mot en annan, så man får välja olika varje gång.
+## Visar förrådet och materialen, och öppnar skeppsmenyn (Pace 10 steg 6: uppgradera
+## skeppets delar) och anslagstavlan (Pace 22).
 ## Styrs med styrkors/spak + ✕/◯ eller mus/tangentbord. Spelet pausas medan menyn är öppen.
 
 signal closed
 
 var _resources: HBoxContainer  ## Förråd och material som ikoner med antal
-var _offer_box: VBoxContainer
+var _ship_button: Button
+var _ship_menu: Control          ## Skeppets delar (Pace 10 steg 6)
 var _close_button: Button
 var _hints: HBoxContainer
 var _panel: Control              ## Hamnmenyns panel (döljs medan anslagstavlan är öppen)
 var _board_button: Button
 var _board: Control              ## Anslagstavlan (Pace 22 steg 2)
 const QuestBoardScript := preload("res://scripts/quest_board.gd")
+const ShipMenuScript := preload("res://scripts/ship_menu.gd")
 
 
 func _ready() -> void:
@@ -44,6 +46,15 @@ func _ready() -> void:
 	_resources.alignment = BoxContainer.ALIGNMENT_CENTER
 	_resources.add_theme_constant_override("separation", int(22 * UiTheme.S))
 	res_panel.add_child(_resources)
+	# Skeppets delar (Pace 10 steg 6)
+	_ship_button = Button.new()
+	_ship_button.text = "  Skeppet – uppgradera delar"
+	_ship_button.icon = UiTheme.icon("hull")
+	_ship_button.expand_icon = false
+	_ship_button.add_theme_constant_override("icon_max_width", int(28 * UiTheme.S))
+	_ship_button.custom_minimum_size = Vector2(460, 54)
+	_ship_button.pressed.connect(open_ship)
+	box.add_child(_ship_button)
 	# Anslagstavlan med uppdrag (Pace 22 steg 2)
 	_board_button = Button.new()
 	_board_button.text = "  Anslagstavla – uppdrag"
@@ -53,10 +64,6 @@ func _ready() -> void:
 	_board_button.custom_minimum_size = Vector2(460, 46)
 	_board_button.pressed.connect(open_board)
 	box.add_child(_board_button)
-	box.add_child(UiTheme.label("Välj en uppgradering", "bold", 18, UiTheme.TEXT2))
-	_offer_box = VBoxContainer.new()
-	_offer_box.add_theme_constant_override("separation", int(8 * UiTheme.S))
-	box.add_child(_offer_box)
 	_close_button = Button.new()
 	_close_button.text = "Lämna hamnen"
 	_close_button.custom_minimum_size = Vector2(460, 42)
@@ -71,6 +78,11 @@ func _ready() -> void:
 	_board.closed.connect(func() -> void:
 		_panel.visible = true
 		_board_button.grab_focus())
+	_ship_menu = ShipMenuScript.new()
+	add_child(_ship_menu)
+	_ship_menu.closed.connect(func() -> void:
+		_panel.visible = true
+		_ship_button.grab_focus())
 	Game.inventory_changed.connect(_refresh)
 	Game.upgrades_changed.connect(_refresh)
 	Game.input_device_changed.connect(func(_g: bool) -> void: _refresh_hints())
@@ -89,10 +101,17 @@ func open() -> void:
 
 func close() -> void:
 	_board.visible = false
+	_ship_menu.visible = false
 	_panel.visible = true
 	visible = false
 	get_tree().paused = false
 	closed.emit()
+
+
+## Öppnar skeppsmenyn ovanpå hamnmenyn.
+func open_ship() -> void:
+	_panel.visible = false
+	_ship_menu.open()
 
 
 ## Öppnar anslagstavlan ovanpå hamnmenyn.
@@ -102,7 +121,7 @@ func open_board() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _board.is_open():
+	if not visible or _board.is_open() or _ship_menu.is_open():
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("back") \
 			or event.is_action_pressed("pause"):
@@ -111,24 +130,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _focus_first() -> void:
-	for child in _offer_box.get_children():
-		if child is Button and not child.disabled:
-			child.grab_focus()
-			return
-	_close_button.grab_focus()
+	_ship_button.grab_focus()
 
 
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
-	var focused_index := -1
-	var focus_owner := get_viewport().gui_get_focus_owner()
-	for child in _offer_box.get_children():
-		if child == focus_owner:
-			focused_index = child.get_index()
-		child.queue_free()
-		_offer_box.remove_child(child)
-
 	for child in _resources.get_children():
 		child.queue_free()
 	# Förrådet (allt som lämnats in) och materialen ombord
@@ -139,61 +146,34 @@ func _refresh() -> void:
 	_resources.add_child(UiTheme.icon_count("wreck", Game.materials.wreck, UiTheme.WRECK))
 	_resources.add_child(UiTheme.icon_count("dimglass", Game.materials.dimglass, UiTheme.DIM))
 
-	if Game.offers.is_empty():
-		_offer_box.add_child(UiTheme.label("Alla uppgraderingar är köpta!", "bold", 18, UiTheme.GOLD))
-	for id in Game.offers:
-		_offer_box.add_child(_offer_button(id))
+	# Skeppsknappen lyser i guld när man har råd att uppgradera någon del (Pace 21 steg 6)
+	var any := GameData.ship_slots().any(func(slot: ShipSlotData) -> bool: return Game.can_afford_slot(slot.id))
+	_set_glow(_ship_button, any)
 	_refresh_hints()
 
-	# Behåll markeringen på samma plats efter ett köp
-	if visible:
-		var buttons := _offer_box.get_children()
-		if focused_index >= 0 and focused_index < buttons.size() and not buttons[focused_index].disabled:
-			buttons[focused_index].grab_focus()
-		elif focus_owner == null or not is_instance_valid(focus_owner) or focus_owner.get_parent() == _offer_box:
-			_focus_first()
 
-
-func _offer_button(id: String) -> Button:
-	var info: Dictionary = Game.upgrades[id]
-	var level: int = Game.upgrade_levels[id]
-	var cost := Game.upgrade_cost(id)
-	var parts: Array[String] = [Game.describe("treasure", cost.treasure)]
-	if cost.plank > 0:
-		parts.append(Game.describe("plank", cost.plank))
-	if cost.wreck > 0:
-		parts.append(Game.describe("wreck", cost.wreck))
-	var affordable := Game.can_afford(id)
-	var button := Button.new()
-	button.text = "%s   nivå %d → %d\n%s\nKostar: %s%s" % [
-		info.name, level, level + 1, info.desc, ", ".join(parts),
-		"" if affordable else "   (räcker inte)"]
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(460, 76)
-	button.add_theme_font_size_override("font_size", int(18 * UiTheme.S * 1.1))
-	button.disabled = not affordable
-	if affordable:
-		# Det man har råd med lyser i guld (Pace 21 steg 6)
-		for st_name in ["normal", "hover"]:
-			var st := UiTheme.badge_style(UiTheme.BUTTON if st_name == "normal" else UiTheme.BUTTON_HOVER, 14.0)
-			st.border_color = UiTheme.GOLD
-			st.set_border_width_all(2)
-			st.shadow_color = Color(UiTheme.GOLD, 0.35)
-			st.shadow_size = int(10 * UiTheme.S)
-			st.set_content_margin_all(12)
-			button.add_theme_stylebox_override(st_name, st)
-		var glow := button.create_tween().set_loops()
-		glow.tween_property(button, "self_modulate", Color(1.12, 1.08, 0.95), 0.7)
-		glow.tween_property(button, "self_modulate", Color.WHITE, 0.7)
-	button.focus_mode = Control.FOCUS_ALL  # går att markera även om man inte har råd
-	button.pressed.connect(_on_buy.bind(id))
-	return button
-
-
-func _on_buy(id: String) -> void:
-	if Game.buy_upgrade(id):
-		Game.message.emit("%s uppgraderad till nivå %d!" % [Game.upgrades[id].name, Game.upgrade_levels[id]])
-		Game.rumble(0.4, 0.4, 0.3)
+## Guldkant och ett svagt sken på en knapp (eller tillbaka till vanlig).
+func _set_glow(button: Button, on: bool) -> void:
+	if button.has_meta("glow"):
+		(button.get_meta("glow") as Tween).kill()
+		button.remove_meta("glow")
+		button.self_modulate = Color.WHITE
+	for st_name in ["normal", "hover"]:
+		button.remove_theme_stylebox_override(st_name)
+	if not on:
+		return
+	for st_name in ["normal", "hover"]:
+		var st := UiTheme.badge_style(UiTheme.BUTTON if st_name == "normal" else UiTheme.BUTTON_HOVER, 14.0)
+		st.border_color = UiTheme.GOLD
+		st.set_border_width_all(2)
+		st.shadow_color = Color(UiTheme.GOLD, 0.35)
+		st.shadow_size = int(10 * UiTheme.S)
+		st.set_content_margin_all(10)
+		button.add_theme_stylebox_override(st_name, st)
+	var glow := button.create_tween().set_loops()
+	glow.tween_property(button, "self_modulate", Color(1.12, 1.08, 0.95), 0.7)
+	glow.tween_property(button, "self_modulate", Color.WHITE, 0.7)
+	button.set_meta("glow", glow)
 
 
 func _refresh_hints() -> void:
@@ -202,4 +182,4 @@ func _refresh_hints() -> void:
 	var rows := [["cross", ""], ["circle", ""]] if Game.using_gamepad else [["key", "Enter"], ["key", "Esc"]]
 	for i in 2:
 		_hints.add_child(ButtonGlyph.make(rows[i][0], rows[i][1]))
-		_hints.add_child(UiTheme.label(["  Köp     ", "  Lämna hamnen"][i], "bold", 16, UiTheme.TEXT2))
+		_hints.add_child(UiTheme.label(["  Välj     ", "  Lämna hamnen"][i], "bold", 16, UiTheme.TEXT2))
