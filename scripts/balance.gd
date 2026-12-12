@@ -90,6 +90,11 @@ const SHIP_SLOT_COST_TREASURE := [2, 6, 12]
 const SHIP_SLOT_COST_PLANK := [0, 2, 4]
 const SHIP_SLOT_COST_WRECK := [0, 1, 3]
 
+# --- Hamnen växer (Pace 6) -----------------------------------------------------
+
+const HARBOR_MAX_LEVEL := 3            ## Hamnens nivåer 1–3
+const HARBOR_LEVEL_COST := [10, 25]    ## Skatter för att bygga ut till nivå 2 och 3
+
 ## Värdena för varje del på nivå 1–4 (Pace 10 steg 2) – index 0 = nivå 1.
 ## Fartvärden är gånger grundvärdet (1.0 = skeppet som det är från början). Liv, skada och
 ## lastplatser är riktiga tal; nivå 1 ger samma som MAX_HP och BASE_CAPACITY.

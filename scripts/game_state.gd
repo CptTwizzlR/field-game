@@ -15,6 +15,7 @@ signal health_changed(hp: float, max_hp: float)
 signal ship_sunk                       ## Livet tog slut
 signal upgrades_changed
 signal harbor_changed(inside: bool)    ## Spelaren körde in i / ut ur hamnens säkra zon
+signal harbor_level_changed            ## Hamnen byggdes ut (Pace 6)
 signal input_device_changed(gamepad: bool)
 signal message(text: String)           ## Kort meddelande mitt på skärmen
 ## Gräva/fiska: kind = "dig"/"fish"/"" (ingen plats nära), state = "ready"/"stop"/"wrong", progress 0–1
@@ -60,6 +61,7 @@ var goal := {}
 var quests_active: Array = []
 var quests_done: Array = []
 var lighthouses_lit: Array = []  ## Tända fyrar (LighthouseData.id), Pace 25
+var harbor_level := 1            ## Hamnens nivå 1–3 (Pace 6: skatter läggs på hamnen)
 var dream_shards := 0            ## Hittade drömskärvor (fyller pusslet i loggboken), Pace 25
 ## Eftersökt 0–1 (Pace 21 steg 3): stiger med antalet skatter i lasten.
 var wanted := 0.0
@@ -258,6 +260,7 @@ func reset() -> void:
 	quests_done.clear()
 	lighthouses_lit.clear()
 	dream_shards = 0
+	harbor_level = 1
 	hp = max_hp()
 	invulnerable_time = 0.0
 	player_in_harbor = false
@@ -554,6 +557,31 @@ func buy_slot(slot: String) -> bool:
 	if slot == "armor":
 		heal_full()  # i hamnen lagas skeppet ändå – nytt pansar = fullt liv
 	SaveGame.save(self)  # köpet sparas direkt, så att det inte går förlorat
+	return true
+
+
+# --- Hamnen växer (Pace 6) -------------------------------------------------
+
+## Skatter för att bygga ut hamnen en nivå till, eller -1 när den är fullt utbyggd.
+func harbor_cost() -> int:
+	if harbor_level >= Balance.HARBOR_MAX_LEVEL:
+		return -1
+	return Balance.HARBOR_LEVEL_COST[harbor_level - 1]
+
+
+func can_afford_harbor() -> bool:
+	var cost := harbor_cost()
+	return cost >= 0 and storage.treasure >= cost
+
+
+## Bygger ut hamnen med skatter från förrådet. false om det inte räcker.
+func buy_harbor_level() -> bool:
+	if not can_afford_harbor():
+		return false
+	storage.treasure -= harbor_cost()
+	harbor_level += 1
+	inventory_changed.emit()
+	harbor_level_changed.emit()
 	return true
 
 

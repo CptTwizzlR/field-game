@@ -9,6 +9,8 @@ signal closed
 var _resources: HBoxContainer  ## Förråd och material som ikoner med antal
 var _ship_button: Button
 var _ship_menu: Control          ## Skeppets delar (Pace 10 steg 6)
+var _harbor_button: Button
+var _harbor_upgrade: Control     ## Bygg ut hamnen (Pace 6 steg 1)
 var _close_button: Button
 var _hints: HBoxContainer
 var _panel: Control              ## Hamnmenyns panel (döljs medan anslagstavlan är öppen)
@@ -16,6 +18,7 @@ var _board_button: Button
 var _board: Control              ## Anslagstavlan (Pace 22 steg 2)
 const QuestBoardScript := preload("res://scripts/quest_board.gd")
 const ShipMenuScript := preload("res://scripts/ship_menu.gd")
+const HarborUpgradeScript := preload("res://scripts/harbor_upgrade.gd")
 
 
 func _ready() -> void:
@@ -55,6 +58,15 @@ func _ready() -> void:
 	_ship_button.custom_minimum_size = Vector2(460, 54)
 	_ship_button.pressed.connect(open_ship)
 	box.add_child(_ship_button)
+	# Bygg ut hamnen (Pace 6 steg 1): skatterna läggs på hamnen i stället för på skeppet
+	_harbor_button = Button.new()
+	_harbor_button.text = "  Hamnen – bygg ut"
+	_harbor_button.icon = UiTheme.icon("build")
+	_harbor_button.expand_icon = false
+	_harbor_button.add_theme_constant_override("icon_max_width", int(26 * UiTheme.S))
+	_harbor_button.custom_minimum_size = Vector2(460, 46)
+	_harbor_button.pressed.connect(open_harbor_upgrade)
+	box.add_child(_harbor_button)
 	# Anslagstavlan med uppdrag (Pace 22 steg 2)
 	_board_button = Button.new()
 	_board_button.text = "  Anslagstavla – uppdrag"
@@ -83,6 +95,12 @@ func _ready() -> void:
 	_ship_menu.closed.connect(func() -> void:
 		_panel.visible = true
 		_ship_button.grab_focus())
+	_harbor_upgrade = HarborUpgradeScript.new()
+	add_child(_harbor_upgrade)
+	_harbor_upgrade.closed.connect(func() -> void:
+		_panel.visible = true
+		_harbor_button.grab_focus())
+	Game.harbor_level_changed.connect(_refresh)
 	Game.inventory_changed.connect(_refresh)
 	Game.upgrades_changed.connect(_refresh)
 	Game.input_device_changed.connect(func(_g: bool) -> void: _refresh_hints())
@@ -102,6 +120,7 @@ func open() -> void:
 func close() -> void:
 	_board.visible = false
 	_ship_menu.visible = false
+	_harbor_upgrade.visible = false
 	_panel.visible = true
 	visible = false
 	get_tree().paused = false
@@ -114,6 +133,12 @@ func open_ship() -> void:
 	_ship_menu.open()
 
 
+## Öppnar hamnens utbyggnad ovanpå hamnmenyn.
+func open_harbor_upgrade() -> void:
+	_panel.visible = false
+	_harbor_upgrade.open()
+
+
 ## Öppnar anslagstavlan ovanpå hamnmenyn.
 func open_board() -> void:
 	_panel.visible = false
@@ -121,7 +146,7 @@ func open_board() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _board.is_open() or _ship_menu.is_open():
+	if not visible or _board.is_open() or _ship_menu.is_open() or _harbor_upgrade.is_open():
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("back") \
 			or event.is_action_pressed("pause"):
@@ -149,6 +174,7 @@ func _refresh() -> void:
 	# Skeppsknappen lyser i guld när man har råd att uppgradera någon del (Pace 21 steg 6)
 	var any := GameData.ship_slots().any(func(slot: ShipSlotData) -> bool: return Game.can_afford_slot(slot.id))
 	_set_glow(_ship_button, any)
+	_set_glow(_harbor_button, Game.can_afford_harbor())
 	_refresh_hints()
 
 
