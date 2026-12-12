@@ -6,6 +6,7 @@
 #   hat      – kaptenens trekantshatt (sitter på knuten, samma origo som kroppen)
 #   butter   – ett smörpaket med pappersomslag (Smörets besättning, Pace 25)
 #   cat      – Katternas besättning (Pace 23): päls, spetsiga öron, morrhår och svans
+#   gull     – Måsarnas besättning (Pace 23): rund vit fågel, grå vingar, gul näbb och tofs
 # Ansiktet tittar framåt (+Y i Blender = -Z i Godot). Materialnamnen läses av
 # scripts/dumpling_crew.gd: "dough", "fold" och "hat" färgas om per Dumpling.
 import math
@@ -37,6 +38,8 @@ M = {
     "muzzle": material("muzzle", (0.98, 0.96, 0.92), rough=0.9),    # kattens vita nos och mage
     "pink": material("pink", (0.98, 0.6, 0.66), rough=0.7),         # kattens nos och innerörat
     "whisker": material("whisker", (0.25, 0.22, 0.22), rough=0.6),
+    "beak": material("beak", (0.98, 0.72, 0.22), rough=0.5),        # måsens näbb och fötter
+    "wingtip": material("wingtip", (0.18, 0.18, 0.2), rough=0.7),   # måsens svarta vingspetsar
 }
 
 
@@ -309,10 +312,46 @@ def build_cat():
                       smooth_angle=60.0)
 
 
+GULL_PROFILE = smooth_profile([(0.0, 0.006), (0.045, 0.008), (0.064, 0.025), (0.068, 0.055), (0.06, 0.088),
+                               (0.046, 0.115), (0.026, 0.132), (0.0, 0.138)], steps=3)
+
+
+def build_gull():
+    """Måsen: en rund, vit fågel (dough) med grå vingar (fold) och svarta vingspetsar, gul
+    näbb med en röd prick, gula fötter och en liten tofs."""
+    bm = bmesh.new()
+    round_body(bm, GULL_PROFILE, mat=0, squash_y=0.95)
+    # Vingar längs sidorna, lite bakåt
+    for s in (-1, 1):
+        wing = sphere(bm, (0, 0, 0), 0.04, mat=1, scale=(0.32, 1.0, 0.62), segs=12, rings=7)
+        place(wing, Matrix.Translation((0.062 * s, -0.012, 0.058)) @ Matrix.Rotation(0.35 * s, 4, "Y")
+              @ Matrix.Rotation(-0.25, 4, "X"))
+        tip = sphere(bm, (0, 0, 0), 0.016, mat=4, scale=(0.4, 1.3, 0.5), segs=8, rings=5)
+        place(tip, Matrix.Translation((0.06 * s, -0.052, 0.04)) @ Matrix.Rotation(-0.5, 4, "X"))
+    # Ögon
+    for x in (-0.022, 0.022):
+        p = profile_surface(GULL_PROFILE, x, 0.096, 0.95)
+        shiny_eye(bm, p, Vector((p.x, p.y, 0)).normalized(), 0.0075, 2, 3)
+    # Näbben: en kort, rundad kon framåt med röd prick
+    nb = profile_surface(GULL_PROFILE, 0.0, 0.079, 0.95)
+    cylinder(bm, nb - Vector((0, 0.006, 0)), nb + Vector((0, 0.026, -0.006)), 0.011, 0.003, segs=10, mat=5)
+    sphere(bm, nb + Vector((0, 0.026, -0.006)), 0.003, mat=5, segs=6, rings=4)
+    sphere(bm, nb + Vector((0, 0.016, -0.011)), 0.0025, mat=6, segs=6, rings=4)
+    # Fötter
+    for s in (-1, 1):
+        sphere(bm, (0.022 * s, 0.024, 0.004), 0.012, mat=5, scale=(1.0, 1.3, 0.3), segs=8, rings=4)
+    # Tofs på huvudet
+    for k, a in enumerate((-0.4, 0.0, 0.4)):
+        cylinder(bm, (0, -0.004, 0.134), (0.012 * math.sin(a), -0.012, 0.152 - 0.004 * abs(k - 1)), 0.004, 0.001, segs=5, mat=1)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    return new_object("gull", bm, [M["dough"], M["fold"], M["eye"], M["shine"], M["wingtip"], M["beak"], M["mouth"]],
+                      smooth_angle=60.0)
+
 dumpling = build_dumpling()
 hat = build_hat()
 butter = build_butter()
 cat = build_cat()
+gull = build_gull()
 
 out = out_dir()
 export_glb(os.path.join(out, "dumpling.glb"))
@@ -322,5 +361,6 @@ if "--preview" in sys.argv:
     os.makedirs(prev, exist_ok=True)
     butter.location.x = 0.2
     cat.location.x = -0.2
-    render_preview(os.path.join(prev, "dumpling.png"), target=(0, 0, 0.07), dist=0.9,
+    gull.location.x = 0.4
+    render_preview(os.path.join(prev, "dumpling.png"), target=(0, 0, 0.07), dist=1.3,
                    angles=((20, 15), (160, 25), (90, 5), (0, 70)), size=(800, 500))

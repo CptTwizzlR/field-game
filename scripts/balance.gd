@@ -220,7 +220,8 @@ const PIRATE_KINDS := {
 
 const PIRATE_WEAVE_SPEED := 1.3  ## Sicksackens takt (rad/s)
 ## Hur ofta varje sort dyker upp bland de vanliga piraterna (steg 5 gör det efter plats).
-const PIRATE_SPAWN_WEIGHT := {"raider": 3.0, "cat": 1.5}
+const PIRATE_SPAWN_WEIGHT := {"raider": 3.0, "cat": 1.5, "gull": 1.0}
+const PIRATE_FLOCK_SPREAD := 7.0  ## Måsar: så långt (m) från ledaren flygar de andra i flocken
 
 
 ## Värdena för en piratsort (okända sorter = Dumplings).

@@ -396,7 +396,30 @@ func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 	if easy:
 		difficulty = Balance.ENEMY_NEAR_DIFFICULTY  # mjuk start: de närmaste är lättast
 	# Piratsort (Pace 23): de första nära hamnen är alltid Dumplings
-	_create_enemy(pos, rng.randf() * TAU, difficulty, "raider" if easy else _pick_pirate_kind())
+	var kind := "raider" if easy else _pick_pirate_kind()
+	var yaw := rng.randf() * TAU
+	var leader := _create_enemy(pos, yaw, difficulty, kind)
+	var count: int = Balance.pirate_kind(kind).flock
+	if count > 1:
+		_add_flock(leader, count)
+
+
+## Måsar (Pace 23 steg 3) kommer i flock: fler skepp bredvid ledaren, som följer den,
+## anfaller tillsammans och ersätts först när hela flocken är sänkt.
+func _add_flock(leader: RigidBody3D, count: int) -> void:
+	var flock: Array = [leader]
+	leader.flock = flock
+	var rng := SeededRandom.stream("pirate_kind")
+	for i in count - 1:
+		var angle := PI * 0.75 + (i * 2 - (count - 2)) * 0.6  # bakom ledaren, åt var sitt håll
+		var offset := Vector3(sin(angle), 0, -cos(angle)) * Balance.PIRATE_FLOCK_SPREAD * rng.randf_range(0.85, 1.15)
+		var p: Vector3 = leader.position + Basis(Vector3.UP, leader.rotation.y) * offset
+		p.y = maxf(height_at(p.x, p.z), WATER_LEVEL) + 1.5
+		var member := _create_enemy(p, leader.rotation.y, leader.difficulty, leader.kind)
+		member.home = leader.home
+		member.flock = flock
+		member.flock_offset = offset
+		flock.append(member)
 
 
 ## Slumpar en piratsort efter Balance.PIRATE_SPAWN_WEIGHT (egen seedad slump, så att
@@ -511,8 +534,10 @@ func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 		var angle := TAU * i / drops.size() + rng.randf() * 0.5
 		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.6, 2.0)  # dumplingskala
 		_spawn_drop(drops[i], at + offset)
-	# Jägare ersätts inte (nya kommer med eftersökt), och inte heller uppdragens pirater
-	if not enemy.is_in_group("hunter") and not enemy.is_in_group("quest_enemy") \
+	# Jägare ersätts inte (nya kommer med eftersökt), och inte heller uppdragens pirater.
+	# En flock (Måsar) ersätts först när den sista i den är sänkt.
+	var flock_left: bool = enemy.flock.any(func(m): return is_instance_valid(m) and m != enemy)
+	if not enemy.is_in_group("hunter") and not enemy.is_in_group("quest_enemy") and not flock_left \
 			and not enemy.is_in_group("faction_ship"):  # vakterna ersätts av fyrarna (lighthouses.gd)
 		get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
 

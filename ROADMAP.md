@@ -84,7 +84,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 57** · Pace 22 · Steg 8 – Belöning och loggbok
 - [x] **Next 58** · Pace 23 · Steg 1 – Fyra piratsorter som data
 - [x] **Next 59** · Pace 23 · Steg 2 – Katter
-- [ ] **Next 60** · Pace 23 · Steg 3 – Måsar
+- [x] **Next 60** · Pace 23 · Steg 3 – Måsar
 - [ ] **Next 61** · Pace 23 · Steg 4 – Grodor
 - [ ] **Next 62** · Pace 23 · Steg 5 – Utplacering
 - [ ] **Next 63** · Pace 23 · Steg 6 – Barnvänlig sjunkning
@@ -610,7 +610,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 - [x] Steg 1 – Fyra piratsorter som data – Dumplings, Katter, Måsar och Grodor (besättning, skeppsstil, beteende och värden i `data/`). Dumplings är som i dag (allround).
 - [x] Steg 2 – Katter – snabba och smidiga skepp.
-- [ ] Steg 3 – Måsar – små skepp som kommer i flock.
+- [x] Steg 3 – Måsar – små skepp som kommer i flock.
 - [ ] Steg 4 – Grodor – långsamma men tåliga, och kan hoppa mellan land och vatten.
 - [ ] Steg 5 – Utplacering – blandade sorter, mest nära hamnön och mellan factions områden; svårare sorter och högre level längre ut.
 - [ ] Steg 6 – Barnvänlig sjunkning – när ett skepp sjunker hoppar besättningen i en livbåt och paddlar iväg; ingen dör.
@@ -1087,3 +1087,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-12 – Next 38 · Pace 6 steg 5 – När hamnen når nivå 3 kommer Glasmakaren: en lila Dumpling vid ett bord med lysande dimglasflaskor på andra sidan bryggan (bordet följer markens höjd). Varje handlare har eget sortiment i data/traders/: Vrakhandlaren köper cargo och vrakdelar och säljer plankor, Glasmakaren köper plankor och säckar och säljer dimglas och vrakdelar. I hamnens utbyggnadsmeny visar nivå 2 och 3 handlarens butiksikon i dess färg och ikonerna för det den säljer. Pace 6 klar.
 - 2026-12-12 – Next 58 · Pace 23 steg 1 – Fyra piratsorter som data i data/enemies/ (EnemyTypeData fick pirate, behavior, crew-sorterna cat/gull/frog, crew_colors och order): Dumplings (raider, allround – som i dag), Katter (orange segel, snabba), Måsar (vita segel, i flock) och Grodor (gröna segel, tåliga). Skillnaderna står i Balance.PIRATE_KINDS som gånger de vanliga värdena (liv, fart, svängar, skeppets storlek, skepp per grupp) och enemy_ship.set_type() använder dem; skeppet kan nu ha en egen storlek (size_mult) som besättningen följer. GameData.pirate_kinds() listar sorterna. Inget syns i spelet ännu – sorterna kommer ut i steg 2–5.
 - 2026-12-12 – Next 59 · Pace 23 steg 2 – Katterna är ute: ungefär var tredje vanlig pirat (inte de fyra första nära hamnen) är nu ett Kattskepp med orange segel och en besättning av katter – en ny Blender-modell (cat i assets/models/dumpling.glb: rund päls, spetsiga öron med rosa insida, vit nos, morrhår och en svans som ringlar upp) i orange, grått, svart och vitt; kaptenen har trekantshatten mellan öronen. Katter är snabba (1,2 × fart), svänger bättre (1,6 ×), tål lite mindre (0,75 × liv) och sicksackar åt sidorna när de jagar, så de är svårare att träffa – nära spelaren kommer de rakt på. Värdena i Balance.PIRATE_KINDS (weave) och PIRATE_SPAWN_WEIGHT; sorten slumpas med en egen seedad generator.
+- 2026-12-12 – Next 60 · Pace 23 steg 3 – Måsarna är ute: små skepp (0,7 × storlek, 0,45 × liv) med vita segel och en besättning av måsar – ny Blender-modell (gull i dumpling.glb: rund vit fågel med grå vingar, svarta vingspetsar, gul näbb med röd prick, gula fötter och en tofs). De kommer alltid i flock om tre (Balance.PIRATE_KINDS.gull.flock): de andra flyger bredvid ledaren (PIRATE_FLOCK_SPREAD), och upptäcker en spelaren – eller blir beskjuten – kommer hela flocken på en gång och ringar in från flera håll (rakt på när de är nära). Sjunker ledaren tar nästa över, och en ny flock kommer först när hela flocken är sänkt. Rättat: fiender som rammar spelarens akter skadade aldrig (skadeavståndet var kortare än två skrov) – contact_range 7 → 8 (modellmått). test_seed sorterar fienderna efter namnet som text och sänker skepp utan flock.

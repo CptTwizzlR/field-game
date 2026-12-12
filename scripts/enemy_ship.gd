@@ -18,7 +18,7 @@ signal sunk(enemy: RigidBody3D)
 @export var detect_range := Balance.ENEMY_DETECT_RANGE.x  ## Börjar jaga inom det här avståndet
 @export var give_up_range := Balance.ENEMY_DETECT_RANGE.x + Balance.ENEMY_GIVE_UP_EXTRA
 @export var patrol_radius := 30.0
-@export var contact_range := 7.0     ## Så nära måste fienden vara för att skada spelaren
+@export var contact_range := 8.0     ## Så nära (modellmått) måste fienden vara för att skada spelaren – skrovet är 6,4 långt, så för mot akter räcker
 @export var contact_dps := Balance.ENEMY_CONTACT_DPS.x  ## Skada per sekund när fienden är ikapp
 @export var harbor_avoid_margin := 10.0
 @export var sleep_distance := 350.0  ## Längre bort än så från spelaren pausas fienden
@@ -46,6 +46,10 @@ var _sinking := false
 var _hp_bar: Node3D
 var _hp_fill: MeshInstance3D
 var _weave_time := 0.0  # sicksackens klocka (Katter, Pace 23)
+## Måsar (Pace 23 steg 3): flocken är samma lista för alla i den (ledaren först), och var
+## och en håller sin plats bredvid ledaren.
+var flock: Array = []
+var flock_offset := Vector3.ZERO
 
 
 func _init() -> void:
@@ -163,12 +167,14 @@ func take_damage(amount: float, _from: Node3D = null, at: Variant = null) -> voi
 		crew.bump(0.6)  # besättningen plattas till av träffen
 	_hp_bar.visible = true
 	state = State.CHASE  # blir arg när den blir beskjuten
+	_alert_flock()
 	if hp <= 0.0:
 		_sink()
 
 
 func _sink() -> void:
 	_sinking = true
+	flock.erase(self)  # flocken fortsätter utan den här
 	_hp_bar.visible = false
 	sunk.emit(self)
 	# Sjunk: stäng av fysiken och glid ner under ytan med slagsida
@@ -221,6 +227,7 @@ func _update_state() -> void:
 		State.PATROL:
 			if dist < detect_range and not Game.is_player_safe() and not leaving:
 				state = State.CHASE
+				_alert_flock()
 		State.CHASE:
 			# Eftersökt (Pace 21 steg 3): med skatter i lasten jagar alla pirater längre
 			var give_up := give_up_range + Game.wanted * Balance.WANTED_GIVE_UP_BONUS
@@ -232,9 +239,16 @@ func _update_state() -> void:
 ## Fiendens "knappar": (gas/broms, sväng), samma som spelarens.
 func _read_controls() -> Vector2:
 	var target := _waypoint
+	var leader := _flock_leader()
 	if state == State.CHASE and player:
 		target = player.global_position
 		target += _weave_offset(target)
+		if leader:
+			# Flocken ringar in spelaren från flera håll – och kommer rakt på när den är nära
+			var near := clampf((_flat_dist(global_position, target) - contact_range) / 15.0, 0.0, 1.0)
+			target += flock_offset * 0.4 * near
+	elif leader:
+		target = leader.global_position + leader.global_basis * flock_offset  # flyg bredvid ledaren
 	elif _flat_dist(global_position, _waypoint) < 6.0:
 		_pick_waypoint()
 		target = _waypoint
@@ -283,6 +297,21 @@ func _weave_offset(target: Vector3) -> Vector3:
 	var near := clampf((to.length() - contact_range) / 15.0, 0.0, 1.0)
 	var side := to.normalized().cross(Vector3.UP)
 	return side * sin(_weave_time * Balance.PIRATE_WEAVE_SPEED) * amount * near
+
+
+## Flockens ledare (den första som flyter) – null för ledaren själv och för skepp utan flock.
+func _flock_leader() -> Node3D:
+	for m in flock:
+		if is_instance_valid(m) and not m.is_queued_for_deletion():
+			return null if m == self else m
+	return null
+
+
+## Hela flocken blir arg samtidigt (Måsar kommer alla på en gång).
+func _alert_flock() -> void:
+	for m in flock:
+		if is_instance_valid(m) and m != self and m.state != State.CHASE and not m.leaving:
+			m.state = State.CHASE
 
 
 ## Släpp jakten och vänd om (Pace 21 steg 5). Jägare seglar bort från spelaren och

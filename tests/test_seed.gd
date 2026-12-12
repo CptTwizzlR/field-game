@@ -26,8 +26,9 @@ func _play(world_seed: int) -> Dictionary:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	var enemies := get_nodes_in_group("enemy")
-	enemies.sort_custom(func(a: Node, b: Node) -> bool: return a.name < b.name)
+	# Skepp utan flock (Måsarnas flockar ligger tätt, då blir det svårt att säga vems drops är vems)
+	var enemies := get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e.flock.is_empty())
+	enemies.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name).naturalnocasecmp_to(String(b.name)) < 0)
 	var drops: Array[String] = []
 	var spots: Array[Vector3] = []
 	for e in enemies.slice(0, 3):
