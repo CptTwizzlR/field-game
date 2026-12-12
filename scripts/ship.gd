@@ -151,6 +151,11 @@ func _ready() -> void:
 	if is_player:
 		Game.upgrades_changed.connect(apply_upgrades)
 		apply_upgrades()
+		# Delarnas nivåer och sorter syns på skeppet (Pace 10 steg 7)
+		var look := ShipPartLookScript.new()
+		look.name = "PartLook"
+		look.ship = self
+		_model.add_child(look)
 		# Skrovets liv är spelarens liv (Game.hp): håll delarna i takt med det
 		Game.health_changed.connect(func(hp: float, _max: float) -> void:
 			parts.set_hull(hp, _last_hit)
@@ -216,6 +221,7 @@ func apply_upgrades() -> void:
 ## Skeppsmodellen från Blender (tools/blender/player_ship.py). Objekten heter som delarna i
 ## Balance.SHIP_PARTS, plus ett hjul ("wheel") som sätts ut på fyra ställen.
 const ShipModel := preload("res://assets/models/player_ship.glb")
+const ShipPartLookScript := preload("res://scripts/ship_part_look.gd")
 ## Delens huvudmaterial – det som flygande bitar får när delen skjuts av (variant "").
 const MAIN_MATERIAL := {"hull_front": "hull", "hull_back": "hull", "mast_lower": "trim", "mast_upper": "trim",
 		"sail": "sail", "rudder": "trim", "cannons_left": "iron", "cannons_right": "iron",

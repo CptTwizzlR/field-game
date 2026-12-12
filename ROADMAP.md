@@ -57,7 +57,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 30** · Pace 10 · Steg 4 – Segel och skrov presterar olika på olika slags vatten
 - [x] **Next 31** · Pace 10 · Steg 5 – Pansar, ramm och lastrum
 - [x] **Next 32** · Pace 10 · Steg 6 – Hamnmeny för skeppet
-- [ ] **Next 33** · Pace 10 · Steg 7 – Delarna syns på skeppet
+- [x] **Next 33** · Pace 10 · Steg 7 – Delarna syns på skeppet
 - [ ] **Next 34** · Pace 6 · Steg 1 – Hamnuppgraderingar
 - [ ] **Next 35** · Pace 6 · Steg 2 – Hamnnivå som sparas och syns
 - [ ] **Next 36** · Pace 6 · Steg 3 – Första NPC-handlaren
@@ -387,7 +387,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 10 – Skeppets delar 🔨 Pågår
+## Pace 10 – Skeppets delar ✅ Klar
 **Mål:** Skeppet byggs av delar som kan uppgraderas, i Black Flag-anda (se *Skeppets delar* ovan).
 **Klart när:** Otto kan uppgradera rörelse-, försvars- och lastdelar vid hamnen och märka skillnad – och olika däck/segel/skrov passar olika biomer.
 
@@ -397,7 +397,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 4 – Segel och skrov presterar olika på olika slags vatten
 - [x] Steg 5 – Pansar ger mer liv, ramm ger skada vid kollision, lastrum ger större last
 - [x] Steg 6 – Hamnmeny för skeppet: se alla delar, uppgradera och jämför värden före/efter
-- [ ] Steg 7 – Delarna syns på skeppet (åtminstone olika färg/form som placeholder)
+- [x] Steg 7 – Delarna syns på skeppet (åtminstone olika färg/form som placeholder)
 
 ---
 
@@ -755,8 +755,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🔴 Uppdrag ger XP, skeppsdelar eller material (Pace 27)
 
 ### Uppgraderingar
-- 🟡 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
-- 🟡 Delar som passar olika underlag och vatten (Pace 10)
+- 🟢 Skeppets delar med nivå 1–4: däck, drivlina, segel, skrov, roder, pansar, ramm, lastrum (Pace 10)
+- 🟢 Delar som passar olika underlag och vatten (Pace 10)
 - 🟢 Hamnmeny för skeppet med jämförelse före/efter (Pace 10)
 - 🟢 Uppgraderingsmeny vid dockan (Pace 3)
 - 🟢 Fart, acceleration, svängar, lastutrymme (Pace 3)
@@ -1079,3 +1079,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-11 – Next 97 · Pace 28 steg 3 – Kaptenen känner nu vad som händer: orolig när en fiende är närmare än 20 m eller jagar (inte i hamnen eller på hemön), rädd en kort stund när skeppet blir träffat eller tappar en del, ledsen när skrovet har mindre än 35 % kvar och arg en kort stund när man träffar en fiende som skadade en de senaste 6 sekunderna. Nya signaler Game.player_hit och Game.enemy_hit; fienden minns när den senast skadade spelaren. Gränser och tider som konstanter överst i captain_face.gd.
 - 2026-12-11 – Next 98 · Pace 28 steg 4 – Kaptenen blir jätteglad (stora glansiga ögon, stort öppet leende och ett litet hopp) när man plockar upp, gräver upp eller fiskar upp en skatt och när man lämnar in i hamnen – och går sedan tillbaka till rätt känsla (t.ex. ledsen om skrovet fortfarande är lågt). Pace 28 klar.
 - 2026-12-12 – Next 32 · Pace 10 steg 6 – Hamnmenyn har fått knappen Skeppet som öppnar skeppsmenyn: alla åtta delar som kort med ikon och nivåprickar (kort man har råd med lyser i guld). Den markerade delen visas under korten med en stapel nu → guldstapel efter nästa nivå och ändringen (t.ex. +12 %), sorterna att byta gratis (däck, segel, skrov) och kostnaden i skatter, plankor och vrakdelar. ✕/Enter/klick uppgraderar. De gamla slumpade uppgraderingarna (Pace 3) är borttagna; sparfilen version 8 gör om gamla uppgraderingar till delarnas nivåer.
+- 2026-12-12 – Next 33 · Pace 10 steg 7 – Delarna syns på spelarens skepp (enkla former tills riktiga modeller finns): sanddäck är breda och sandfärgade, dubbdäck har dubbar, storsegel och stormsegel färgar seglet, platt skrov får flytbrädor och kölskrov en köl, pansret ger järnplåtar längs sidorna, rammen en järnspets i fören, lastrummet lådor på däck, drivlinan mässingskugghjul vid bakhjulen och rodret blir större – allt växer med nivån. Ny fil scripts/ship_part_look.gd. Pace 10 klar.
