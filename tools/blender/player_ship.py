@@ -122,6 +122,12 @@ def gun_ports(bm, y0, y1):
                 box(bm, (side * (w * 1.04 + 0.005), y, 0.72), (0.03, 0.34, 0.26), mi("port"))
 
 
+# Hjulhusens mitt i höjdled: där hjulen står när skeppet vilar på marken. Fjädringen i ship.gd
+# trycks då ihop från 0,55 till ca 0,24, så hjulen sitter på -0,34 (inte på -0,65 som när de
+# hänger fritt i luften eller vattnet).
+ARCH_Z = -0.34
+
+
 def wheel_arch(bm, y):
     """Hjulhus: en halv båge (med tjocklek) över hjulet på varje sida."""
     n = 10
@@ -130,7 +136,7 @@ def wheel_arch(bm, y):
     prof = outer + list(reversed(inner))  # runt bågens tvärsnitt
     for side in (-1, 1):
         xs = (1.12, 1.6) if side > 0 else (-1.6, -1.12)
-        secs = [[(x, y + c, -0.65 + s_) for c, s_ in prof] for x in xs]
+        secs = [[(x, y + c, ARCH_Z + s_) for c, s_ in prof] for x in xs]
         rings = loft(bm, secs, [mi("trim")] * len(prof))
         for ring, flip in ((rings[0], True), (rings[1], False)):
             for i in range(n - 1):
