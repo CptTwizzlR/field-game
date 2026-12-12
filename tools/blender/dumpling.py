@@ -7,6 +7,7 @@
 #   butter   – ett smörpaket med pappersomslag (Smörets besättning, Pace 25)
 #   cat      – Katternas besättning (Pace 23): päls, spetsiga öron, morrhår och svans
 #   gull     – Måsarnas besättning (Pace 23): rund vit fågel, grå vingar, gul näbb och tofs
+#   frog     – Grodornas besättning (Pace 23): bred och låg, stora ögonkupoler och brett leende
 # Ansiktet tittar framåt (+Y i Blender = -Z i Godot). Materialnamnen läses av
 # scripts/dumpling_crew.gd: "dough", "fold" och "hat" färgas om per Dumpling.
 import math
@@ -40,6 +41,7 @@ M = {
     "whisker": material("whisker", (0.25, 0.22, 0.22), rough=0.6),
     "beak": material("beak", (0.98, 0.72, 0.22), rough=0.5),        # måsens näbb och fötter
     "wingtip": material("wingtip", (0.18, 0.18, 0.2), rough=0.7),   # måsens svarta vingspetsar
+    "belly": material("belly", (0.93, 0.93, 0.7), rough=0.85),      # grodans ljusa mage
 }
 
 
@@ -347,11 +349,54 @@ def build_gull():
     return new_object("gull", bm, [M["dough"], M["fold"], M["eye"], M["shine"], M["wingtip"], M["beak"], M["mouth"]],
                       smooth_angle=60.0)
 
+FROG_PROFILE = smooth_profile([(0.0, 0.0), (0.06, 0.001), (0.08, 0.012), (0.085, 0.03), (0.078, 0.052),
+                               (0.058, 0.07), (0.03, 0.08), (0.0, 0.083)], steps=3)
+
+
+def build_frog():
+    """Grodan: bred och låg (dough) med två stora ögonkupoler på toppen, ljus mage, ett brett
+    leende, rosa kinder och små framfötter."""
+    bm = bmesh.new()
+    round_body(bm, FROG_PROFILE, mat=0, squash_y=0.92)
+    # Ögonkupoler med ögon framtill
+    for s in (-1, 1):
+        c = Vector((0.034 * s, 0.018, 0.078))
+        sphere(bm, c, 0.024, mat=0, scale=(1.0, 0.95, 0.9), segs=14, rings=8)
+        p = c + Vector((0.004 * s, 0.021, 0.004))
+        shiny_eye(bm, p, Vector((0.15 * s, 1.0, 0.1)).normalized(), 0.011, 2, 3, scale=(0.95, 0.5, 1.05))
+    # Ljus mage
+    belly = profile_surface(FROG_PROFILE, 0.0, 0.026, 0.92)
+    sphere(bm, belly + Vector((0, -0.016, 0)), 0.045, mat=4, scale=(1.1, 0.45, 0.6), segs=14, rings=7)
+    # Brett leende
+    pts = []
+    for k in range(9):
+        t = -1.0 + 2.0 * k / 8
+        p = profile_surface(FROG_PROFILE, t * 0.036, 0.05 + 0.007 * t * t, 0.92)
+        pts.append(p + Vector((0, 0.001, 0)))
+    for a, b in zip(pts, pts[1:]):
+        cylinder(bm, a, b, 0.0021, 0.0021, segs=5, mat=6, cap=False)
+    for p in (pts[0], pts[-1]):
+        sphere(bm, p, 0.0021, mat=6, segs=5, rings=3)
+    # Rosa kinder
+    for x in (-0.055, 0.055):
+        p = profile_surface(FROG_PROFILE, x, 0.04, 0.92)
+        n = Vector((p.x, p.y, 0)).normalized()
+        cheek = sphere(bm, (0, 0, 0), 0.011, mat=5, scale=(1.0, 0.22, 0.65), segs=10, rings=5)
+        place(cheek, Matrix.Translation(p) @ Matrix.Rotation(-math.atan2(n.x, n.y), 4, "Z"))
+    # Framfötter och bakben
+    for s in (-1, 1):
+        sphere(bm, (0.04 * s, 0.062, 0.006), 0.014, mat=1, scale=(1.1, 1.0, 0.4), segs=10, rings=5)
+        sphere(bm, (0.072 * s, -0.025, 0.014), 0.024, mat=1, scale=(0.6, 1.2, 0.6), segs=10, rings=6)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    return new_object("frog", bm, [M["dough"], M["fold"], M["eye"], M["shine"], M["belly"], M["cheek"], M["mouth"]],
+                      smooth_angle=60.0)
+
 dumpling = build_dumpling()
 hat = build_hat()
 butter = build_butter()
 cat = build_cat()
 gull = build_gull()
+frog = build_frog()
 
 out = out_dir()
 export_glb(os.path.join(out, "dumpling.glb"))
@@ -362,5 +407,6 @@ if "--preview" in sys.argv:
     butter.location.x = 0.2
     cat.location.x = -0.2
     gull.location.x = 0.4
-    render_preview(os.path.join(prev, "dumpling.png"), target=(0, 0, 0.07), dist=1.3,
+    frog.location.x = -0.4
+    render_preview(os.path.join(prev, "dumpling.png"), target=(0, 0, 0.07), dist=1.6,
                    angles=((20, 15), (160, 25), (90, 5), (0, 70)), size=(800, 500))

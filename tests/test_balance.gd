@@ -54,8 +54,9 @@ func _initialize() -> void:
 	check("Varje sort har värden i balansfilen", has_values)
 	var plain: Dictionary = Balance.PIRATE_KINDS.raider.duplicate()
 	plain.erase("weave")
-	check("Dumplings är som förut (allt 1, ingen sicksack)", plain.values().all(func(v): return is_equal_approx(float(v), 1.0))
-			and Balance.PIRATE_KINDS.raider.weave == 0.0)
+	plain.erase("hop")
+	check("Dumplings är som förut (allt 1, ingen sicksack, hoppar inte)", plain.values().all(func(v): return is_equal_approx(float(v), 1.0))
+			and Balance.PIRATE_KINDS.raider.weave == 0.0 and Balance.PIRATE_KINDS.raider.hop == 0.0)
 	check("Olika beteenden", kinds.map(func(k): return k.behavior) == ["allround", "fast", "flock", "tough"])
 	check("Katter snabbast, grodor tåligast, måsar minst och i flock",
 			Balance.PIRATE_KINDS.cat.speed > 1.0 and Balance.PIRATE_KINDS.frog.hp > 1.0

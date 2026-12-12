@@ -50,6 +50,11 @@ var _weave_time := 0.0  # sicksackens klocka (Katter, Pace 23)
 ## och en håller sin plats bredvid ledaren.
 var flock: Array = []
 var flock_offset := Vector3.ZERO
+## Grodor (Pace 23 steg 4): hopp mellan land och vatten
+signal hopped
+var _hop_clock := 0.0
+var _since_hop := 99.0
+var _was_in_water := false
 
 
 func _init() -> void:
@@ -200,6 +205,7 @@ func _physics_process(delta: float) -> void:
 		if far:
 			return
 	_update_state()
+	_update_hop(delta)
 	super._physics_process(delta)
 	# Skada spelaren när fienden är ikapp (bordning/ramning)
 	if state == State.CHASE and player and global_position.distance_to(player.global_position) < contact_range:
@@ -297,6 +303,38 @@ func _weave_offset(target: Vector3) -> Vector3:
 	var near := clampf((to.length() - contact_range) / 15.0, 0.0, 1.0)
 	var side := to.normalized().cross(Vector3.UP)
 	return side * sin(_weave_time * Balance.PIRATE_WEAVE_SPEED) * amount * near
+
+
+## Grodor hoppar: i jakten med jämna mellanrum, och direkt när de går från vatten till land
+## (eller tvärtom) eller har fastnat – så kommer de över stränder och kanter.
+func _update_hop(delta: float) -> void:
+	var every: float = _kind.get("hop", 0.0)
+	if every <= 0.0:
+		return
+	_since_hop += delta
+	var in_water := water_factor > 0.5
+	var shore := in_water != _was_in_water
+	_was_in_water = in_water
+	var touching := ground_factor > 0.3 or water_factor > 0.3
+	if not touching or _since_hop < Balance.PIRATE_HOP_MIN_GAP:
+		return
+	if state == State.CHASE:
+		_hop_clock += delta
+	if shore or _stuck_time > 0.8 or _hop_clock >= every:
+		hop()
+
+
+## Ett grodhopp: upp och framåt.
+func hop() -> void:
+	_hop_clock = 0.0
+	_since_hop = 0.0
+	_stuck_time = 0.0
+	var fwd := -global_basis.z
+	fwd.y = 0.0
+	apply_central_impulse((Vector3.UP * Balance.PIRATE_HOP_UP + fwd.normalized() * Balance.PIRATE_HOP_FORWARD) * mass)
+	if crew:
+		crew.bump(0.4)
+	hopped.emit()
 
 
 ## Flockens ledare (den första som flyter) – null för ledaren själv och för skepp utan flock.

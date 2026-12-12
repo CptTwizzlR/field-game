@@ -126,7 +126,7 @@ func _rebuild_captain() -> void:
 
 
 ## Var kaptenshatten sitter på djuren (meter upp/ner från Dumplingens knut), Pace 23.
-const HAT_LIFT := {"dumpling": 0.0, "cat": 0.01, "gull": 0.024}
+const HAT_LIFT := {"dumpling": 0.0, "cat": 0.01, "gull": 0.024, "frog": -0.028}
 
 ## Blender-modellen: kroppen (med ansikte), kaptenshatten, smörpaketet och djuren. Materialen
 ## "dough", "fold" och "hat" färgas om per Dumpling, resten behåller sin färg.
