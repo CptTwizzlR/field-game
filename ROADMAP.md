@@ -59,7 +59,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 32** · Pace 10 · Steg 6 – Hamnmeny för skeppet
 - [x] **Next 33** · Pace 10 · Steg 7 – Delarna syns på skeppet
 - [x] **Next 34** · Pace 6 · Steg 1 – Hamnuppgraderingar
-- [ ] **Next 35** · Pace 6 · Steg 2 – Hamnnivå som sparas och syns
+- [x] **Next 35** · Pace 6 · Steg 2 – Hamnnivå som sparas och syns
 - [ ] **Next 36** · Pace 6 · Steg 3 – Första NPC-handlaren
 - [ ] **Next 37** · Pace 6 · Steg 4 – Handel med NPC
 - [ ] **Next 38** · Pace 6 · Steg 5 – Eget sortiment per handlare
@@ -291,7 +291,7 @@ balansen är lätt att justera.*
 **Klart när:** Man kan uppgradera hamnen och då dyker en ny handlare upp som köper/säljer något annat.
 
 - [x] Steg 1 – Hamnuppgraderingar: en egen meny vid dockan där man lägger skatter på hamnen (inte på skeppet)
-- [ ] Steg 2 – Hamnnivå som sparas och syns (t.ex. nivå 1–3)
+- [x] Steg 2 – Hamnnivå som sparas och syns (t.ex. nivå 1–3)
 - [ ] Steg 3 – Första NPC-handlaren låses upp vid hamnnivå 2 och står synligt i hamnen
 - [ ] Steg 4 – Handel med NPC: köp och sälj varor (t.ex. sälj cargo och vrakdelar, köp reservdelar)
 - [ ] Steg 5 – Varje handlare har ett eget sortiment, så nya handlare ger nya möjligheter
@@ -1081,3 +1081,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-12 – Next 32 · Pace 10 steg 6 – Hamnmenyn har fått knappen Skeppet som öppnar skeppsmenyn: alla åtta delar som kort med ikon och nivåprickar (kort man har råd med lyser i guld). Den markerade delen visas under korten med en stapel nu → guldstapel efter nästa nivå och ändringen (t.ex. +12 %), sorterna att byta gratis (däck, segel, skrov) och kostnaden i skatter, plankor och vrakdelar. ✕/Enter/klick uppgraderar. De gamla slumpade uppgraderingarna (Pace 3) är borttagna; sparfilen version 8 gör om gamla uppgraderingar till delarnas nivåer.
 - 2026-12-12 – Next 33 · Pace 10 steg 7 – Delarna syns på spelarens skepp (enkla former tills riktiga modeller finns): sanddäck är breda och sandfärgade, dubbdäck har dubbar, storsegel och stormsegel färgar seglet, platt skrov får flytbrädor och kölskrov en köl, pansret ger järnplåtar längs sidorna, rammen en järnspets i fören, lastrummet lådor på däck, drivlinan mässingskugghjul vid bakhjulen och rodret blir större – allt växer med nivån. Ny fil scripts/ship_part_look.gd. Pace 10 klar.
 - 2026-12-12 – Next 34 · Pace 6 steg 1 – Hamnmenyn har fått knappen Hamnen – bygg ut som öppnar en egen meny: hamnens tre nivåer som brickor (byggda med bock, nästa i guld), kostnaden i skatter från förrådet och knappen Bygg ut hamnen (lyser när man har råd). Nivå 2 kostar 10 skatter och nivå 3 25 (Balance.HARBOR_LEVEL_COST). Nya ikoner: butik och hammare. Nivån sparas i nästa steg.
+- 2026-12-12 – Next 35 · Pace 6 steg 2 – Hamnens nivå sparas (sparfil version 9, migrering 8 → 9 ger nivå 1, exempelfil save_v9.json) och syns i hamnen: nivå 2 ger färgglada vimplar från flaggstången till huset, ett marknadsstånd med randigt tak vid stranden och två lyktor till; nivå 3 ett utkikstorn med flagga och en tvärbrygga längst ut. Det nya växer fram när man bygger ut (inte när ett sparat spel laddas).

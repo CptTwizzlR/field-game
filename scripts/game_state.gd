@@ -15,7 +15,8 @@ signal health_changed(hp: float, max_hp: float)
 signal ship_sunk                       ## Livet tog slut
 signal upgrades_changed
 signal harbor_changed(inside: bool)    ## Spelaren körde in i / ut ur hamnens säkra zon
-signal harbor_level_changed            ## Hamnen byggdes ut (Pace 6)
+signal harbor_level_changed            ## Hamnens nivå ändrades (utbyggd, laddad eller ny omgång), Pace 6
+signal harbor_built                    ## Spelaren byggde just ut hamnen (det nya växer fram)
 signal input_device_changed(gamepad: bool)
 signal message(text: String)           ## Kort meddelande mitt på skärmen
 ## Gräva/fiska: kind = "dig"/"fish"/"" (ingen plats nära), state = "ready"/"stop"/"wrong", progress 0–1
@@ -582,6 +583,8 @@ func buy_harbor_level() -> bool:
 	harbor_level += 1
 	inventory_changed.emit()
 	harbor_level_changed.emit()
+	harbor_built.emit()
+	SaveGame.save(self)  # utbyggnaden sparas direkt (Pace 6 steg 2)
 	return true
 
 

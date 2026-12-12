@@ -16,8 +16,9 @@ class_name SaveGame
 ## delsystem och deras nivåer ("ship_slots"). 4 = Pace 22: uppdragen ("quests").
 ## 5 = Pace 25: tända fyrar. 6 = Pace 25: drömskärvor. 7 = Pace 10 steg 3: vilken sorts
 ## del som sitter på platserna, t.ex. sanddäck ("ship_parts"). 8 = Pace 10 steg 6: de gamla
-## uppgraderingarna ("upgrades") blir delarnas nivåer.
-const VERSION := 8
+## uppgraderingarna ("upgrades") blir delarnas nivåer. 9 = Pace 6 steg 2: hamnens nivå
+## ("harbor_level").
+const VERSION := 9
 const DEFAULT_PATH := "user://save.json"
 ## Version 7 → 8: vilka delar de gamla uppgraderingarna blir.
 const OLD_UPGRADES := {"top_speed": ["drivetrain", "sail"], "acceleration": ["drivetrain", "hull"],
@@ -39,6 +40,7 @@ static func make(game: Node) -> Dictionary:
 		"quests": {"active": game.quests_active.duplicate(true), "done": game.quests_done.duplicate()},
 		"lighthouses": {"lit": game.lighthouses_lit.duplicate()},
 		"dream_shards": game.dream_shards,
+		"harbor_level": game.harbor_level,
 	}
 
 
@@ -124,6 +126,9 @@ static func _migrate_from(version: int, data: Dictionary) -> Dictionary:
 			data.ship_slots = slots
 			data.erase("upgrades")
 			return data
+		8:  # Pace 6 steg 2: hamnen är inte utbyggd än
+			data.harbor_level = 1
+			return data
 		6:  # Pace 10 steg 3: standardsorten på alla platser
 			data.ship_parts = GameData.default_ship_parts()
 			return data
@@ -170,3 +175,5 @@ static func apply(game: Node, data: Dictionary) -> void:
 			game.lighthouses_lit.append(str(id))
 	game.hp = game.max_hp()  # pansrets nivå kan ge mer liv
 	game.dream_shards = clampi(int(data.get("dream_shards", 0)), 0, Balance.DREAM_SHARD_COUNT)
+	game.harbor_level = clampi(int(data.get("harbor_level", 1)), 1, Balance.HARBOR_MAX_LEVEL)
+	game.harbor_level_changed.emit()

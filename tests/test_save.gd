@@ -92,6 +92,10 @@ func _run() -> void:
 	check("Version 7 → 8: gamla uppgraderingar blir delarnas nivåer (%s)" % str(s7),
 			int(s7.drivetrain) == 3 and int(s7.sail) == 3 and int(s7.hull) == 2 and int(s7.cargo_hold) == 3
 			and int(s7.rudder) == 1 and not v7.has("upgrades"))
+	var v8 := SaveGame.load_migrated("res://tests/saves/save_v8.json")
+	check("Version 8 → 9: hamnen på nivå 1", int(v8.get("harbor_level", 0)) == 1)
+	SaveGame.path = "res://tests/saves/save_v9.json"
+	check("Version 9 laddar hamnens nivå 2", game.load_save() and game.harbor_level == 2)
 	SaveGame.path = "res://tests/saves/save_v8.json"
 	check("Version 8 laddar delarna (pansar 2 = mer liv)", game.load_save() and game.ship_slots.armor == 2
 			and game.hp == game.max_hp() and game.max_hp() > Balance.MAX_HP)

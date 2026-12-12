@@ -5,6 +5,8 @@ extends Node3D
 ## Zonen är också en säker zon: inga fiender följer efter och man tar ingen skada.
 ## Med ✕ / F öppnas hamnmenyn med uppgraderingar (se harbor_menu.gd).
 ## Placera noden vid strandlinjen; -Z pekar ut mot havet.
+## Hamnens nivå syns (Pace 6 steg 2): nivå 2 ger vimplar, ett marknadsskjul och fler lyktor,
+## nivå 3 ett utkikstorn och en längre brygga.
 
 @export var zone_radius := 6.0
 ## Dumplingskala: brygga, hus och flagga byggs i den här skalan, så att en
@@ -14,6 +16,12 @@ const MODEL_SCALE := 0.4
 var _model: Node3D
 
 var _ring_mat: StandardMaterial3D
+var _level_root: Node3D      ## Det som byggts till för hamnens nivå (byggs om när den ändras)
+var _shown_level := 0
+var _new_parts: Array[Node3D] = []   ## Det som tillkom på senaste nivån
+var _level_counts := {}             ## nivå -> antal delar i _level_root
+var _wood: Material
+var _dark_wood: Material
 
 
 func _ready() -> void:
@@ -44,6 +52,11 @@ func _ready() -> void:
 	_add_box(Vector3(1.8, 1.1, 0.05), Vector3(-5.05, 7.3, 2.0), _mat(Color(0.9, 0.85, 0.75)))
 
 	_add_cozy_details(wood, dark_wood)
+	_wood = wood
+	_dark_wood = dark_wood
+	_build_level()
+	Game.harbor_level_changed.connect(_build_level)
+	Game.harbor_built.connect(_grow)
 
 	# Inlämningszon: genomskinlig ring på marken + skylt
 	var ring := CylinderMesh.new()
@@ -103,6 +116,96 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		Game.set_in_harbor(false)
+
+
+## Bygger det som hör till hamnens nivå.
+func _build_level() -> void:
+	_new_parts.clear()
+	var before := _shown_level
+	_shown_level = Game.harbor_level
+	if _level_root:
+		_level_root.queue_free()
+	_level_root = Node3D.new()
+	_model.add_child(_level_root)
+	var parent := _model
+	_model = _level_root  # _add_box och de andra lägger i _model
+	if Game.harbor_level >= 2:
+		_add_level_2()
+	if Game.harbor_level >= 3:
+		_add_level_3()
+	_model = parent
+	# Det som tillkom på den senaste nivån (växer fram om hamnen just byggdes ut)
+	if before > 0 and _shown_level > before:
+		var count := _level_root.get_child_count()
+		_new_parts.assign(_level_root.get_children().slice(_level_counts.get(_shown_level - 1, 0), count))
+	_level_counts[_shown_level] = _level_root.get_child_count()
+
+
+## Hamnen byggdes just ut: det nya växer fram.
+func _grow() -> void:
+	for child: Node3D in _new_parts:
+		var size := child.scale
+		child.scale = Vector3.ONE * 0.01
+		child.create_tween().tween_property(child, "scale", size, 0.5) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_new_parts.clear()
+
+
+## Nivå 2: vimplar från flaggstången till huset, ett marknadsskjul med randigt tak och två
+## lyktor till.
+func _add_level_2() -> void:
+	var colors := [Color(0.95, 0.75, 0.3), Color(0.55, 0.78, 0.95), Color(0.95, 0.55, 0.55), Color(0.65, 0.85, 0.55)]
+	var a := Vector3(-6.0, 7.6, 2.0)
+	var b := Vector3(-12.6, 4.6, 6.0)
+	for i in 9:
+		var t := (i + 0.5) / 9.0
+		var p := a.lerp(b, t) + Vector3.DOWN * sin(PI * t) * 0.9
+		_add_box(Vector3(0.5, 0.6, 0.05), p, _mat(colors[i % colors.size()]))
+	# Marknadsskjulet: fyra stolpar, ett disktak i ränder och en disk
+	var c := Vector3(-16.5, 0.0, -1.0)
+	for x in [-1.6, 1.6]:
+		for z in [-1.2, 1.2]:
+			_add_box(Vector3(0.25, 3.0, 0.25), c + Vector3(x, 1.5, z), _dark_wood)
+	for i in 6:
+		var stripe := _mat(Color(0.95, 0.92, 0.85) if i % 2 == 0 else Color(0.85, 0.35, 0.3))
+		_add_box(Vector3(0.6, 0.15, 3.0), c + Vector3(-1.5 + i * 0.6, 3.1, 0), stripe)
+	_add_box(Vector3(3.4, 1.1, 0.8), c + Vector3(0, 0.55, -1.0), _wood)
+	# Två lyktor till längs stranden
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.8, 0.45)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.72, 0.35)
+	glow.emission_energy_multiplier = 1.6
+	for p in [Vector3(-18.5, 0.0, 2.5), Vector3(15.0, 0.0, 3.5)]:
+		_add_box(Vector3(0.22, 2.4, 0.22), p + Vector3(0, 1.2, 0), _dark_wood)
+		_add_box(Vector3(0.55, 0.6, 0.55), p + Vector3(0, 2.05, 0), glow)
+
+
+## Nivå 3: ett utkikstorn med flagga bakom huset och en tvärbrygga längst ut.
+func _add_level_3() -> void:
+	var c := Vector3(-16.0, 0.0, 10.0)
+	for x in [-1.2, 1.2]:
+		for z in [-1.2, 1.2]:
+			_add_box(Vector3(0.3, 7.0, 0.3), c + Vector3(x, 3.5, z), _dark_wood)
+	_add_box(Vector3(3.2, 0.3, 3.2), c + Vector3(0, 7.0, 0), _wood)
+	for side in [-1.0, 1.0]:  # räcke
+		_add_box(Vector3(3.2, 0.6, 0.15), c + Vector3(0, 7.45, side * 1.55), _dark_wood)
+		_add_box(Vector3(0.15, 0.6, 3.2), c + Vector3(side * 1.55, 7.45, 0), _dark_wood)
+	var roof := PrismMesh.new()
+	roof.size = Vector3(3.8, 1.4, 3.8)
+	roof.material = _mat(Color(0.55, 0.2, 0.15))
+	var roof_node := MeshInstance3D.new()
+	roof_node.mesh = roof
+	roof_node.position = c + Vector3(0, 9.4, 0)
+	_model.add_child(roof_node)
+	for x in [-1.4, 1.4]:
+		_add_box(Vector3(0.2, 1.8, 0.2), c + Vector3(x, 8.0, 0), _dark_wood)
+	_add_box(Vector3(0.12, 3.0, 0.12), c + Vector3(0, 11.2, 0), _dark_wood)
+	_add_box(Vector3(1.4, 0.8, 0.05), c + Vector3(0.75, 12.2, 0), _mat(Color(0.95, 0.75, 0.3)))
+	# Tvärbrygga längst ut på bryggan
+	_add_box(Vector3(10.0, 0.25, 3.0), Vector3(9.0, 0.6, -15.5), _wood)
+	for x in [5.0, 13.0]:
+		_add_box(Vector3(0.35, 4.5, 0.35), Vector3(x, -1.5, -15.5), _dark_wood)
 
 
 ## Det som gör hamnen hemtrevlig (Pace 20 steg 3): lyktor som lyser varmt, tunnor och
