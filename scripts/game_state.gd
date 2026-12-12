@@ -588,6 +588,51 @@ func buy_harbor_level() -> bool:
 	return true
 
 
+# --- Handel med handlarna i hamnen (Pace 6 steg 4) --------------------------
+
+## Hur många man har av en sak: cargo och skatter i förrådet, material ombord.
+func owned(kind: String) -> int:
+	if materials.has(kind):
+		return materials[kind]
+	return storage.get(kind, 0)
+
+
+func can_sell(kind: String) -> bool:
+	return Balance.TRADE_SELL_PRICE.has(kind) and owned(kind) > 0
+
+
+func can_buy(kind: String) -> bool:
+	return Balance.TRADE_BUY_PRICE.has(kind) and storage.treasure >= Balance.TRADE_BUY_PRICE[kind]
+
+
+## Säljer en sak till en handlare för skatter. false om man inte har någon.
+func sell(kind: String) -> bool:
+	if not can_sell(kind):
+		return false
+	if materials.has(kind):
+		materials[kind] -= 1
+	else:
+		storage[kind] -= 1
+	storage.treasure += Balance.TRADE_SELL_PRICE[kind]
+	inventory_changed.emit()
+	SaveGame.save(self)
+	return true
+
+
+## Köper en sak av en handlare för skatter. false om skatterna inte räcker.
+func buy(kind: String) -> bool:
+	if not can_buy(kind):
+		return false
+	storage.treasure -= Balance.TRADE_BUY_PRICE[kind]
+	if materials.has(kind):
+		materials[kind] += 1
+	else:
+		storage[kind] = storage.get(kind, 0) + 1
+	inventory_changed.emit()
+	SaveGame.save(self)
+	return true
+
+
 # --- Styrning: tangentbord eller handkontroll -------------------------------
 
 func _input(event: InputEvent) -> void:

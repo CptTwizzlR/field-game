@@ -12,6 +12,7 @@ extends CanvasLayer
 ## - Pausmeny (Options / Esc / P) som går att styra med styrkors/spak och ✕/◯.
 
 const HarborMenuScript := preload("res://scripts/harbor_menu.gd")
+const TradeMenuScript := preload("res://scripts/trade_menu.gd")
 const MinimapScript := preload("res://scripts/minimap.gd")
 const BigMapScript := preload("res://scripts/big_map.gd")
 const CompassScript := preload("res://scripts/compass.gd")
@@ -78,6 +79,7 @@ var _resume_button: Button
 var _new_game_button: Button
 var _new_game_armed := false  ## Första trycket på "Ny omgång" frågar, det andra startar
 var _harbor_menu: Control
+var _trade_menu: Control       ## Handel med en handlare i hamnen (Pace 6 steg 4)
 
 
 func _ready() -> void:
@@ -95,6 +97,9 @@ func _ready() -> void:
 	_harbor_menu = Control.new()
 	_harbor_menu.set_script(HarborMenuScript)
 	add_child(_harbor_menu)
+	_trade_menu = TradeMenuScript.new()
+	add_child(_trade_menu)
+	_trade_menu.closed.connect(_update_prompt)
 	_build_big_map()
 	_logbook = LogbookScript.new()
 	add_child(_logbook)
@@ -151,7 +156,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _harbor_menu.is_open() or _big_map.is_open() or _logbook.is_open() or _dream.is_playing():
+	if _harbor_menu.is_open() or _trade_menu.is_open() or _big_map.is_open() or _logbook.is_open() or _dream.is_playing():
 		return  # menyn/kartan/loggboken sköter sig själv
 	if event.is_action_pressed("logbook") and not get_tree().paused:
 		open_logbook()
@@ -173,6 +178,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _quests().talk():
 			UiTheme.bounce(_center, 0.08)
 		get_viewport().set_input_as_handled()
+	elif not get_tree().paused and event.is_action_pressed("interact") and _traders() and _traders().near_trader:
+		# Handlare (Pace 6 steg 4): handla
+		_center.hide_prompt()
+		_trade_menu.open(_traders().near_data())
+		get_viewport().set_input_as_handled()
 	elif not get_tree().paused and event.is_action_pressed("interact") and Game.player_in_harbor:
 		_center.hide_prompt()
 		_learned.harbor += 1
@@ -183,7 +193,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_process_minimap()
 	_process_status(delta)
-	if not _harbor_menu.is_open() and not _pause_root.visible:
+	if not _harbor_menu.is_open() and not _trade_menu.is_open() and not _pause_root.visible:
 		_update_prompt()
 
 
@@ -456,6 +466,10 @@ func _lighthouses() -> Node:
 	return get_tree().get_first_node_in_group("lighthouses") if is_inside_tree() else null
 
 
+func _traders() -> Node:
+	return get_tree().get_first_node_in_group("traders") if is_inside_tree() else null
+
+
 func _quests() -> Node:
 	return get_tree().get_first_node_in_group("quests") if is_inside_tree() else null
 
@@ -512,6 +526,12 @@ func _update_prompt() -> void:
 		key = "giver/%s/%s" % [q.id, Game.using_gamepad]
 		_center.show_prompt(key, _interact_glyph(), "", q.title)
 		anchor = giver.global_position + Vector3.UP * 0.8
+	elif _traders() and _traders().near_trader:
+		# Handlare: knappen, handlarens namn och butiksikonen ovanför Dumplingen
+		var t: Node3D = _traders().near_trader
+		key = "trader/%s/%s" % [t.get_meta("trader"), Game.using_gamepad]
+		_center.show_prompt(key, _interact_glyph(), "", _traders().near_data().name)
+		anchor = t.global_position + Vector3.UP * 0.8
 	elif Game.player_in_harbor:
 		key = "harbor/%s" % Game.using_gamepad
 		_center.show_prompt(key, _interact_glyph(), "", "Öppna hamnen")

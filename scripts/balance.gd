@@ -94,6 +94,11 @@ const SHIP_SLOT_COST_WRECK := [0, 1, 3]
 
 const HARBOR_MAX_LEVEL := 3            ## Hamnens nivåer 1–3
 const HARBOR_LEVEL_COST := [10, 25]    ## Skatter för att bygga ut till nivå 2 och 3
+const TRADER_REACH := 4.0              ## Så nära (m) handlaren man måste köra för att handla
+## Skatter man får när man säljer en sak till en handlare (Pace 6 steg 4)
+const TRADE_SELL_PRICE := {"barrel": 2, "crate": 2, "sack": 1, "wreck": 1, "plank": 1}
+## Skatter en sak kostar att köpa av en handlare
+const TRADE_BUY_PRICE := {"plank": 2, "wreck": 3, "dimglass": 5}
 
 ## Värdena för varje del på nivå 1–4 (Pace 10 steg 2) – index 0 = nivå 1.
 ## Fartvärden är gånger grundvärdet (1.0 = skeppet som det är från början). Liv, skada och

@@ -6,10 +6,13 @@ extends Node3D
 const DumplingScript := preload("res://scripts/dumpling_crew.gd")
 
 var harbor: Node3D        ## Hamnen (harbor.gd) – för hamnmodellens skala
+var near_trader: Node3D = null   ## Handlaren man står vid (kan handla med ✕ / F), eller null
 var _traders := {}        ## id -> Dumplingens nod
+var _check := 0.0
 
 
 func _ready() -> void:
+	add_to_group("traders")
 	Game.harbor_level_changed.connect(_sync)
 	_sync.call_deferred()
 
@@ -23,6 +26,27 @@ func _sync() -> void:
 		elif not unlocked and _traders.has(t.id):
 			_traders[t.id].queue_free()
 			_traders.erase(t.id)
+
+
+## Vilken handlare man står vid (kollas några gånger i sekunden).
+func _process(delta: float) -> void:
+	_check -= delta
+	if _check > 0.0:
+		return
+	_check = 0.2
+	var ship := get_tree().get_first_node_in_group("player") as Node3D
+	near_trader = null
+	if ship == null:
+		return
+	var here := Vector2(ship.global_position.x, ship.global_position.z)
+	for t: Node3D in _traders.values():
+		if here.distance_to(Vector2(t.global_position.x, t.global_position.z)) < Balance.TRADER_REACH:
+			near_trader = t
+
+
+## Data för handlaren man står vid, eller null.
+func near_data() -> TraderData:
+	return GameData.trader(near_trader.get_meta("trader")) if near_trader else null
 
 
 ## Handlarens Dumpling, eller null.

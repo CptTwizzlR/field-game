@@ -9,4 +9,6 @@ name = "Vrakhandlaren"
 color = Color(0.55, 0.78, 0.95, 1)
 unlock_level = 2
 stand = Vector3(-16.5, 0, 3.6)
+buys = Array[String](["barrel", "crate", "sack", "wreck"])
+sells = Array[String](["plank"])
 order = 1
