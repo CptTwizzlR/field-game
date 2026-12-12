@@ -24,6 +24,8 @@ signal sunk(enemy: RigidBody3D)
 @export var sleep_distance := 350.0  ## Längre bort än så från spelaren pausas fienden
 
 var difficulty := 0.0  ## 0 = lätt, 1 = svår
+var kind := "raider"   ## Piratsort (Pace 23): id i data/enemies/
+var _kind := Balance.pirate_kind("raider")  ## Sortens värden (Balance.PIRATE_KINDS)
 var leaving := false   ## Jägare som vänt om (Pace 21 steg 5): seglar bort och försvinner
 var patrol_seed := 0    ## Frö för patrullvägarna (sätts från världsfröet, se SeededRandom)
 var _patrol_rng := RandomNumberGenerator.new()
@@ -64,6 +66,13 @@ func set_type(id: String) -> void:
 	sail_color = type.sail_color
 	hull_color = type.hull_color
 	butter_crew = type.crew == "butter"
+	crew_kind = type.crew
+	crew_colors = type.crew_colors
+	if type.pirate:
+		kind = id
+		_kind = Balance.pirate_kind(id)
+		size_mult = _kind.size
+		set_meta("pirate_kind", id)
 	if type.faction != "":
 		set_meta("faction", type.faction)
 		set_meta("faction_color", type.sail_color)  # minikartan visar dem i faktionens färg
@@ -72,15 +81,17 @@ func set_type(id: String) -> void:
 ## Ställer in hur svår fienden är (0 = lätt, 1 = svår). Anropas innan den läggs i världen.
 func set_difficulty(d: float) -> void:
 	difficulty = d
-	max_hp = Balance.by_difficulty(Balance.ENEMY_HP, d)
+	max_hp = Balance.by_difficulty(Balance.ENEMY_HP, d) * _kind.hp
 	contact_dps = Balance.by_difficulty(Balance.ENEMY_CONTACT_DPS, d)
 	detect_range = Balance.by_difficulty(Balance.ENEMY_DETECT_RANGE, d)
 	give_up_range = detect_range + Balance.ENEMY_GIVE_UP_EXTRA
-	var speed := Balance.by_difficulty(Balance.ENEMY_SPEED_MULT, d)
+	var speed: float = Balance.by_difficulty(Balance.ENEMY_SPEED_MULT, d) * _kind.speed
 	land_max_speed *= speed
 	water_max_speed *= speed
 	land_engine_force *= speed
 	water_engine_force *= speed
+	land_turn_rate *= _kind.turn
+	water_turn_rate *= _kind.turn
 
 
 func _ready() -> void:

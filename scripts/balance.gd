@@ -207,6 +207,20 @@ const ENEMY_DETECT_RANGE := Vector2(28.0, 45.0)  ## Börjar jaga inom det här a
 const ENEMY_GIVE_UP_EXTRA := 25.0                ## Ger upp så här mycket längre bort än den upptäcker
 const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 
+## Piratsorterna (Pace 23, data/enemies/ med pirate = true): gånger värdena ovan.
+## hp = liv, speed = fart, turn = svängar, size = skeppets storlek, flock = skepp per grupp.
+const PIRATE_KINDS := {
+	"raider": {"hp": 1.0, "speed": 1.0, "turn": 1.0, "size": 1.0, "flock": 1},   # Dumplings: allround
+	"cat": {"hp": 0.75, "speed": 1.2, "turn": 1.6, "size": 0.95, "flock": 1},    # Katter: snabba och smidiga
+	"gull": {"hp": 0.45, "speed": 1.1, "turn": 1.3, "size": 0.7, "flock": 3},    # Måsar: små, i flock
+	"frog": {"hp": 1.7, "speed": 0.75, "turn": 0.8, "size": 1.1, "flock": 1},    # Grodor: långsamma men tåliga
+}
+
+
+## Värdena för en piratsort (okända sorter = Dumplings).
+static func pirate_kind(id: String) -> Dictionary:
+	return PIRATE_KINDS.get(id, PIRATE_KINDS.raider)
+
 
 # --- Uppdrag (Pace 22) --------------------------------------------------------
 ## Uppdragen själva (typ, mål, belöning) ligger i data/quests/.

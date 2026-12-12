@@ -63,6 +63,8 @@ const PIRATE_VIEW_DISTANCE := WorldScale.DETAIL_DISTANCE  ## Ritas bara nära ka
 var pirate := false        ## true = besättning på ett fiendeskepp
 var pirate_palette := 0    ## Vilken färgsättning (index i PIRATE_PALETTES, räknas runt)
 var butter := false        ## Smörpaket i stället för Dumplings (Smörets skepp, Pace 25)
+var kind := "dumpling"     ## Piratsortens besättning: dumpling, cat, gull eller frog (Pace 23)
+var kind_colors: Array[Color] = []  ## Sortens färger (från data/enemies/), tomt = PIRATE_PALETTES
 
 ## Varje Dumpling: roll, plats på däck (m), riktning (rad), degfärg, storlek (1 = vanlig)
 ## och ev. kaptenshatt. Färg och storlek är bara utseende (Pace 19 steg 3).

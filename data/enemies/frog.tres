@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyTypeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_type_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "frog"
+name = "Grodor"
+sail_color = Color(0.42, 0.66, 0.32, 1)
+hull_color = Color(0.3, 0.3, 0.22, 1)
+crew = "frog"
+pirate = true
+behavior = "tough"
+crew_colors = Array[Color]([Color(0.45, 0.75, 0.35, 1), Color(0.62, 0.8, 0.3, 1), Color(0.35, 0.6, 0.45, 1)])
+order = 4

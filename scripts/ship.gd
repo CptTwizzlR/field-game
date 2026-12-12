@@ -104,6 +104,9 @@ var _key_charge := {-1: 0.0, 1: 0.0}        # hur långt Q/E-siktet har vuxit (0
 var crew: Node3D  ## Dumplings-besättningen på däck
 var crew_palette := 0  ## Vilken piratfärgsättning besättningen får (bara fiender)
 var butter_crew := false  ## Smörpaket i stället för Dumplings (Smörets skepp, Pace 25)
+var crew_kind := "dumpling"  ## Besättningens sort: dumpling, cat, gull eller frog (Pace 23)
+var crew_colors: Array[Color] = []  ## Besättningens färger (tomt = piraternas vanliga)
+var size_mult := 1.0  ## Skeppets storlek gånger det vanliga (piratsorter, Pace 23)
 @export_group("Bredsida")
 @export var broadside_cooldown := Balance.BROADSIDE_COOLDOWN  ## Sekunder mellan två salvor per sida
 @export var cannonball_speed := Balance.CANNONBALL_SPEED
@@ -171,6 +174,9 @@ func _ready() -> void:
 	crew.pirate = not is_player
 	crew.pirate_palette = crew_palette
 	crew.butter = butter_crew
+	crew.kind = crew_kind
+	crew.kind_colors = crew_colors
+	crew.scale = Vector3.ONE * size_mult  # besättningen står i riktiga mått – följ skeppets storlek
 	add_child(crew)
 
 
@@ -183,7 +189,7 @@ func _part_scale() -> float:
 ## körkänslan blir densamma oavsett storlek: samma massa och fart, men fjädring,
 ## flytkraft och svängkraft anpassas efter de nya måtten.
 func _apply_ship_scale() -> void:
-	_s = WorldScale.SHIP_SCALE
+	_s = WorldScale.SHIP_SCALE * size_mult
 	_wheel_mounts.clear()
 	_float_points.clear()
 	for m: Vector3 in WHEEL_MOUNTS:

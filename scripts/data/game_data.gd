@@ -47,6 +47,11 @@ static func enemy_type(id: String) -> EnemyTypeData:
 	return find("enemies", id)
 
 
+## Piratsorterna (Pace 23): fiendetyperna med pirate = true – Dumplings, Katter, Måsar, Grodor.
+static func pirate_kinds() -> Array:
+	return all("enemies").filter(func(t: EnemyTypeData) -> bool: return t.pirate)
+
+
 static func factions() -> Array:
 	return all("factions")
 

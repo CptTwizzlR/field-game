@@ -44,6 +44,20 @@ func _initialize() -> void:
 			and GameData.item_ids("cargo") == ["barrel", "crate", "sack"] and GameData.item_ids("material") == ["plank", "wreck", "dimglass"])
 	check("Svenska namn från datafilerna", GameState.describe("crate", 2) == "2 lådor" and GameState.describe("plank", 1) == "1 planka")
 	check("Fiendetypen \"raider\" finns", GameData.enemy_type("raider") != null)
+	# Pace 23 steg 1: fyra piratsorter som data, värdena i balansfilen
+	var kinds := GameData.pirate_kinds()
+	var kind_ids := kinds.map(func(k): return k.id)
+	check("Fyra piratsorter: %s" % ", ".join(kind_ids), kind_ids == ["raider", "cat", "gull", "frog"])
+	var has_values := true
+	for k in kind_ids:
+		has_values = has_values and Balance.PIRATE_KINDS.has(k) and Balance.PIRATE_KINDS[k].has_all(["hp", "speed", "turn", "size", "flock"])
+	check("Varje sort har värden i balansfilen", has_values)
+	check("Dumplings är som förut (allt 1)", Balance.PIRATE_KINDS.raider.values().all(func(v): return is_equal_approx(float(v), 1.0)))
+	check("Olika beteenden", kinds.map(func(k): return k.behavior) == ["allround", "fast", "flock", "tough"])
+	check("Katter snabbast, grodor tåligast, måsar minst och i flock",
+			Balance.PIRATE_KINDS.cat.speed > 1.0 and Balance.PIRATE_KINDS.frog.hp > 1.0
+			and Balance.PIRATE_KINDS.gull.size < 1.0 and Balance.PIRATE_KINDS.gull.flock > 1)
+	check("Smörskeppet är ingen piratsort", not GameData.enemy_type("smor").pirate)
 	var factions := GameData.factions()
 	var colors := factions.map(func(f): return f.id)
 	check("Fyra Factions: %s" % ", ".join(colors), factions.size() == 4)
