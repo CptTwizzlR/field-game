@@ -1,10 +1,11 @@
 # Dumplings-besättningen (Pace 5 steg 2).
 # Bygg om: blender -b --python tools/blender/dumpling.py -- assets/models [--preview mapp]
 #
-# Tre objekt i riktiga mått (meter, en Dumpling är ca 15 cm bred och 13 cm hög):
+# Objekt i riktiga mått (meter, en Dumpling är ca 15 cm bred och 13 cm hög):
 #   dumpling – bao-kroppen med veck som vrider sig upp mot en knut, och ansiktet framtill
 #   hat      – kaptenens trekantshatt (sitter på knuten, samma origo som kroppen)
 #   butter   – ett smörpaket med pappersomslag (Smörets besättning, Pace 25)
+#   cat      – Katternas besättning (Pace 23): päls, spetsiga öron, morrhår och svans
 # Ansiktet tittar framåt (+Y i Blender = -Z i Godot). Materialnamnen läses av
 # scripts/dumpling_crew.gd: "dough", "fold" och "hat" färgas om per Dumpling.
 import math
@@ -32,6 +33,10 @@ M = {
     "butter": material("butter", (0.98, 0.88, 0.45), rough=0.5),
     "paper": material("paper", (0.97, 0.95, 0.9), rough=0.9),
     "ink": material("ink", (0.36, 0.52, 0.82), rough=0.9),          # blå rand på smörpappret
+    # Piratsorternas djur (Pace 23): pälsen/fjädrarna/skinnet heter "dough"/"fold" och färgas om
+    "muzzle": material("muzzle", (0.98, 0.96, 0.92), rough=0.9),    # kattens vita nos och mage
+    "pink": material("pink", (0.98, 0.6, 0.66), rough=0.7),         # kattens nos och innerörat
+    "whisker": material("whisker", (0.25, 0.22, 0.22), rough=0.6),
 }
 
 
@@ -200,9 +205,114 @@ def build_butter():
                       smooth_angle=40.0)
 
 
+# --- Piratsorternas djur (Pace 23) ------------------------------------------------
+# Samma storlek och stil som Dumplings: runda, mjuka kroppar med blanka ögon. Pälsen,
+# fjädrarna och skinnet heter "dough" (och "fold" för det lite mörkare) så att spelet kan
+# färga om dem efter sortens färger i data/enemies/.
+
+def round_body(bm, profile, mat=0, segs=32, squash_y=1.0):
+    """En slät, rund kropp: profilen (radie, höjd) snurras runt höjdaxeln."""
+    rings = []
+    for (r, z) in profile[1:-1]:
+        ring = []
+        for i in range(segs):
+            a = 2.0 * math.pi * i / segs
+            ring.append(bm.verts.new((r * math.cos(a), r * math.sin(a) * squash_y, z)))
+        rings.append(ring)
+    bottom = bm.verts.new((0, 0, profile[0][1]))
+    top = bm.verts.new((0, 0, profile[-1][1]))
+    for i in range(segs):
+        j = (i + 1) % segs
+        bm.faces.new((bottom, rings[0][j], rings[0][i])).material_index = mat
+        for n in range(len(rings) - 1):
+            bm.faces.new((rings[n][i], rings[n][j], rings[n + 1][j], rings[n + 1][i])).material_index = mat
+        bm.faces.new((rings[-1][i], rings[-1][j], top)).material_index = mat
+
+
+def profile_surface(profile, x, z, squash_y=1.0):
+    """Framsidan (+Y) av en rund kropp vid sidled x och höjd z."""
+    for (r0, z0), (r1, z1) in zip(profile, profile[1:]):
+        if z0 <= z <= z1 or z1 <= z <= z0:
+            t = 0.0 if z1 == z0 else (z - z0) / (z1 - z0)
+            r = r0 + (r1 - r0) * t
+            return Vector((x, math.sqrt(max(r * r - x * x, 0.0)) * squash_y, z))
+    return Vector((x, 0.0, z))
+
+
+def shiny_eye(bm, p, n, r, eye_mat, shine_mat, scale=(0.85, 0.45, 1.25)):
+    """Ett blankt öga på ytan i punkten p (normal n) med en vit glans."""
+    eye = sphere(bm, (0, 0, 0), r, mat=eye_mat, scale=scale, segs=10, rings=6)
+    place(eye, Matrix.Translation(p - n * 0.0015) @ Matrix.Rotation(math.atan2(n.x, n.y), 4, "Z").inverted())
+    sphere(bm, p + n * (r * 0.4) + Vector((-r * 0.35, 0, r * 0.45)), r * 0.3, mat=shine_mat, segs=6, rings=4)
+
+
+def tube(bm, points, r0, r1, mat, segs=7):
+    """Ett rör längs punkterna som smalnar av från r0 till r1 (svansar, morrhår)."""
+    n = len(points) - 1
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        ra = r0 + (r1 - r0) * i / n
+        rb = r0 + (r1 - r0) * (i + 1) / n
+        cylinder(bm, a, b, ra, rb, segs=segs, mat=mat, cap=False)
+        sphere(bm, b, rb, mat=mat, segs=segs, rings=4)
+
+
+CAT_PROFILE = smooth_profile([(0.0, 0.0), (0.052, 0.001), (0.07, 0.014), (0.076, 0.04), (0.072, 0.07),
+                              (0.06, 0.094), (0.04, 0.11), (0.018, 0.118), (0.0, 0.12)], steps=3)
+
+
+def build_cat():
+    """Katten: rund päls (dough), spetsiga öron, vit nos med rosa nos-tipp, morrhår och en
+    svans som ringlar upp bakom. Ränder (fold) i pannan."""
+    bm = bmesh.new()
+    round_body(bm, CAT_PROFILE, mat=0)
+    # Öron: små pyramider med rosa insida
+    for s in (-1, 1):
+        base = Vector((0.036 * s, 0.006, 0.1))
+        tip = Vector((0.05 * s, 0.004, 0.145))
+        cylinder(bm, base, tip, 0.021, 0.002, segs=4, mat=0)
+        cylinder(bm, base + Vector((0, 0.012, 0.003)), tip + Vector((-0.002 * s, 0.006, -0.008)), 0.012, 0.001, segs=4, mat=4)
+    # Ränder i pannan
+    for i, x in enumerate((-0.012, 0.0, 0.012)):
+        p = profile_surface(CAT_PROFILE, x, 0.098)
+        sphere(bm, p + Vector((0, -0.004, 0.002)), 0.005, mat=1, scale=(0.6, 0.6, 2.2 - 0.6 * abs(i - 1)), segs=8, rings=5)
+    # Ögon
+    for x in (-0.026, 0.026):
+        p = profile_surface(CAT_PROFILE, x, 0.072)
+        shiny_eye(bm, p, Vector((p.x, p.y, 0)).normalized(), 0.0095, 2, 3)
+    # Vit nos (lite utstickande) med rosa nos-tipp och en liten mun
+    muzzle_p = profile_surface(CAT_PROFILE, 0.0, 0.05)
+    for s in (-1, 1):
+        sphere(bm, muzzle_p + Vector((0.011 * s, -0.004, 0)), 0.014, mat=5, scale=(1.0, 0.7, 0.8), segs=10, rings=6)
+    sphere(bm, muzzle_p + Vector((0, 0.008, 0.009)), 0.0055, mat=4, scale=(1.2, 0.8, 0.8), segs=8, rings=5)
+    for s in (-1, 1):
+        a = muzzle_p + Vector((0, 0.0085, 0.002))
+        b = muzzle_p + Vector((0.006 * s, 0.0075, -0.002))
+        cylinder(bm, a, b, 0.0014, 0.0014, segs=5, mat=6, cap=False)
+    # Morrhår: tre åt varje håll
+    for s in (-1, 1):
+        for k, dz in enumerate((0.004, 0.0, -0.004)):
+            a = muzzle_p + Vector((0.018 * s, 0.002, dz))
+            b = a + Vector((0.03 * s, -0.004, dz * 2.0 + 0.002 * (1 - k)))
+            cylinder(bm, a, b, 0.0008, 0.0005, segs=4, mat=6, cap=False)
+    # Vit mage
+    belly = profile_surface(CAT_PROFILE, 0.0, 0.022)
+    sphere(bm, belly + Vector((0, -0.012, 0)), 0.03, mat=5, scale=(1.0, 0.45, 0.8), segs=12, rings=7)
+    # Svansen ringlar upp bakom (-Y)
+    tail = []
+    for i in range(9):
+        t = i / 8.0
+        tail.append(Vector((0.03 * math.sin(t * 2.6), -0.065 - 0.035 * t, 0.015 + 0.095 * t + 0.01 * math.sin(t * 6.0))))
+    tube(bm, tail[:7], 0.011, 0.009, 0)
+    tube(bm, tail[6:], 0.009, 0.006, 1)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    return new_object("cat", bm, [M["dough"], M["fold"], M["eye"], M["shine"], M["pink"], M["muzzle"], M["whisker"]],
+                      smooth_angle=60.0)
+
+
 dumpling = build_dumpling()
 hat = build_hat()
 butter = build_butter()
+cat = build_cat()
 
 out = out_dir()
 export_glb(os.path.join(out, "dumpling.glb"))
@@ -211,9 +321,6 @@ if "--preview" in sys.argv:
     prev = sys.argv[sys.argv.index("--preview") + 1]
     os.makedirs(prev, exist_ok=True)
     butter.location.x = 0.2
-    dumpling2 = dumpling.copy()
-    dumpling2.location.x = -0.2
-    bpy = __import__("bpy")
-    bpy.context.scene.collection.objects.link(dumpling2)
-    render_preview(os.path.join(prev, "dumpling.png"), target=(0, 0, 0.07), dist=0.75,
+    cat.location.x = -0.2
+    render_preview(os.path.join(prev, "dumpling.png"), target=(0, 0, 0.07), dist=0.9,
                    angles=((20, 15), (160, 25), (90, 5), (0, 70)), size=(800, 500))

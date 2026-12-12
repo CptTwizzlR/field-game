@@ -103,8 +103,12 @@ func _ready() -> void:
 func _with_captain(info: Dictionary, index: int) -> Dictionary:
 	if pirate:
 		var merged := info.duplicate()
-		var palette: Array = PIRATE_PALETTES[absi(pirate_palette) % PIRATE_PALETTES.size()]
-		merged.dough = palette[index]
+		if not kind_colors.is_empty():
+			# Piratsortens egna färger (data/enemies/), olika för varje på däck
+			merged.dough = kind_colors[(absi(pirate_palette) + index) % kind_colors.size()]
+		else:
+			var palette: Array = PIRATE_PALETTES[absi(pirate_palette) % PIRATE_PALETTES.size()]
+			merged.dough = palette[index]
 		merged.hat_color = PIRATE_HAT
 		return merged
 	if info.role != "captain":
@@ -121,7 +125,10 @@ func _rebuild_captain() -> void:
 	_finish_parts()
 
 
-## Blender-modellen: kroppen (med ansikte), kaptenshatten och smörpaketet. Materialen
+## Var kaptenshatten sitter på djuren (meter upp/ner från Dumplingens knut), Pace 23.
+const HAT_LIFT := {"dumpling": 0.0, "cat": 0.01}
+
+## Blender-modellen: kroppen (med ansikte), kaptenshatten, smörpaketet och djuren. Materialen
 ## "dough", "fold" och "hat" färgas om per Dumpling, resten behåller sin färg.
 const DumplingModel := preload("res://assets/models/dumpling.glb")
 static var _model_parts := {}  # objektnamn -> [{arrays, material}] (läses in en gång)
@@ -147,8 +154,9 @@ var _tools := {}  # förälder-nod -> SurfaceTool
 
 
 ## Lägger till en del av Blender-modellen med punktfärger. `colors` byter färg på material
-## (t.ex. {"dough": rosa}); övriga material behåller färgen från Blender.
-func _part(parent: Node3D, part: String, colors: Dictionary) -> void:
+## (t.ex. {"dough": rosa}); övriga material behåller färgen från Blender. `lift` flyttar
+## delen uppåt (t.ex. hatten på ett djur).
+func _part(parent: Node3D, part: String, colors: Dictionary, lift := 0.0) -> void:
 	if not _tools.has(parent):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -163,7 +171,7 @@ func _part(parent: Node3D, part: String, colors: Dictionary) -> void:
 		for i: int in arrays[Mesh.ARRAY_INDEX]:
 			tool.set_color(lin)
 			tool.set_normal(normals[i])
-			tool.add_vertex(verts[i])
+			tool.add_vertex(verts[i] + Vector3(0, lift, 0))
 
 
 ## Gör om de insamlade delarna till en modell per förälder-nod.
@@ -197,10 +205,12 @@ func _add_dumpling(info: Dictionary, index: int = -1) -> void:
 	if butter:
 		_part(body, "butter", {})  # ett smörpaket med pappersomslag (lite surt – vaktar fyrarna)
 	else:
+		# Piratsorternas djur (Pace 23) eller en Dumpling – pälsen/degen i sin färg
+		var model := kind if HAT_LIFT.has(kind) else "dumpling"
 		var dough: Color = info.get("dough", DOUGH)
-		_part(body, "dumpling", {"dough": dough, "fold": dough.darkened(0.1)})
+		_part(body, model, {"dough": dough, "fold": dough.darkened(0.1 if model == "dumpling" else 0.22)})
 		if info.get("hat", false):  # kaptenens trekantshatt på knuten
-			_part(body, "hat", {"hat": info.get("hat_color", Color(0.08, 0.07, 0.07))})
+			_part(body, "hat", {"hat": info.get("hat_color", Color(0.08, 0.07, 0.07))}, HAT_LIFT[model])
 	if index >= 0:  # ersätter en befintlig (kaptenen när valet ändras)
 		_dumplings[index] = root
 		_bodies[index] = body

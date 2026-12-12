@@ -208,13 +208,19 @@ const ENEMY_GIVE_UP_EXTRA := 25.0                ## Ger upp så här mycket län
 const ENEMY_SPEED_MULT := Vector2(0.85, 1.05)    ## Gånger grundfarten
 
 ## Piratsorterna (Pace 23, data/enemies/ med pirate = true): gånger värdena ovan.
-## hp = liv, speed = fart, turn = svängar, size = skeppets storlek, flock = skepp per grupp.
+## hp = liv, speed = fart, turn = svängar, size = skeppets storlek, flock = skepp per grupp,
+## weave = hur långt (m) åt sidorna de sicksackar när de jagar (svårare att träffa).
 const PIRATE_KINDS := {
-	"raider": {"hp": 1.0, "speed": 1.0, "turn": 1.0, "size": 1.0, "flock": 1},   # Dumplings: allround
-	"cat": {"hp": 0.75, "speed": 1.2, "turn": 1.6, "size": 0.95, "flock": 1},    # Katter: snabba och smidiga
-	"gull": {"hp": 0.45, "speed": 1.1, "turn": 1.3, "size": 0.7, "flock": 3},    # Måsar: små, i flock
-	"frog": {"hp": 1.7, "speed": 0.75, "turn": 0.8, "size": 1.1, "flock": 1},    # Grodor: långsamma men tåliga
+	"raider": {"hp": 1.0, "speed": 1.0, "turn": 1.0, "size": 1.0, "flock": 1, "weave": 0.0},   # Dumplings: allround
+	"cat": {"hp": 0.75, "speed": 1.2, "turn": 1.6, "size": 0.95, "flock": 1, "weave": 7.0},    # Katter: snabba och smidiga
+	"gull": {"hp": 0.45, "speed": 1.1, "turn": 1.3, "size": 0.7, "flock": 3, "weave": 0.0},    # Måsar: små, i flock
+	"frog": {"hp": 1.7, "speed": 0.75, "turn": 0.8, "size": 1.1, "flock": 1, "weave": 0.0},    # Grodor: långsamma men tåliga
 }
+
+
+const PIRATE_WEAVE_SPEED := 1.3  ## Sicksackens takt (rad/s)
+## Hur ofta varje sort dyker upp bland de vanliga piraterna (steg 5 gör det efter plats).
+const PIRATE_SPAWN_WEIGHT := {"raider": 3.0, "cat": 1.5}
 
 
 ## Värdena för en piratsort (okända sorter = Dumplings).

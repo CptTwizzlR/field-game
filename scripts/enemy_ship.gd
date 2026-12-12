@@ -45,6 +45,7 @@ var _reverse_time := 0.0
 var _sinking := false
 var _hp_bar: Node3D
 var _hp_fill: MeshInstance3D
+var _weave_time := 0.0  # sicksackens klocka (Katter, Pace 23)
 
 
 func _init() -> void:
@@ -233,6 +234,7 @@ func _read_controls() -> Vector2:
 	var target := _waypoint
 	if state == State.CHASE and player:
 		target = player.global_position
+		target += _weave_offset(target)
 	elif _flat_dist(global_position, _waypoint) < 6.0:
 		_pick_waypoint()
 		target = _waypoint
@@ -267,6 +269,20 @@ func _read_controls() -> Vector2:
 		throttle = -0.6  # målet är bakom – backa runt
 		steer = -steer
 	return Vector2(throttle, steer)
+
+
+## Katter (Pace 23 steg 2) sicksackar fram mot spelaren – smidiga och svåra att träffa.
+## Nära spelaren rakt på, så att de ändå kommer ikapp.
+func _weave_offset(target: Vector3) -> Vector3:
+	var amount: float = _kind.get("weave", 0.0)
+	if amount <= 0.0:
+		return Vector3.ZERO
+	_weave_time += get_physics_process_delta_time()
+	var to := target - global_position
+	to.y = 0.0
+	var near := clampf((to.length() - contact_range) / 15.0, 0.0, 1.0)
+	var side := to.normalized().cross(Vector3.UP)
+	return side * sin(_weave_time * Balance.PIRATE_WEAVE_SPEED) * amount * near
 
 
 ## Släpp jakten och vänd om (Pace 21 steg 5). Jägare seglar bort från spelaren och

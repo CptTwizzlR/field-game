@@ -395,7 +395,23 @@ func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 	var difficulty := clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0)
 	if easy:
 		difficulty = Balance.ENEMY_NEAR_DIFFICULTY  # mjuk start: de närmaste är lättast
-	_create_enemy(pos, rng.randf() * TAU, difficulty)
+	# Piratsort (Pace 23): de första nära hamnen är alltid Dumplings
+	_create_enemy(pos, rng.randf() * TAU, difficulty, "raider" if easy else _pick_pirate_kind())
+
+
+## Slumpar en piratsort efter Balance.PIRATE_SPAWN_WEIGHT (egen seedad slump, så att
+## platserna blir desamma som förut).
+func _pick_pirate_kind() -> String:
+	var rng := SeededRandom.stream("pirate_kind")
+	var total := 0.0
+	for w: float in Balance.PIRATE_SPAWN_WEIGHT.values():
+		total += w
+	var roll := rng.randf() * total
+	for id: String in Balance.PIRATE_SPAWN_WEIGHT:
+		roll -= Balance.PIRATE_SPAWN_WEIGHT[id]
+		if roll <= 0.0:
+			return id
+	return "raider"
 
 
 ## Skapar en fiende på en plats med en viss svårighet (0–1).
