@@ -380,11 +380,11 @@ func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 	var pos := Vector3(300, 1.5, 300)
 	var limit := WorldScale.world_limit() - SPAWN_EDGE_MARGIN
 	for attempt in 200:
-		var p := Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
+		var p := _pirate_spot(rng, limit)
 		if max_dist < INF:
 			p = HARBOR_POS + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(ENEMY_MIN_DIST_HARBOR, max_dist)
 		if p.distance_to(HARBOR_POS) < ENEMY_MIN_DIST_HARBOR or _near_obstacle(p.x, p.y) \
-				or not world.is_good_spot(p.x, p.y):
+				or absf(p.x) > limit or absf(p.y) > limit or not world.is_good_spot(p.x, p.y):
 			continue
 		if _ship and p.distance_to(Vector2(_ship.global_position.x, _ship.global_position.z)) < ENEMY_MIN_DIST_PLAYER:
 			continue
@@ -395,8 +395,8 @@ func _spawn_enemy(max_dist: float = INF, easy := false) -> void:
 	var difficulty := clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, dist_harbor), 0.0, 1.0)
 	if easy:
 		difficulty = Balance.ENEMY_NEAR_DIFFICULTY  # mjuk start: de närmaste är lättast
-	# Piratsort (Pace 23): de första nära hamnen är alltid Dumplings
-	var kind := "raider" if easy else _pick_pirate_kind()
+	# Piratsort (Pace 23): de första nära hamnen är alltid Dumplings, längre ut svårare sorter
+	var kind := "raider" if easy else _pick_pirate_kind(difficulty)
 	var yaw := rng.randf() * TAU
 	var leader := _create_enemy(pos, yaw, difficulty, kind)
 	var count: int = Balance.pirate_kind(kind).flock
@@ -422,17 +422,43 @@ func _add_flock(leader: RigidBody3D, count: int) -> void:
 		flock.append(member)
 
 
-## Slumpar en piratsort efter Balance.PIRATE_SPAWN_WEIGHT (egen seedad slump, så att
-## platserna blir desamma som förut).
-func _pick_pirate_kind() -> String:
+## Var en vanlig pirat patrullerar (Pace 23 steg 5): oftast nära hamnön (avståndet slumpas
+## som slump^PIRATE_NEAR_BIAS) och gärna vid gränserna mellan factions områden.
+func _pirate_spot(rng: RandomNumberGenerator, limit: float) -> Vector2:
+	var center: Vector2 = world.HOME_ISLAND.center
+	var r := lerpf(ENEMY_MIN_DIST_HARBOR, limit * 1.3, pow(rng.randf(), Balance.PIRATE_NEAR_BIAS))
+	var angle := rng.randf() * TAU
+	if lighthouses and rng.randf() < Balance.PIRATE_BORDER_CHANCE:
+		var n := Balance.AREA_ORDER.size()
+		var border: float = lighthouses.area_angle(Balance.AREA_ORDER[rng.randi() % n]) + PI / n
+		angle = border + rng.randf_range(-1.0, 1.0) * Balance.PIRATE_BORDER_SPREAD
+	return center + Vector2.from_angle(angle) * r
+
+
+## Hur vanlig en piratsort är vid en viss svårighet (Balance.PIRATE_SPAWN), 0 = inte alls.
+static func pirate_kind_weight(id: String, difficulty: float) -> float:
+	var w: Dictionary = Balance.PIRATE_SPAWN[id]
+	if difficulty < w.from:
+		return 0.0
+	return lerpf(w.near, w.far, difficulty)
+
+
+## Slumpar en piratsort för en svårighet (0–1, efter avståndet från hamnen) med en egen
+## seedad slump. `flocks` = false hoppar över sorter som kommer i flock (t.ex. jägare).
+func _pick_pirate_kind(difficulty: float, flocks := true) -> String:
 	var rng := SeededRandom.stream("pirate_kind")
+	var weights := {}
 	var total := 0.0
-	for w: float in Balance.PIRATE_SPAWN_WEIGHT.values():
+	for id: String in Balance.PIRATE_SPAWN:
+		var w := pirate_kind_weight(id, difficulty)
+		if not flocks and Balance.pirate_kind(id).flock > 1:
+			w = 0.0
+		weights[id] = w
 		total += w
 	var roll := rng.randf() * total
-	for id: String in Balance.PIRATE_SPAWN_WEIGHT:
-		roll -= Balance.PIRATE_SPAWN_WEIGHT[id]
-		if roll <= 0.0:
+	for id: String in weights:
+		roll -= weights[id]
+		if roll <= 0.0 and weights[id] > 0.0:
 			return id
 	return "raider"
 
@@ -504,7 +530,8 @@ func _spawn_hunter() -> RigidBody3D:
 		var pos := Vector3(p.x, maxf(height_at(p.x, p.y), WATER_LEVEL) + 1.5, p.y)
 		var base := clampf(inverse_lerp(Balance.ENEMY_EASY_RADIUS, Balance.ENEMY_HARD_RADIUS, p.distance_to(HARBOR_POS)), 0.0, 1.0)
 		var yaw := atan2(p.x - here.x, p.y - here.y)  # vänd mot spelaren (skeppets framåt är -Z)
-		var enemy := _create_enemy(pos, yaw, clampf(base + Game.wanted * Balance.WANTED_DIFFICULTY_BONUS, 0.0, 1.0))
+		var d := clampf(base + Game.wanted * Balance.WANTED_DIFFICULTY_BONUS, 0.0, 1.0)
+		var enemy := _create_enemy(pos, yaw, d, _pick_pirate_kind(d, false))
 		enemy.add_to_group("hunter")
 		enemy.give_up_range = Balance.WANTED_HUNTER_GIVE_UP
 		enemy.state = enemy.State.CHASE

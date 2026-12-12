@@ -221,8 +221,18 @@ const PIRATE_KINDS := {
 
 
 const PIRATE_WEAVE_SPEED := 1.3  ## Sicksackens takt (rad/s)
-## Hur ofta varje sort dyker upp bland de vanliga piraterna (steg 5 gör det efter plats).
-const PIRATE_SPAWN_WEIGHT := {"raider": 3.0, "cat": 1.5, "gull": 1.0, "frog": 1.0}
+## Utplacering (Pace 23 steg 5): hur vanlig varje sort är nära hamnön (near) och längst ut
+## (far), och från vilken svårighet (from, 0–1 efter avståndet) den dyker upp alls.
+## Svårare sorter (Katter, Grodor) finns bara en bit ut och blir vanligare längre bort.
+const PIRATE_SPAWN := {
+	"raider": {"near": 3.0, "far": 0.8, "from": 0.0},
+	"gull": {"near": 1.2, "far": 1.0, "from": 0.0},
+	"cat": {"near": 0.0, "far": 1.6, "from": 0.2},
+	"frog": {"near": 0.0, "far": 2.0, "from": 0.45},
+}
+const PIRATE_NEAR_BIAS := 1.7       ## > 1 = fler pirater nära hamnön (avståndet slumpas som slump^bias)
+const PIRATE_BORDER_CHANCE := 0.55  ## Andel som patrullerar vid gränserna mellan factions områden
+const PIRATE_BORDER_SPREAD := 0.22  ## … inom så här många radianer från gränsen
 const PIRATE_HOP_UP := 2.4        ## Grodornas hopp: fart uppåt (m/s)
 const PIRATE_HOP_FORWARD := 2.6   ## … och framåt (m/s)
 const PIRATE_HOP_MIN_GAP := 0.9   ## Minst så här många sekunder mellan två hopp
