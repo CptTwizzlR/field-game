@@ -12,6 +12,7 @@ extends Node3D
 ## Dumplingskala: brygga, hus och flagga byggs i den här skalan, så att en
 ## dumplingbåt kan lägga till vid bryggan (däcket ca 25 cm över vattnet).
 const MODEL_SCALE := 0.4
+const TradersScript := preload("res://scripts/traders.gd")
 
 var _model: Node3D
 
@@ -57,6 +58,11 @@ func _ready() -> void:
 	_build_level()
 	Game.harbor_level_changed.connect(_build_level)
 	Game.harbor_built.connect(_grow)
+	# Handlarna vid stånden (Pace 6 steg 3)
+	var traders := TradersScript.new()
+	traders.name = "Traders"
+	traders.harbor = self
+	add_child(traders)
 
 	# Inlämningszon: genomskinlig ring på marken + skylt
 	var ring := CylinderMesh.new()
@@ -162,14 +168,14 @@ func _add_level_2() -> void:
 		var p := a.lerp(b, t) + Vector3.DOWN * sin(PI * t) * 0.9
 		_add_box(Vector3(0.5, 0.6, 0.05), p, _mat(colors[i % colors.size()]))
 	# Marknadsskjulet: fyra stolpar, ett disktak i ränder och en disk
-	var c := Vector3(-16.5, 0.0, -1.0)
+	var c := Vector3(-16.5, 0.0, 3.0)
 	for x in [-1.6, 1.6]:
 		for z in [-1.2, 1.2]:
 			_add_box(Vector3(0.25, 3.0, 0.25), c + Vector3(x, 1.5, z), _dark_wood)
 	for i in 6:
 		var stripe := _mat(Color(0.95, 0.92, 0.85) if i % 2 == 0 else Color(0.85, 0.35, 0.3))
 		_add_box(Vector3(0.6, 0.15, 3.0), c + Vector3(-1.5 + i * 0.6, 3.1, 0), stripe)
-	_add_box(Vector3(3.4, 1.1, 0.8), c + Vector3(0, 0.55, -1.0), _wood)
+	_add_box(Vector3(3.4, 0.7, 0.7), c + Vector3(0, 0.35, -1.1), _wood)
 	# Två lyktor till längs stranden
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.8, 0.45)

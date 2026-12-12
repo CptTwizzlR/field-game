@@ -74,6 +74,14 @@ static func quest(id: String) -> QuestData:
 
 
 ## Sorterna av delar (Pace 10 steg 3–4), alla eller bara de som sitter på en viss plats.
+static func traders() -> Array:
+	return all("traders")
+
+
+static func trader(id: String) -> TraderData:
+	return find("traders", id)
+
+
 static func ship_parts(slot: String = "") -> Array:
 	return all("ship_parts").filter(func(p: ShipPartData) -> bool: return slot == "" or p.slot == slot)
 
