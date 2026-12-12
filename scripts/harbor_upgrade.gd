@@ -112,7 +112,8 @@ func _refresh() -> void:
 	_refresh_hints()
 
 
-## En bricka för en nivå: siffran och vad den ger (en handlare = butiksikon).
+## En bricka för en nivå: siffran och vad den ger – en handlare som butiksikon i handlarens
+## färg, och under den de saker handlaren säljer (Pace 6 steg 5: nya handlare, nya saker).
 func _level_badge(level: int) -> Control:
 	var built := level <= Game.harbor_level
 	var next := level == Game.harbor_level + 1
@@ -120,7 +121,11 @@ func _level_badge(level: int) -> Control:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", int(4 * UiTheme.S))
 	var color := UiTheme.MATCHA if built else (UiTheme.GOLD if next else UiTheme.MUTED)
-	var badge := UiTheme.icon_badge("harbor" if level == 1 else "shop", color, 56.0)
+	var trader: TraderData = null
+	for t: TraderData in GameData.traders():
+		if t.unlock_level == level:
+			trader = t
+	var badge := UiTheme.icon_badge("harbor" if trader == null else "shop", trader.color if trader else color, 56.0)
 	badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if not built and not next:
 		badge.modulate = Color(1, 1, 1, 0.5)
@@ -132,6 +137,13 @@ func _level_badge(level: int) -> Control:
 	if built:
 		row.add_child(UiTheme.icon_badge("check", UiTheme.MATCHA, 20.0))
 	col.add_child(row)
+	if trader:
+		var goods := HBoxContainer.new()
+		goods.alignment = BoxContainer.ALIGNMENT_CENTER
+		goods.add_theme_constant_override("separation", int(3 * UiTheme.S))
+		for kind in trader.sells:
+			goods.add_child(UiTheme.icon_badge(kind, UiTheme.ITEM_COLORS.get(kind, UiTheme.TARO), 24.0))
+		col.add_child(goods)
 	return col
 
 

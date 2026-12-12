@@ -62,7 +62,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 35** · Pace 6 · Steg 2 – Hamnnivå som sparas och syns
 - [x] **Next 36** · Pace 6 · Steg 3 – Första NPC-handlaren
 - [x] **Next 37** · Pace 6 · Steg 4 – Handel med NPC
-- [ ] **Next 38** · Pace 6 · Steg 5 – Eget sortiment per handlare
+- [x] **Next 38** · Pace 6 · Steg 5 – Eget sortiment per handlare
 - [x] **Next 39** · Pace 5 · Steg 1 – Spelarens piratskepp med hjul som Blender-modell
 - [x] **Next 40** · Pace 5 · Steg 2 – Dumplings-besättningen som Blender-modeller
 - [ ] **Next 41** · Pace 5 · Steg 3 – Dockan/hamnen som Blender-modell
@@ -286,7 +286,7 @@ balansen är lätt att justera.*
 
 ---
 
-## Pace 6 – Hamnen växer 🔨 Pågår
+## Pace 6 – Hamnen växer ✅ Klar
 **Mål:** Hamnen ska kännas levande och värd att investera i.
 **Klart när:** Man kan uppgradera hamnen och då dyker en ny handlare upp som köper/säljer något annat.
 
@@ -294,7 +294,7 @@ balansen är lätt att justera.*
 - [x] Steg 2 – Hamnnivå som sparas och syns (t.ex. nivå 1–3)
 - [x] Steg 3 – Första NPC-handlaren låses upp vid hamnnivå 2 och står synligt i hamnen
 - [x] Steg 4 – Handel med NPC: köp och sälj varor (t.ex. sälj cargo och vrakdelar, köp reservdelar)
-- [ ] Steg 5 – Varje handlare har ett eget sortiment, så nya handlare ger nya möjligheter
+- [x] Steg 5 – Varje handlare har ett eget sortiment, så nya handlare ger nya möjligheter
 
 ---
 
@@ -766,8 +766,8 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 - 🟢 Enkel docka/hamn som startpunkt (Pace 2)
 - 🟢 Säker zon (Pace 4)
 - 🔴 Dockan som Blender-modell (Pace 5)
-- 🟡 Hamnuppgraderingar och hamnnivå (Pace 6)
-- 🟡 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
+- 🟢 Hamnuppgraderingar och hamnnivå (Pace 6)
+- 🟢 NPC-handlare som lockas till hamnen och köper/säljer andra saker (Pace 6)
 
 ### Fiender
 - 🔴 Fyra piratsorter: Dumplings, Katter, Måsar, Grodor (Pace 23)
@@ -1084,3 +1084,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-12 – Next 35 · Pace 6 steg 2 – Hamnens nivå sparas (sparfil version 9, migrering 8 → 9 ger nivå 1, exempelfil save_v9.json) och syns i hamnen: nivå 2 ger färgglada vimplar från flaggstången till huset, ett marknadsstånd med randigt tak vid stranden och två lyktor till; nivå 3 ett utkikstorn med flagga och en tvärbrygga längst ut. Det nya växer fram när man bygger ut (inte när ett sparat spel laddas).
 - 2026-12-12 – Next 36 · Pace 6 steg 3 – När hamnen når nivå 2 kommer Vrakhandlaren: en blå Dumpling som står vid marknadsståndet med det randiga taket (flyttat lite upp på land) och har en butiksikon som guppar över huvudet. Handlarna ligger som data i data/traders/ (TraderData: namn, färg, nivå, plats) och sätts ut av scripts/traders.gd; de kommer tillbaka när ett sparat spel laddas. Handel i nästa steg.
 - 2026-12-12 – Next 37 · Pace 6 steg 4 – Kör fram till Vrakhandlaren och tryck ✕ / F (uppmaningen visar handlarens namn) så öppnas handeln: Sälj-raden (tunna, låda, säck, vrakdel → skatter) och Köp-raden (skatter → planka), allt som ikoner med pilar. Varje tryck säljer eller köper en sak; det man inte har eller inte har råd med är blekt och knappen studsar. Cargo säljs från förrådet, material från skeppet. Vad handlaren handlar med står i data/traders/, priserna i Balance.TRADE_SELL_PRICE och TRADE_BUY_PRICE. Spelet pausas medan man handlar.
+- 2026-12-12 – Next 38 · Pace 6 steg 5 – När hamnen når nivå 3 kommer Glasmakaren: en lila Dumpling vid ett bord med lysande dimglasflaskor på andra sidan bryggan (bordet följer markens höjd). Varje handlare har eget sortiment i data/traders/: Vrakhandlaren köper cargo och vrakdelar och säljer plankor, Glasmakaren köper plankor och säckar och säljer dimglas och vrakdelar. I hamnens utbyggnadsmeny visar nivå 2 och 3 handlarens butiksikon i dess färg och ikonerna för det den säljer. Pace 6 klar.

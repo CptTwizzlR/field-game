@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TraderData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/trader_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "glassmaker"
+name = "Glasmakaren"
+color = Color(0.72, 0.6, 0.95, 1)
+unlock_level = 3
+stand = Vector3(11, 0, 4)
+buys = Array[String](["plank", "sack"])
+sells = Array[String](["dimglass", "wreck"])
+order = 2

@@ -187,7 +187,8 @@ func _add_level_2() -> void:
 		_add_box(Vector3(0.55, 0.6, 0.55), p + Vector3(0, 2.05, 0), glow)
 
 
-## Nivå 3: ett utkikstorn med flagga bakom huset och en tvärbrygga längst ut.
+## Nivå 3: ett utkikstorn med flagga bakom huset, Glasmakarens bord med glasflaskor vid
+## bryggans andra sida och en tvärbrygga längst ut.
 func _add_level_3() -> void:
 	var c := Vector3(-16.0, 0.0, 10.0)
 	for x in [-1.2, 1.2]:
@@ -208,6 +209,17 @@ func _add_level_3() -> void:
 		_add_box(Vector3(0.2, 1.8, 0.2), c + Vector3(x, 8.0, 0), _dark_wood)
 	_add_box(Vector3(0.12, 3.0, 0.12), c + Vector3(0, 11.2, 0), _dark_wood)
 	_add_box(Vector3(1.4, 0.8, 0.05), c + Vector3(0.75, 12.2, 0), _mat(Color(0.95, 0.75, 0.3)))
+	# Glasmakarens bord på andra sidan bryggan, med lysande flaskor av dimglas
+	var t := Vector3(11.0, 0.0, 2.3)
+	t.y = _ground_y(t)  # marken stiger lite här
+	_add_box(Vector3(2.6, 0.7, 0.8), t + Vector3(0, 0.35, 0), _wood)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.72, 0.6, 0.95)
+	glass.emission_enabled = true
+	glass.emission = Color(0.6, 0.5, 0.95)
+	glass.emission_energy_multiplier = 0.8
+	for i in 4:
+		_add_box(Vector3(0.3, 0.55, 0.3), t + Vector3(-0.9 + i * 0.6, 0.98, 0), glass)
 	# Tvärbrygga längst ut på bryggan
 	_add_box(Vector3(10.0, 0.25, 3.0), Vector3(9.0, 0.6, -15.5), _wood)
 	for x in [5.0, 13.0]:
@@ -257,6 +269,15 @@ func _add_cylinder(radius: float, height: float, pos: Vector3, mat: Material) ->
 
 func _mat(color: Color) -> Material:
 	return PropMaterial.colored(color, 0.9)  # blir genomskinligt när det skymmer skeppet
+
+
+## Markens höjd under en punkt i modellens skala (0 om ön inte går att fråga).
+func _ground_y(p: Vector3) -> float:
+	var main := get_parent()
+	if not main or not main.has_method("height_at") or not is_inside_tree():
+		return 0.0
+	var world := global_transform * (p * MODEL_SCALE)
+	return maxf((main.height_at(world.x, world.z) - global_position.y) / MODEL_SCALE, 0.0)
 
 
 func _add_box(size: Vector3, pos: Vector3, mat: Material) -> void:
