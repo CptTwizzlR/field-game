@@ -230,6 +230,10 @@ const PIRATE_SPAWN := {
 	"cat": {"near": 0.0, "far": 1.6, "from": 0.2},
 	"frog": {"near": 0.0, "far": 2.0, "from": 0.45},
 }
+## Barnvänlig sjunkning (Pace 23 steg 6): besättningen ror iväg i en livbåt – ingen dör.
+const LIFEBOAT_CREW := 3          ## Så många hoppar i livbåten
+const LIFEBOAT_SPEED := 1.4       ## Hur fort de ror bort från spelaren (m/s)
+const LIFEBOAT_SECONDS := 9.0     ## Efter så lång tid är de utom synhåll (båten krymper bort)
 const PIRATE_NEAR_BIAS := 1.7       ## > 1 = fler pirater nära hamnön (avståndet slumpas som slump^bias)
 const PIRATE_BORDER_CHANCE := 0.55  ## Andel som patrullerar vid gränserna mellan factions områden
 const PIRATE_BORDER_SPREAD := 0.22  ## … inom så här många radianer från gränsen

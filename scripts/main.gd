@@ -16,6 +16,7 @@ const VegetationScript := preload("res://scripts/vegetation.gd")
 const SettlementsScript := preload("res://scripts/settlements.gd")
 const WorldMapScript := preload("res://scripts/world_map.gd")
 const EnemyScript := preload("res://scripts/enemy_ship.gd")
+const LifeboatScript := preload("res://scripts/lifeboat.gd")
 const WorldScript := preload("res://scripts/world.gd")
 const AtmosphereScript := preload("res://scripts/atmosphere.gd")
 const StartScreenScript := preload("res://scripts/start_screen.gd")
@@ -542,6 +543,7 @@ func _spawn_hunter() -> RigidBody3D:
 ## En fiende sjönk: släpp drops där den låg och skicka ut en ny fiende senare.
 func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 	var at := enemy.global_position
+	_launch_lifeboat(enemy)
 	var rng := SeededRandom.stream("drops")
 	var drops: Array[String] = []
 	for i in rng.randi_range(Balance.DROP_TREASURE.x, Balance.DROP_TREASURE.y):
@@ -567,6 +569,24 @@ func _on_enemy_sunk(enemy: RigidBody3D) -> void:
 	if not enemy.is_in_group("hunter") and not enemy.is_in_group("quest_enemy") and not flock_left \
 			and not enemy.is_in_group("faction_ship"):  # vakterna ersätts av fyrarna (lighthouses.gd)
 		get_tree().create_timer(Balance.ENEMY_RESPAWN_SECONDS, false).timeout.connect(_spawn_enemy)
+
+
+## Barnvänlig sjunkning (Pace 23 steg 6): besättningen hoppar i en livbåt och ror iväg
+## bort från spelaren. Skeppets egen besättning försvinner från däck.
+func _launch_lifeboat(enemy: RigidBody3D) -> Node3D:
+	if enemy.crew:
+		enemy.crew.visible = false
+	var boat := LifeboatScript.new()
+	boat.main = self
+	boat.away_from = _ship.global_position if _ship else Vector3.ZERO
+	boat.crew_kind = enemy.crew_kind
+	boat.crew_colors = enemy.crew_colors
+	boat.butter = enemy.butter_crew
+	var side: Vector3 = enemy.global_basis.x * 0.5 * enemy.size_mult  # bredvid skeppet
+	var at: Vector3 = enemy.global_position + side
+	boat.position = Vector3(at.x, maxf(height_at(at.x, at.z), WATER_LEVEL) + 0.03, at.z)
+	add_child(boat)
+	return boat
 
 
 ## En drop flyter på vattnet eller ligger på marken, och försvinner efter en stund.

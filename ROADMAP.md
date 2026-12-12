@@ -87,7 +87,7 @@ version som publiceras på GitHub Pages när den är klar.
 - [x] **Next 60** · Pace 23 · Steg 3 – Måsar
 - [x] **Next 61** · Pace 23 · Steg 4 – Grodor
 - [x] **Next 62** · Pace 23 · Steg 5 – Utplacering
-- [ ] **Next 63** · Pace 23 · Steg 6 – Barnvänlig sjunkning
+- [x] **Next 63** · Pace 23 · Steg 6 – Barnvänlig sjunkning
 - [x] **Next 64** · Pace 24 · Steg 1 – HUD-tema
 - [x] **Next 65** · Pace 24 · Steg 2 – Ikoner
 - [x] **Next 66** · Pace 24 · Steg 3 – Mål-rutan
@@ -602,7 +602,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 
 ---
 
-## Pace 23 – Piraterna 🔨 Pågår
+## Pace 23 – Piraterna ✅ Klar
 **Mål:** De vanliga fienderna är pirater av allt möjligt slag – fyra sorter som spelar olika.
 **Klart när:** Otto möter alla fyra piratsorterna och märker att de beter sig olika, och sänkta skepp sjunker på ett barnvänligt sätt.
 
@@ -613,7 +613,7 @@ korsar man ön på några sekunder. Skeppet är ca 2,4 × 6,4 m.*
 - [x] Steg 3 – Måsar – små skepp som kommer i flock.
 - [x] Steg 4 – Grodor – långsamma men tåliga, och kan hoppa mellan land och vatten.
 - [x] Steg 5 – Utplacering – blandade sorter, mest nära hamnön och mellan factions områden; svårare sorter och högre level längre ut.
-- [ ] Steg 6 – Barnvänlig sjunkning – när ett skepp sjunker hoppar besättningen i en livbåt och paddlar iväg; ingen dör.
+- [x] Steg 6 – Barnvänlig sjunkning – när ett skepp sjunker hoppar besättningen i en livbåt och paddlar iväg; ingen dör.
 
 ---
 
@@ -771,7 +771,7 @@ Claude Code uppdaterar statusen här när en Pace-uppgift blir klar.*
 
 ### Fiender
 - 🟢 Fyra piratsorter: Dumplings, Katter, Måsar, Grodor (Pace 23)
-- 🔴 Barnvänlig sjunkning – besättningen paddlar iväg i en livbåt (Pace 23)
+- 🟢 Barnvänlig sjunkning – besättningen paddlar iväg i en livbåt (Pace 23)
 - 🟢 Piraterna (vanliga fiender) är Dumplings (Pace 19)
 - 🟢 Fiendeskepp i 5–10 delar som kan skjutas av: mast (knäckt eller helt av), hjul, roder, kanoner (Pace 17)
 - 🔴 Fiendenivåer 1–10: liv, skotthastighet och skeppsstorlek (Pace 27)
@@ -1090,3 +1090,4 @@ bättre än *"Lägg till fiender"*.
 - 2026-12-12 – Next 60 · Pace 23 steg 3 – Måsarna är ute: små skepp (0,7 × storlek, 0,45 × liv) med vita segel och en besättning av måsar – ny Blender-modell (gull i dumpling.glb: rund vit fågel med grå vingar, svarta vingspetsar, gul näbb med röd prick, gula fötter och en tofs). De kommer alltid i flock om tre (Balance.PIRATE_KINDS.gull.flock): de andra flyger bredvid ledaren (PIRATE_FLOCK_SPREAD), och upptäcker en spelaren – eller blir beskjuten – kommer hela flocken på en gång och ringar in från flera håll (rakt på när de är nära). Sjunker ledaren tar nästa över, och en ny flock kommer först när hela flocken är sänkt. Rättat: fiender som rammar spelarens akter skadade aldrig (skadeavståndet var kortare än två skrov) – contact_range 7 → 8 (modellmått). test_seed sorterar fienderna efter namnet som text och sänker skepp utan flock.
 - 2026-12-12 – Next 61 · Pace 23 steg 4 – Grodorna är ute: skepp med gröna segel och en besättning av grodor – ny Blender-modell (frog i dumpling.glb: bred och låg med två stora ögonkupoler, ljus mage, brett leende, rosa kinder och små fötter; kaptenshatten sitter mellan ögonen). Grodor är långsamma (0,75 × fart) men tåliga (1,7 × liv) och hoppar: i jakten var 2,8:e sekund, och direkt när de går från vatten upp på land eller tvärtom eller har fastnat – så tar de sig över stränder och kanter (Balance.PIRATE_KINDS hop, PIRATE_HOP_UP/FORWARD/MIN_GAP). Besättningen studsar till vid varje hopp.
 - 2026-12-12 – Next 62 · Pace 23 steg 5 – Piraterna placeras ut blandat: avståndet från hamnön slumpas så att de är tätast nära ön (Balance.PIRATE_NEAR_BIAS), och drygt hälften patrullerar vid gränserna mellan factions områden (PIRATE_BORDER_CHANCE/SPREAD, gränserna från lighthouses.area_angle). Sorten väljs efter avståndet (Balance.PIRATE_SPAWN: near/far/from): nära hamnön Dumplings och Måsar, en bit ut kommer Katter och längst ut Grodor, som där är vanligast – och svårigheten (nivån) växer med avståndet som förut. De fyra första nära hamnen är fortfarande lätta Dumplings. Jägarna (eftersökt) är också blandade sorter men aldrig flockar. Pace 23:s fyra piratsorter är klara.
+- 2026-12-12 – Next 63 · Pace 23 steg 6 – Barnvänlig sjunkning: när ett fiendeskepp sjunker hoppar besättningen – tre av dem, med kaptenen och sin hatt – en i taget ner i en liten roddbåt bredvid skeppet (ny scripts/lifeboat.gd) och ror iväg bort från spelaren med årorna i takt, gungande på vågorna. Efter en stund är de utom synhåll och båten krymper bort; ingen dör. Det gäller alla sorter: Dumplings, Katter, Måsar, Grodor och Smörets smörpaket. Värdena i Balance.LIFEBOAT_CREW/SPEED/SECONDS. Pace 23 klar.
